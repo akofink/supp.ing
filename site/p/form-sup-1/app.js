@@ -16,7 +16,7 @@ function missed() {
   const at = n.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   const h = Math.floor(Math.abs(m) / 60), q = Math.abs(m) % 60;
   const span = [h && `${h} hour${h > 1 ? 's' : ''}`, q && `${q} minute${q > 1 ? 's' : ''}`].filter(Boolean).join(' and ');
-  $('[data-missed]').textContent = !m ? 'It is noon exactly. Hurry.' : m > 0 ? `It is now ${at}. You have missed dinner by ${span}.` : `It is now ${at}. You are ${span} early for dinner, and at the wrong window.`;
+  $('[data-missed]').textContent = !m ? 'It is noon exactly. Hurry.' : m > 0 ? `It is now ${at}. You have missed it by ${span}.` : `It is now ${at}. You are ${span} early, and at the wrong window.`;
 }
 
 const stage = (n) => { if (n > state.stage) { state.stage = n; document.body.dataset.stage = n; } };
@@ -194,7 +194,8 @@ function layTable() {
 $('#up').addEventListener('click', (e) => {
   e.preventDefault(); $('#closed').focus({ preventScroll: true });
   const over = $('#closed').getBoundingClientRect().bottom + scrollY + 14 - innerHeight;
-  scrollTo({ top: Math.max(0, Math.min(over, 70)), behavior: calm.matches ? 'auto' : 'smooth' });
+  const far = $('.opposite .plate').getBoundingClientRect(), keep = far.top + scrollY + far.height * .16;
+  scrollTo({ top: Math.max(0, Math.min(over, keep)), behavior: calm.matches ? 'auto' : 'smooth' });
 });
 
 function drawTable() {
@@ -209,7 +210,7 @@ function drawTable() {
   const a = at($('.plate', mine)), b = at($('.plate', theirs)), long = state.inches > 30;
   const gap = a.y - b.y, off = 176 * s;
   const spoon = (from, to, L, i) => { const ang = Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI; return `<g class="item" style="--i:${i}"><g transform="translate(${from.x} ${from.y}) rotate(${ang})">${steel(L, s)}</g></g>`; };
-  const reach = Math.hypot(off, gap) + (150 + (state.inches - 31) * 5) * s, own = (96 + state.inches * 4) * s;
+  const reach = Math.hypot(off, gap) + 20 * s, own = (96 + state.inches * 4) * s;
   const spoons = long
     ? spoon({ x: b.x + 22 * s, y: b.y - 6 * s }, { x: a.x + off, y: a.y }, reach, 6) + spoon({ x: a.x - 22 * s, y: a.y + 6 * s }, { x: b.x - off, y: b.y }, reach, 7)
     : spoon({ x: a.x, y: a.y }, { x: a.x + 100, y: a.y + 70 }, own, 6) + spoon({ x: b.x, y: b.y }, { x: b.x - 100, y: b.y - 70 }, own, 7);

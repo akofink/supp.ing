@@ -22,7 +22,6 @@ a{color:inherit}
 /* window light, sliding off the desk as the form is filled */
 .light{position:fixed;z-index:0;pointer-events:none;top:-12vh;left:56vw;width:46vw;height:64vh;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:16px;transform:skewX(-24deg);transition:transform 4s ease-out,opacity 4s}
 .light i{background:rgba(255,248,205,.42)}
-.light.over{z-index:3;mix-blend-mode:multiply}.light.over i{background:#fff8da}
 body[data-stage="1"] .light{transform:translate(4vw,2vh) skewX(-30deg)}
 body[data-stage="2"] .light{transform:translate(9vw,5vh) skewX(-36deg)}
 body[data-stage="3"] .light{transform:translate(15vw,9vh) skewX(-42deg);opacity:.85}
@@ -233,6 +232,15 @@ footer a{white-space:nowrap}
 .lamp{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity 2s;background:radial-gradient(circle at 50% var(--ly,360px),#0000 0 var(--lr,640px),rgba(28,16,52,.58) calc(var(--lr,640px) + 1px))}
 .lit .lamp{opacity:1}
 
+/* short desktop windows: a smaller setting, so the table and the closing card fit together */
+@media (min-width:761px) and (max-height:820px){
+  :root{--plate:214px}
+  .band{grid-template-columns:106px 44px var(--plate) 44px 106px;grid-template-rows:106px 1fr;gap:10px 18px;height:calc(var(--plate) + 24px);padding:12px 0}
+  .cell,.seal{font-size:12px;line-height:1.15}.photo{padding:7px}.est{padding:6px 4px}.est .val{font-size:18px;margin-top:3px}.est .ink{font-size:17px}
+  .plate b{font-size:17px;margin-bottom:3px}.plate span{font-size:12px;display:block;line-height:1.15}
+  .received{left:calc(50% + 54px);bottom:10px;padding:4px 9px 5px;border-width:3px}.received b{font-size:25px}.received span,.received i{font-size:12px}
+  .strip{padding-top:5px;padding-bottom:4px}
+}
 @media (max-width:1180px){.egg,.pencil-prop{display:none}}
 @media (max-width:760px){
   :root{--plate:178px}.space{display:none}

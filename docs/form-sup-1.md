@@ -30,9 +30,8 @@ An Application to Have Supper, already stamped RECEIVED, drafted by a clerk who 
 
 ## Unfinished
 
-- The long spoon crosses the RECEIVED stamp in the final frame.
 - Judged from screenshots; the motion has not been watched by a person. Not tried with a screen reader or on a real phone.
-- If the desktop window is short, the closing card starts below the table and needs a scroll.
+- On a short desktop window the setting shrinks and the far edge of the clerk's form is cropped, so that the closing card fits.
 - Without JavaScript the whole file reads in order with every attachment, and the clerk explains the header in words; the table is not drawn.
 
 ## Sources checked
