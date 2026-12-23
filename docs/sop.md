@@ -40,7 +40,7 @@ Plain files, no build. `liquid.js` moves water, ink, tide lines and softening ov
 
 ## Screenshot check
 
-`tools/slot node tools/shoot.mjs p/sop/ tmp/shots` reports no problems. While the slice is moving, headless Chrome's software GPU logs "GPU stall due to ReadPixels" driver warnings (a one-line WebGL clear logs the same), so a scenario run lists them. Frames at rest are read back without stalling.
+The repository's screenshot script reports no problems on this page. While the slice is moving, headless Chrome's software GPU logs "GPU stall due to ReadPixels" driver warnings (a one-line WebGL clear logs the same), so a scenario run lists them. Frames at rest are read back without stalling.
 
 ## Sources checked
 
