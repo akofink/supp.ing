@@ -296,6 +296,14 @@
         add(helping(k), ox + (sx * reach) / innerWidth, from + oy + (sy * reach) / h, .27);
       });
     }
+    // Things from the house come down on the rim of the course, not under it, so they are seen.
+    if (i >= DEEP + 3 && !last) {
+      const u = unit();
+      const clear = (t) => house.includes(t.name) && Math.hypot((t.x - mx) * innerWidth, (t.y - my) * h) > ms * u * .5;
+      const above = fresh.filter(clear);
+      above.forEach((t) => fresh.splice(fresh.indexOf(t), 1));
+      fresh.push(...above);
+    }
     // Steam belongs to the latest hot thing only.
     table.querySelectorAll('.steam').forEach((el) => el.remove());
     const old = things.slice();
@@ -306,14 +314,10 @@
       // The course itself comes last and lands hardest.
       place(thing, true, thing === main || thing.name.startsWith('peas') ? 200 : thing.name.startsWith('spill') || thing.name.startsWith('tipped') ? IMPACT - 80 : Math.max(0, 200 - (fresh.length - 1 - n) * 35));
     });
-    if (!stepped) {
-      // Let the styles settle first, so the neighbors slide rather than jump.
-      void table.offsetWidth;
-      shove(main, old, rand);
-      thud(Math.min(1, i / 9));
-    } else {
-      shove(main, old, rand);
-    }
+    // Let the styles settle first, so the neighbors slide rather than jump.
+    void table.offsetWidth;
+    shove(main, old, rand);
+    if (!stepped) thud(Math.min(1, i / 9));
 
     things.forEach((thing) => {
       const age = served - (thing.course || 0);
