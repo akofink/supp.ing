@@ -1,17 +1,16 @@
 // One mouth: hold for the s, pull open for the vowel, let go for the p.
-import { el, glyph, ink, place, setWord, squeeze } from './glyphs.js';
+import { el, glyph, ink, place } from './glyphs.js';
 import { createMouth, halfWidth } from './mouth.js';
+import { COLORS, SEND_LIMIT, compose, justify, liveLetters, pack, poster, quantize, unpack, vowelAt } from './score.js';
 import * as sound from './sound.js';
+import { FRAME, V_LIMIT } from './voice.js';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), score = $('score'), list = $('words'), hint = $('hint'), say = $('say');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 
-const TICK = 190;            // one letter for every this many milliseconds
 const OPEN_AT = .12;         // jaw this far down and the s turns into a vowel
-const COLORS = { sp: '#e9e4ff', i: '#ffe14d', a: '#c4f56a', o: '#ffc58f', u: '#ff9d42', ou: '#8ff0d2', slurp: '#ffb0c8' };
-const vowelAt = (spread, open) => open >= .5 ? (spread > .62 ? 'a' : 'o') : spread < .35 ? 'ou' : spread > .62 ? 'i' : 'u';
 
 // ---------- the stage ----------
 const art = el('g', {}, stage);
@@ -58,26 +57,118 @@ let feed = 0, gone = 0;       // the spoon: how far in, and how far off
 let snapAt = -1e4, broth = 1, phase = 0;
 const drops = [];
 const entries = [];
+let react = null, stain = 0;
+let show = null;              // the score being said back
 
 const unit = () => clamp(score.clientWidth * .043, 27, 56);
+const slurping = (t) => t.slurp || t.turns >= 4;
 
-function begin() {
-  if (take) return;
-  react = null;
-  stain = 0;
+// ---------- words on the page ----------
+const measure = () => {
+  const css = getComputedStyle(score);
+  return score.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+};
+
+// one group for each letter, so that the page can move and light them singly
+function inkLetters(svg, set, color) {
+  svg.textContent = '';
+  return set.map((l) => {
+    const g = el('g', {}, svg);
+    const body = el('g', { class: 'ink' }, g);
+    ink(body, glyph(l.ch, l.h, l.spread).d, l.h, color);
+    return { g, body, at: l.at };
+  });
+}
+
+// put the letters of one mouthful where its row wants them
+function arrange(svg, nodes, set, part, row) {
+  const tall = row.bottom - row.top, lead = tall * .86;
+  let n = 0;
+  part.lines.forEach((line, j) => {
+    for (const { l, w, x, y } of line.items) {
+      nodes[n++].g.setAttribute('transform', `translate(${x.toFixed(1)} ${(j * lead + y - row.top).toFixed(1)}) rotate(${l.rot || 0} ${(w / 2).toFixed(1)} ${(-l.h / 2).toFixed(1)})`);
+    }
+  });
+  const h = tall + (part.lines.length - 1) * lead;
+  svg.setAttribute('viewBox', `0 0 ${part.width.toFixed(1)} ${h.toFixed(1)}`);
+  svg.setAttribute('width', (part.width * row.k).toFixed(1));
+  svg.setAttribute('height', (h * row.k).toFixed(1));
+}
+
+// the newest mouthful is set large, on a line of its own
+function setLarge(svg, nodes, set, wide) {
+  const k = unit() / 100, laid = place(set);
+  const big = clamp(Math.min(score.clientHeight * .36 / ((laid.bottom - laid.top) * k), Math.max(1, wide / (laid.width * k))), .8, 2);
+  const [row] = justify([set], wide, k * big, 0);
+  row.k = Math.min(row.k, k * big);
+  arrange(svg, nodes, set, row.parts[0], row);
+}
+
+// older mouthfuls fill their rows from edge to edge and shrink as they gather,
+// so that they all stay in view for as long as they can
+function fit() {
+  const wide = measure() - 1;
+  if (wide <= 0 || !entries.length && !take) return;
+  const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+  const newest = take ? null : entries[entries.length - 1];
+  for (const e of entries) e.fig.classList.toggle('latest', e === newest);
+  if (newest) setLarge(newest.svg, newest.nodes, newest.set, wide);
+  const old = newest ? entries.slice(0, -1) : entries;
+  const room = score.clientHeight - 24;
+  for (const zoom of [1, .84, .7, .58, .48, .4]) {
+    for (const row of justify(old.map((e) => e.set), wide, unit() * zoom / 100, gap)) {
+      for (const part of row.parts) { const e = old[part.i]; arrange(e.svg, e.nodes, e.set, part, row); }
+    }
+    if (list.offsetHeight <= room) break;
+  }
+  if (!show) score.scrollTop = score.scrollHeight;
+}
+
+function figure() {
   const fig = document.createElement('figure');
-  fig.className = 'live latest';
-  demote();
   const svg = el('svg', { 'aria-hidden': 'true' });
   const cap = document.createElement('figcaption');
   cap.textContent = '\u00a0';
   fig.append(svg, cap);
   list.append(fig);
+  return { fig, svg, cap };
+}
+
+function enter(entry, { fig, svg, cap } = figure()) {
+  fig.className = 'done';
+  cap.innerHTML = '<b></b> <span></span>';
+  cap.querySelector('b').textContent = `${entry.word}, ${entry.secs} s.`;
+  cap.querySelector('span').textContent = entry.note;
+  fig.setAttribute('role', 'listitem');
+  fig.setAttribute('aria-label', `${entry.word}, ${entry.secs} seconds. ${entry.note}`);
+  Object.assign(entry, { fig, svg, nodes: inkLetters(svg, entry.set, entry.color) });
+  entries.push(entry);
   document.body.classList.add('performed');
-  fit();
-  take = { t0: performance.now(), opened: 0, samples: [], nextAt: 0, peak: 0, turns: 0, slurp: false,
-    ext: { open: 0, spread: now.spread }, dir: { open: 1, spread: 0 }, fig, svg, cap, base: unit() };
+}
+
+const newEntry = (data) => compose(data, entries.length, entries.every((e) => e.word === 'sp'));
+
+function tools() {
+  $('tools').hidden = !entries.length || !!take;
+  $('rinse').disabled = !entries.length;
+  $('chorus').hidden = entries.length < 2 || show?.kind === 'say';
+  $('recite').hidden = show?.kind === 'chorus';
+  $('recite').textContent = show?.kind === 'say' ? 'stop' : 'say it back';
+  $('chorus').textContent = show?.kind === 'chorus' ? 'stop' : 'all at once';
+}
+
+function begin() {
+  if (take) return;
+  react = null;
+  stain = 0;
+  const parts = figure();
+  parts.fig.className = 'live latest';
+  document.body.classList.add('performed');
+  take = { t0: performance.now(), opened: 0, frames: [], nextAt: 0, peak: 0, turns: 0, slurp: false,
+    ext: { open: 0, spread: now.spread }, dir: { open: 1, spread: 0 }, ...parts };
   target.open = 0;
+  fit();
+  tools();
 }
 
 // Shaking the mouth about while it is open makes a slurp.
@@ -88,160 +179,35 @@ function feel(key) {
   else if ((e - v) * d > .16) { take.dir[key] = -d; take.ext[key] = v; take.turns++; }
 }
 
-function letters(t, live) {
-  const b = t.base, out = [];
-  const sFor = (t.opened || performance.now()) - t.t0;
-  const ns = clamp(Math.round(sFor / 170), 1, 12);
-  for (let i = 0; i < ns; i++) out.push({ ch: 's', h: b * .8, spread: .5, dy: Math.sin(i * 1.9) * b * .05 });
-
-  const samples = live && t.opened ? [...t.samples.slice(0, -1), { v: vowelAt(now.spread, now.open), spread: now.spread, open: now.open }] : t.samples;
-  const slurp = t.slurp || t.turns >= 4;
-  const size = (s) => b * (.6 + s.open * .85);
-  const push = (ch, s) => {
-    const i = out.length;
-    // no two mouthfuls of a held note sit quite alike
-    out.push({ ch, h: size(s) * (1 + Math.sin(i * 2.3) * .055), spread: s.spread,
-      rot: Math.round(Math.sin(i * 1.7) * 5), dy: slurp ? Math.sin(i * 1.35) * b * .22 : Math.sin(i * 2.9) * b * .045 });
-  };
-  if (slurp && samples.length) push('l', samples[0]);
-  for (let i = 0; i < samples.length;) {
-    let j = i;
-    while (j < samples.length && samples[j].v === samples[i].v) j++;
-    const v = samples[i].v, n = j - i;
-    for (let m = 0; m < n; m++) {
-      if (slurp) push('u', samples[i + m]);
-      else if (v === 'ou') {
-        if (n === 1) { push('o', samples[i]); push('u', samples[i]); }
-        else push(m < Math.ceil(n / 2) ? 'o' : 'u', samples[i + m]);
-      } else push(v, samples[i + m]);
-    }
-    i = j;
-  }
-  if (slurp && samples.length) push('r', samples[samples.length - 1]);
-  if (!live) out.push({ ch: 'p', h: b * (.66 + t.peak * .9), spread: .5 });
-  return out;
-}
-
-function draw(svg, set, color) {
-  svg.textContent = '';
-  const { width, top, bottom } = setWord(svg, set, color);
-  const b = set[0].h / .8;
-  const y0 = Math.min(top, -b * 2), y1 = Math.max(bottom, b * .8);
-  svg.setAttribute('viewBox', `0 ${y0} ${width} ${y1 - y0}`);
-  svg.setAttribute('preserveAspectRatio', 'none');
-  svg.setAttribute('width', width);
-  svg.setAttribute('height', y1 - y0);
-}
-
-const measure = () => {
-  const css = getComputedStyle(score);
-  return score.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
-};
-
-// shrink the whole score so that every mouthful stays in view for as long as it can
-// the newest mouthful is set large; the older ones pile up above it, smaller as they gather
-let zoom = 1;
-function sizeFig(fig) {
-  const svg = fig.querySelector('svg');
-  const nw = +svg.getAttribute('width'), nh = +svg.getAttribute('height'), wide = measure();
-  if (!nw || wide <= 0) return;
-  const newest = fig.classList.contains('latest');
-  const k = newest ? Math.max(.6, Math.min(2, score.clientHeight * .4 / nh, Math.max(.85, wide / nw))) : zoom;
-  const { w, h } = squeeze(nw * k, nh * k, wide);
-  svg.style.width = `${w}px`;
-  svg.style.height = `${h}px`;
-}
-function fit() {
-  const room = score.clientHeight - 24;
-  for (zoom of [1, .84, .7, .58, .5]) {
-    list.querySelectorAll('figure').forEach(sizeFig);
-    if (list.offsetHeight <= room) break;
-  }
-  score.scrollTop = score.scrollHeight;
-}
-const demote = () => list.querySelector('.latest')?.classList.remove('latest');
-
-function tidy(samples) {
-  // the jaw passes through other shapes on its way down; forget single steps before it settles
-  const s = samples.slice();
-  while (s.length > 2 && s[0].v !== s[1].v) s.shift();
-  return s;
-}
-
-function name(t) {
-  if (!t.samples.length) return { word: 'sp', key: 'sp' };
-  if (t.slurp || t.turns >= 4) return { word: 'slurp', key: 'slurp' };
-  const runs = [];
-  for (const s of t.samples) {
-    const last = runs[runs.length - 1];
-    if (last && last.v === s.v) last.n++; else runs.push({ v: s.v, n: 1 });
-  }
-  const main = runs.reduce((a, r) => r.n > a.n ? r : a);
-  const held = runs.filter((r) => r.n >= 3).map((r) => r.v).filter((v, i, a) => v !== a[i - 1]);
-  const vs = held.length > 1 ? held.slice(0, 3) : [main.v];
-  return { word: 's' + vs.join('') + 'p', key: main.v, mixed: vs.length > 1 };
-}
-
-function remark(t, n, sFor, vFor) {
-  const pick = (list) => list[entries.length % list.length];
-  if (n.key === 'sp') return sFor < 260 ? 'All spoon, no soup.' : 'Mostly air.';
-  if (vFor > 3000) return 'Somebody check on them.';
-  if (n.key === 'slurp') return pick(['Heard two tables away.', 'The whole table looked up.', 'No shame. Good.']);
-  if (n.mixed) return 'Changed their mind halfway.';
-  if (sFor > 1400) return 'A very long run-up.';
-  return pick({
-    i: ['Testing the temperature.', 'Polite. Suspiciously polite.'],
-    a: ['Wide open. Faintly tree.', 'Mostly teeth.'],
-    o: ['The bread went in first.', 'Soaked right through.'],
-    u: ['An honest mouthful.', 'The whole spoon, no fuss.'],
-    ou: ['Still too hot. Blow on it.', 'Kissed the spoon first.'],
-  }[n.key]);
-}
-
 function end() {
   const t = take;
   if (!t) return;
   const done = performance.now();
   const sFor = (t.opened || done) - t.t0, vFor = t.opened ? done - t.opened : 0;
-  if (t.opened && !t.samples.length) t.samples.push({ v: vowelAt(now.spread, now.open), spread: now.spread, open: Math.max(now.open, OPEN_AT) });
-  t.samples = tidy(t.samples);
-  const n = name(t);
-  const set = letters(t, false);
-  const color = COLORS[n.key];
-  draw(t.svg, set, color);
-  const secs = ((done - t.t0) / 1000).toFixed(1);
-  // a first tap with no drag is told how to get a vowel
-  const note = n.key === 'sp' && entries.every((e) => e.word === 'sp') ? 'All spoon, no soup. Hold, then drag down.' : remark(t, n, sFor, vFor);
-  t.fig.className = 'done latest';
-  t.cap.innerHTML = '<b></b> <span></span>';
-  t.cap.querySelector('b').textContent = `${n.word}, ${secs} s.`;
-  t.cap.querySelector('span').textContent = note;
-  t.fig.setAttribute('role', 'listitem');
-  t.fig.setAttribute('aria-label', `${n.word}, ${secs} seconds. ${note}`);
-  entries.push({ set, color, svg: t.svg, word: n.word, caption: `${n.word}, ${secs} s. ${note}` });
-  say.textContent = `${n.word}. ${secs} seconds. ${note}`;
+  if (t.opened && !t.frames.length) t.frames.push([now.spread, Math.max(now.open, OPEN_AT)]);
+  const entry = newEntry(quantize({ s: sFor, v: vFor, frames: t.frames, slurp: slurping(t), peak: t.peak }));
   take = null;
+  enter(entry, t);
+  say.textContent = `${entry.word}. ${entry.secs} seconds. ${entry.note}`;
   snapAt = done;
-  sound.pop(t.peak);
-  burst(t.peak);
+  sound.pop(entry.take.peak);
+  burst(entry.take.peak);
   target.open = 0; target.spread = rest.spread;
-  $('keep').disabled = $('rinse').disabled = false;
   fit();
-  if (!reduced.matches) t.fig.animate([{ transform: 'scale(1.25) rotate(-2deg)' }, { transform: 'scale(.97)', offset: .7 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
-  react = { kind: n.key, at: done };
-  stain = n.key === 'slurp' || vFor > 1800 ? done : 0;
+  tools();
+  if (!reduced.matches) entry.fig.animate([{ transform: 'scale(1.25) rotate(-2deg)' }, { transform: 'scale(.97)', offset: .7 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
+  react = { kind: entry.key, at: done };
+  stain = entry.key === 'slurp' || vFor > 1800 ? done : 0;
 }
-
-let react = null, stain = 0;
 
 function cancel() {
   if (!take) return;
   take.fig.remove();
   take = null;
-  list.lastElementChild?.classList.add('latest');
-  fit();
   target.open = 0; target.spread = rest.spread;
   if (!entries.length) document.body.classList.remove('performed');
+  fit();
+  tools();
 }
 
 function burst(force) {
@@ -254,6 +220,138 @@ function burst(force) {
     drops.push({ node, r, x: box.cx + side * halfWidth(.5) * box.k * (.3 + Math.random() * .7), y: box.cy,
       vx: side * (60 + Math.random() * 380), vy: -60 - Math.random() * 300 * (.5 + force), life: 0 });
   }
+}
+
+// ---------- saying it back ----------
+const choir = el('g', {}, stage);
+
+// what the mouth was doing this far into a mouthful
+function momentOf(t, ms) {
+  if (ms >= 0 && ms < t.s) return { mode: 's', spread: t.frames[0]?.[0] ?? .5, open: 0 };
+  if (ms >= t.s && ms < t.s + t.v && t.frames.length) {
+    const [spread, open] = t.frames[Math.min(t.frames.length - 1, Math.floor((ms - t.s) / FRAME))];
+    return { mode: 'vowel', spread, open };
+  }
+  return { mode: 'idle', ...rest };
+}
+
+const quiet = (entry) => { for (const n of entry.nodes) n.body.setAttribute('class', 'ink quiet'); };
+function light(entry, ms) {
+  for (const n of entry.nodes) {
+    if (ms >= n.at && n.body.classList.contains('quiet')) n.body.setAttribute('class', 'ink lit');
+  }
+}
+
+function hush() {
+  if (!show) return;
+  show = null;
+  sound.stop();
+  for (const e of entries) {
+    e.fig.classList.remove('sounding');
+    for (const n of e.nodes) n.body.setAttribute('class', 'ink');
+  }
+  choir.textContent = '';
+  art.style.display = '';
+  target.open = 0; target.spread = rest.spread;
+  react = null;
+  document.body.classList.remove('showing');
+  stage.setAttribute('aria-label', stageLabel);
+  fit();
+  tools();
+}
+
+function recite() {
+  cancel();
+  hush();
+  if (!entries.length) return;
+  show = { kind: 'say', i: -1 };
+  document.body.classList.add('showing');
+  entries.forEach(quiet);
+  nextMouthful();
+  tools();
+}
+
+function nextMouthful() {
+  entries[show.i]?.fig.classList.remove('sounding');
+  if (++show.i >= entries.length) { hush(); say.textContent = 'That is the whole score.'; return; }
+  const e = entries[show.i];
+  e.fig.classList.add('sounding');
+  const lead = 90;
+  Object.assign(show, { t0: performance.now() + lead, popped: false });
+  react = null;
+  sound.say(e.take, { after: lead / 1000, seed: 7 + show.i });
+  score.scrollTo({ top: e.fig.offsetTop - score.clientHeight / 2 + e.fig.offsetHeight / 2, behavior: reduced.matches ? 'auto' : 'smooth' });
+  say.textContent = e.word;
+}
+
+// every mouthful gets a small mouth of its own, and they take it in turns to start
+const FINAL = { s: 0, v: 450, frames: [[.5, .5], [.5, .55], [.5, .6], [.5, .62], [.5, .62]], slurp: false, peak: 1 };
+
+function chorus() {
+  cancel();
+  hush();
+  if (entries.length < 2) return;
+  const singers = entries.slice(-12).map((entry, i) => ({ entry, offset: i * 430, cycle: Math.max(1100, entry.take.s + entry.take.v + 420), now: { ...rest } }));
+  const finale = Math.max(...singers.map((m) => m.offset + 2 * m.cycle)) + 250;
+  show = { kind: 'chorus', t0: performance.now() + 120, singers, finale, popped: false };
+  document.body.classList.add('showing');
+  art.style.display = 'none';
+  entries.forEach(quiet);
+  for (const e of entries.slice(0, -12)) light(e, 1e9);
+  const level = Math.min(1, 1.5 / Math.sqrt(singers.length));
+  singers.forEach((m, i) => {
+    m.g = el('g', {}, choir);
+    m.face = el('g', {}, m.g);
+    m.mouth = createMouth(m.face, { id: `singer-${i}`, spoon: false });
+    m.label = el('text', { class: 'singer', 'text-anchor': 'middle', fill: m.entry.color }, m.g);
+    m.label.textContent = m.entry.word;
+    const pan = singers.length > 1 ? (i / (singers.length - 1) - .5) * 1.4 : 0;
+    for (const turn of [0, 1]) sound.say(m.entry.take, { after: (120 + m.offset + turn * m.cycle) / 1000, pan, level, seed: 7 + i });
+    if (i < 6) sound.say(FINAL, { after: (120 + finale) / 1000, pan, level: .5, seed: 40 + i });
+  });
+  seat();
+  stage.setAttribute('aria-label', `${singers.length} small mouths saying your mouthfuls in a round.`);
+  say.textContent = `${singers.length} mouths, all at once.`;
+  tools();
+}
+
+// as many to a row as makes the mouths largest
+function seat() {
+  if (show?.kind !== 'chorus') return;
+  const n = show.singers.length;
+  let best = { scale: 0 };
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols), w = box.w / cols, h = box.h / rows;
+    const scale = Math.min(w / 700, (h - 28) / 540, .8);
+    if (scale > best.scale) best = { scale, cols, rows, w, h };
+  }
+  show.singers.forEach((m, i) => {
+    const row = Math.floor(i / best.cols), here = row === best.rows - 1 ? n - row * best.cols : best.cols;
+    const x = (box.w - here * best.w) / 2 + (i % best.cols + .5) * best.w;
+    m.scale = best.scale;
+    m.g.setAttribute('transform', `translate(${x.toFixed(1)} ${((row + .5) * best.h - 16).toFixed(1)})`);
+    m.label.setAttribute('y', (best.scale * 275 + 16).toFixed(1));
+  });
+}
+
+function singRound(time, dt) {
+  const t = time - show.t0, moving = !reduced.matches;
+  const done = t - show.finale;
+  for (const m of show.singers) {
+    const ms = t - m.offset;
+    const singing = ms >= 0 && ms < 2 * m.cycle;
+    const at = done >= 0 ? momentOf(FINAL, done) : singing ? momentOf(m.entry.take, ms % m.cycle) : { mode: 'idle', ...rest };
+    light(m.entry, ms);
+    const ease = moving ? Math.min(1, dt * 20) : 1;
+    m.now.spread += (at.spread - m.now.spread) * ease;
+    m.now.open += (at.open - m.now.open) * ease;
+    const into = done >= 0 ? done - FINAL.v : singing ? ms % m.cycle - m.entry.take.s - m.entry.take.v : -1;
+    const squash = moving && into >= 0 && into < 450 ? Math.exp(-into / 90) * Math.cos(into / 33) : 0;
+    m.mouth.draw({ spread: m.now.spread, open: m.now.open, hiss: at.mode === 's' ? 1 : 0, broth: 0, phase: 0, sides: false });
+    m.face.setAttribute('transform', `scale(${m.scale * (1 + squash * .15)} ${m.scale * (1 - squash * .32)})`);
+  }
+  if (done > FINAL.v && !show.popped) { show.popped = true; say.textContent = 'Everyone swallowed.'; }
+  if (done > FINAL.v + 1100) hush();
 }
 
 // ---------- frame ----------
@@ -275,25 +373,41 @@ function frame(time) {
   now.spread += (target.spread - now.spread) * ease;
   now.open += (target.open - now.open) * ease;
 
-  let stage_ = 'idle';
+  let stage_ = 'idle', sFor = 0;
+  if (show?.kind === 'say') {
+    const e = entries[show.i], ms = performance.now() - show.t0, length = e.take.s + e.take.v;
+    const at = momentOf(e.take, ms);
+    stage_ = at.mode;
+    sFor = at.mode === 's' ? ms / 1000 : 0;
+    if (at.mode !== 'idle') { target.spread = at.spread; target.open = at.open; react = null; }
+    light(e, ms);
+    if (ms >= length && !show.popped) {
+      show.popped = true;
+      snapAt = time;
+      burst(e.take.peak);
+      react = { kind: e.key, at: time };
+    }
+    if (ms > length + 850) nextMouthful();
+  } else if (show) singRound(performance.now(), dt);
   if (take) {
     if (!take.opened && now.open > OPEN_AT) { take.opened = performance.now(); take.nextAt = take.opened + 110; }
     stage_ = take.opened ? 'vowel' : 's';
+    sFor = take.opened ? 0 : (performance.now() - take.t0) / 1000;
     if (take.opened) {
       feel('open'); feel('spread');
       take.peak = Math.max(take.peak, now.open);
       const t = performance.now();
-      if (t >= take.nextAt && take.samples.length < 24 && now.open > OPEN_AT) {
-        take.samples.push({ v: vowelAt(now.spread, now.open), spread: now.spread, open: now.open });
-        take.nextAt = t + TICK;
+      if (t >= take.nextAt && take.frames.length < V_LIMIT && now.open > OPEN_AT) {
+        take.frames.push([now.spread, now.open]);
+        take.nextAt = take.frames.length === 1 ? t + FRAME : take.nextAt + FRAME;
       }
     }
     if (time - liveAt > 45) {
       liveAt = time;
-      const set = letters(take, true);
-      const key = !take.opened ? 'sp' : take.slurp || take.turns >= 4 ? 'slurp' : vowelAt(now.spread, now.open);
-      draw(take.svg, set, COLORS[key]);
-      sizeFig(take.fig);
+      const t = performance.now();
+      const set = liveLetters((take.opened || t) - take.t0, take.frames, take.opened ? now : null, slurping(take), take.peak);
+      const key = !take.opened ? 'sp' : slurping(take) ? 'slurp' : vowelAt(now.spread, now.open);
+      setLarge(take.svg, inkLetters(take.svg, set, COLORS[key]), set, measure() - 1);
       score.scrollTop = score.scrollHeight;
     }
   }
@@ -303,9 +417,9 @@ function frame(time) {
   const glide = reduced.matches ? 1 : Math.min(1, dt * 11);
   feed += ((stage_ === 's' ? 1 : 0) - feed) * glide;
   gone += ((!take && time - snapAt < 1300 ? 1 : 0) - gone) * glide * .6;
-  sound.update(stage_, now, take && (take.slurp || take.turns >= 4));
+  if (!show) sound.update(stage_, now, take && slurping(take));
 
-  const words = stage_ === 's' ? 'sssss. Now pull it open.' : stage_ === 'vowel' ? 'Shape it. Shake it. Let go.' : '';
+  const words = show ? '' : stage_ === 's' ? 'sssss. Now pull it open.' : stage_ === 'vowel' ? 'Shape it. Shake it. Let go.' : '';
   if (words !== shown) { shown = words; hint.textContent = words; document.body.dataset.stage = stage_; }
 
   const moving = !reduced.matches;
@@ -315,7 +429,7 @@ function frame(time) {
   // until the first mouthful, the lip sags now and then and snaps shut, to show the way
   const beat = (time % 4200) - 2800;
   const rehearse = moving && !take && !entries.length && beat > 0 && beat < 750 ? Math.pow(beat / 750, 2) * .3 : 0;
-  mouth.draw({ spread: now.spread, open: Math.max(now.open, rehearse), hiss: take && !take.opened ? 1 : 0, broth, feed, gone, phase: moving ? phase : 0, sides: !box.narrow,
+  if (show?.kind !== 'chorus') mouth.draw({ spread: now.spread, open: Math.max(now.open, rehearse), hiss: take && !take.opened ? 1 : 0, broth, feed, gone, phase: moving ? phase : 0, sides: !box.narrow,
     licking: moving && react && !['ou', 'sp', 'slurp'].includes(react.kind) ? (after - .6) / .7 : 0,
     dripping: stain && !take ? (moving ? clamp((time - stain) / 1100, .02, .3) : .25) : 0,
     pucker: moving && since < .55 ? Math.sin(Math.PI * since / .55) : 0 });
@@ -324,7 +438,6 @@ function frame(time) {
   how.style.display = !take && !entries.length ? '' : 'none';
 
   if (letterS) {
-    const sFor = take && !take.opened ? (performance.now() - take.t0) / 1000 : 0;
     const stretch = hiss ? 1 + Math.min(.45, sFor * .16) : 1;
     const jitter = hiss && moving ? Math.sin(time / 23) * 2 : 0;
     // the letters give way when the mouth grows into them
@@ -369,6 +482,7 @@ function readHands() {
 stage.addEventListener('pointerdown', (e) => {
   if (e.button > 0 || spent) return;
   e.preventDefault();
+  hush();
   stage.setPointerCapture(e.pointerId);
   if (hands.size < 2) hands.set(e.pointerId, { x: e.clientX, y: e.clientY, y0: e.clientY });
   begin();
@@ -410,15 +524,16 @@ function readKeys(dt) {
 }
 
 addEventListener('keydown', (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
-  if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest?.('a, button')) return;
-  if (e.code === 'Escape') { down.clear(); cancel(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
+  if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest?.('a, button, summary')) return;
+  if (e.code === 'Escape') { down.clear(); hush(); cancel(); return; }
   const arrow = e.code.startsWith('Arrow'), flap = e.code === 'KeyR' || e.code === 'KeyL';
   if (e.code === 'KeyP') { e.preventDefault(); down.clear(); end(); return; }
   if (!starters(e.code) && !(take && (arrow || flap))) return;
   e.preventDefault();
   if (e.repeat) return;
   down.add(e.code);
+  hush();
   begin();
   if (flap) take.slurp = true;
   if (e.code in SHAPES) shapeFromKeys();
@@ -430,71 +545,86 @@ addEventListener('keyup', (e) => {
 addEventListener('blur', () => { down.clear(); hands.clear(); spent = false; end(); });
 
 // ---------- buttons ----------
-$('sound').addEventListener('click', (e) => {
-  const on = sound.toggle();
-  e.currentTarget.setAttribute('aria-pressed', on);
-  e.currentTarget.textContent = on ? 'sound on' : 'sound off';
+function soundLabel(on) {
+  $('sound').setAttribute('aria-pressed', on);
+  $('sound').textContent = on ? 'sound on' : 'sound off';
+}
+$('sound').addEventListener('click', () => {
+  soundLabel(sound.toggle());
+  // a mouthful half said in silence starts over, so that it is heard whole
+  if (show) { const { kind } = show; if (sound.isOn()) (kind === 'say' ? recite : chorus)(); }
 });
-$('rinse').addEventListener('click', () => {
+
+function rinse() {
   cancel();
+  hush();
   stain = 0;
   list.textContent = '';
   entries.length = 0;
   document.body.classList.remove('performed');
-  $('keep').disabled = $('rinse').disabled = true;
+  tools();
+}
+$('rinse').addEventListener('click', () => {
+  rinse();
+  history.replaceState(null, '', location.pathname + location.search);
 });
+$('recite').addEventListener('click', () => show?.kind === 'say' ? hush() : recite());
+$('chorus').addEventListener('click', () => show?.kind === 'chorus' ? hush() : chorus());
+
+let picture = '';
 $('keep').addEventListener('click', async () => {
-  await document.fonts.load('24px Sniglet');
-  const width = 1200, pad = 70, inner = width - pad * 2;
-  const rows = entries.map((e) => {
-    const laid = place(e.set), tall = (laid.bottom - laid.top) * 1.25;
-    const box_ = squeeze(laid.width * 1.25, tall, inner);
-    return { e, laid, kx: box_.w / laid.width, ky: box_.h / (laid.bottom - laid.top), h: box_.h + 66 };
-  });
-  const height = Math.min(16000, 200 + rows.reduce((a, r) => a + r.h, 0));
-  const canvas = document.createElement('canvas');
-  const c = canvas.getContext('2d');
-  c.font = '600 28px system-ui, sans-serif';
-  const wording = rows.map((r) => c.measureText(r.e.caption).width);
-  c.font = '54px Sniglet';
-  const used = Math.max(c.measureText('My mouthfuls, supp.ing').width, ...wording, ...rows.map((r) => r.laid.width * r.kx));
-  canvas.width = Math.ceil(used + pad * 2); canvas.height = height;
-  c.fillStyle = '#2334bd'; c.fillRect(0, 0, canvas.width, height);
-  c.fillStyle = '#fff3c4'; c.font = '54px Sniglet';
-  c.fillText('My mouthfuls, supp.ing', pad, 104);
-  let y = 150;
-  for (const { e, laid, kx, ky, h } of rows) {
-    c.save();
-    c.translate(pad, y - laid.top * ky);
-    c.scale(kx, ky);
-    for (const { l, d, w, x, y: line } of laid.items) {
-      const path = new Path2D(d), nib = l.h * .13;
-      c.strokeStyle = e.color; c.lineWidth = l.h * .15; c.lineCap = c.lineJoin = 'round';
-      for (let step = 0; step <= 8; step++) {
-        const t = step / 8 - .5;
-        c.save();
-        c.translate(x + t * nib * .8 + w / 2, line - t * nib * .6 - l.h / 2);
-        c.rotate((l.rot || 0) * Math.PI / 180);
-        c.translate(-w / 2, l.h / 2);
-        c.stroke(path);
-        c.restore();
-      }
-    }
-    c.restore();
-    c.fillStyle = '#d5dbff'; c.font = '600 28px system-ui, sans-serif';
-    c.fillText(e.caption, pad, y + h - 30);
-    y += h;
-  }
+  hush();
+  const date = new Date().toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' });
+  const canvas = await poster(entries, date);
   canvas.toBlob((blob) => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'my-mouthfuls.png';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    URL.revokeObjectURL(picture);
+    picture = URL.createObjectURL(blob);
+    $('picture').src = $('save').href = picture;
+    $('picture').alt = `A poster of your score: ${entries.map((e) => e.word).join(', ')}.`;
+    $('sheet').showModal();
   });
 });
 
-new ResizeObserver(layout).observe(stage);
+$('send').addEventListener('click', async () => {
+  hush();
+  $('link').value = `${location.origin}${location.pathname}#m=${pack(entries.map((e) => e.take))}`;
+  $('sent').textContent = entries.length > SEND_LIMIT ? `Your last ${SEND_LIMIT} mouthfuls are in it.` : '';
+  $('post').showModal();
+  $('link').select();
+});
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('link').value);
+    $('sent').textContent = 'Copied. Send it to someone.';
+  } catch {
+    $('link').select();
+    $('sent').textContent = 'Copy it from the box.';
+  }
+});
+
+// a link may bring someone else's mouthfuls with it
+function receive() {
+  const takes = unpack(/^#m=(.*)$/.exec(location.hash)?.[1]);
+  if (!takes.length) return;
+  rinse();
+  for (const t of takes) enter(newEntry(t));
+  $('gift-count').textContent = takes.length === 1 ? 'a mouthful' : `${takes.length} mouthfuls`;
+  fit();
+  tools();
+  $('gift').showModal();
+}
+$('hear').addEventListener('click', () => {
+  $('gift').close();
+  if (!sound.isOn()) soundLabel(sound.toggle());
+  recite();
+});
+$('watch').addEventListener('click', () => { $('gift').close(); recite(); });
+addEventListener('hashchange', receive);
+document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
+
+const stageLabel = stage.getAttribute('aria-label');
+new ResizeObserver(() => { layout(); seat(); }).observe(stage);
 new ResizeObserver(() => { if (!take) fit(); }).observe(score);
 layout();
+receive();
 requestAnimationFrame(frame);

@@ -11,7 +11,7 @@
 <script type="module" src="main.js"></script>
 <noscript><style>
   body { display: block; height: auto; overflow: auto; -webkit-user-select: text; user-select: text; }
-  #stage, #hint, #score, header button { display: none; }
+  #stage, #bar, #score, header button { display: none; }
   .story { max-width: 32em; margin: 0 auto; padding: 1.5rem; font-size: 1.25rem; line-height: 1.45; }
   .story h1 { font-size: 3rem; line-height: 1; }
   .story p { margin-top: 1rem; }
@@ -21,7 +21,6 @@
 <header>
   <a href="../../" aria-label="Back to all the starting points">← all</a>
   <button id="rinse" type="button" disabled>rinse</button>
-  <button id="keep" type="button" disabled>keep score</button>
   <button id="sound" type="button" aria-pressed="false">sound off</button>
 </header>
 
@@ -35,11 +34,38 @@
   <div id="words" role="list"></div>
 </main>
 
-<p id="hint" aria-hidden="true"></p>
+<div id="bar">
+  <p id="hint" aria-hidden="true"></p>
+  <div id="tools" hidden>
+    <button id="recite" type="button">say it back</button>
+    <button id="chorus" type="button">all at once</button>
+    <button id="send" type="button">send</button>
+    <button id="keep" type="button">keep score</button>
+  </div>
+</div>
 
 <svg id="stage" tabindex="0" role="application" aria-label="A closed mouth with a spoonful of soup. Hold S or Space to draw in, press I, A, O or U or the down arrow to open, and release to close the lips."></svg>
 
 <p id="say" class="sr" aria-live="polite"></p>
+
+<dialog id="sheet" aria-label="Your score as a poster">
+  <img id="picture" alt="">
+  <form method="dialog"><a id="save" download="my-mouthfuls.png">save picture</a> <button>close</button></form>
+</dialog>
+
+<dialog id="post" aria-labelledby="post-title">
+  <h2 id="post-title">Send your mouthfuls.</h2>
+  <p>Whoever opens this link gets a mouth that says them. The link holds only the shapes your mouth made.</p>
+  <input id="link" readonly aria-label="The link">
+  <p id="sent" role="status"></p>
+  <form method="dialog"><button id="copy" type="button">copy link</button> <button>close</button></form>
+</dialog>
+
+<dialog id="gift" aria-labelledby="gift-title">
+  <h2 id="gift-title">Someone sent you <span id="gift-count">mouthfuls</span>.</h2>
+  <p>Hear them out, then answer with your own and send those back.</p>
+  <form method="dialog"><button id="hear" type="button">hear them</button> <button id="watch" type="button">watch without sound</button></form>
+</dialog>
 
 <noscript>
   <article class="story">
