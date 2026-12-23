@@ -144,7 +144,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: .55em;
-  width: 12.5rem;
+  width: 14rem;
   height: 64px;
   background: var(--dark);
   border-color: #fff;
@@ -216,7 +216,7 @@ html.is-cleared { transition: none; }
   .first .ask { font-size: min(23vw, 12vh); }
   .bottom { width: 100%; }
   #more { flex: 1 1 0; min-width: 0; font-size: calc(1.6rem + var(--k) * 2.4rem); min-height: calc(68px + var(--k) * 66px); }
-  #enough { width: 9.25rem; font-size: 1.2rem; }
+  #enough { width: 9.75rem; font-size: 1.15rem; padding: 0 .5rem; }
   .last .ask { font-size: min(15vw, 9vh); }
   .last #enough { width: 100%; }
   #cleared { grid-template-columns: 1fr; align-content: center; gap: 2vh; padding: 3vh 24px; }
