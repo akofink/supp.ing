@@ -11,21 +11,29 @@
   if (next < today) next = second(today.getFullYear(), today.getMonth() + 1);
   const last = second(next.getFullYear(), next.getMonth() - 1);
   const fmt = (d, o) => d.toLocaleDateString('en-US', o);
-  $('#nextdate').textContent = +next === +today ? 'TONIGHT' : fmt(next, { weekday: 'long', month: 'long', day: 'numeric' });
+  $('#nextdate').textContent = +next === +today ? 'TONIGHT' : fmt(next, { weekday: 'short', month: 'long', day: 'numeric' });
   $('#lastdate').textContent = fmt(last, { month: 'short', day: 'numeric', year: 'numeric' });
-  const months = (last.getFullYear() - 2019) * 12 + last.getMonth() - 7;
-  if (months > 1) $('#more').textContent = `${months} more from Nadine,`;
+  // every month between then and last month, one short line each
+  const extra = { '2019-12': ' Snow.', '2021-2': ' Ice. Used candles.', '2022-11': ' Made the pie.', '2024-6': ' Window open.' };
+  const run = document.createElement('ul');
+  run.className = 'run';
+  for (let d = second(2019, 7); d < last; d = second(d.getFullYear(), d.getMonth() + 1)) {
+    const li = document.createElement('li');
+    li.textContent = `${fmt(d, { month: 'short', year: 'numeric' })}. Set for ten.${extra[`${d.getFullYear()}-${d.getMonth() + 1}`] ?? ''}`;
+    run.append(li);
+  }
+  $('#more').replaceWith(run);
 
-  // Who does what
+  // Whose chair you take, what you bring, what Nadine says
   const DISH = {
-    noodles: ['Nadine', 'chicken and noodles', "You'll make the noodles? Then I'll sit down first, for once."],
-    salad: ['Dot', 'the lime salad', "The green kind! Dot's card is in the tin. I'll get it out."],
-    ham: ['Lu', 'a ham', "A ham! Lu's card says \"till it looks right.\" Good luck to you. I mean it."],
-    beans: ['Pete', 'baked beans', "Beans! Use the molasses. Don't start."],
-    rolls: ['Joyce', 'rolls', 'Rolls. That was Joyce. Nobody has had that job but me since. Yes, please.'],
-    potatoes: ['Marcy', 'scalloped potatoes', 'Potatoes. Slice them THIN. Marcy was right about that.'],
-    pie: ['Arlo', 'a rhubarb pie', 'Pie! Then you get the end seat by the window.'],
-    coffee: ['Len', 'the coffee', 'Coffee! Len only ever brought himself, and that was plenty too.'],
+    noodles: ['Dot', 'chicken and noodles', "You'll make the noodles? Then I'll sit down first, for once. Take the chair by me."],
+    salad: ['Dot', 'the lime salad', "The green kind! Dot's card is in the tin. You sit in Dot's chair."],
+    ham: ['Lu', 'a ham', "A ham! Lu's card says \"till it looks right.\" You take Lu's chair and good luck to you."],
+    beans: ['Pete', 'baked beans', "Beans! Use the molasses, don't start. Pete's chair is yours."],
+    rolls: ['Joyce', 'rolls', 'Rolls. Nobody has had that job but me since Joyce. Sit in her chair. Yes, please.'],
+    potatoes: ['Marcy', 'scalloped potatoes', "Potatoes! Slice them THIN. Marcy's chair, and she was right about that."],
+    pie: ['Arlo', 'a rhubarb pie', "Pie! Then you take the end seat by the window. That was Arlo's. He'd want it sat in."],
+    coffee: ['Len', 'the coffee', "Coffee! Len only ever brought himself, and that was plenty. Take Len's chair."],
     other: ['Dot', '', 'We have never once had that here. Sit up by me.'],
   };
 
@@ -53,9 +61,9 @@
     if (key === shown) return;
     shown = key;
     const seat = !row && you ? { seat: DISH[you.dish][0], name: you.name } : null;
-    const here = window.supperTable.set({ gone: new Set(goneList.split(',')), you: seat, lit: !!seat }, slide);
-    const when = row ? row.dataset.label : (you ? 'Saturday' : 'Now');
-    cap.textContent = `${when[0].toUpperCase()}${when.slice(1)}: 10 places laid, ${here} at the table`;
+    window.supperTable.set({ gone: new Set(goneList.split(',')), you: seat, lit: !!seat }, slide);
+    const when = row ? row.dataset.label : '';
+    cap.textContent = row ? `${when[0].toUpperCase()}${when.slice(1)}. Set for ten.` : (seat ? `Set for ten. ${seat.name === 'You' ? "You're" : `${seat.name} is`} coming Saturday.` : 'Set for ten. Come on in.');
   }
   let queued = false;
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(false); }); } };
@@ -81,7 +89,7 @@
   function reply(delay) {
     clearTimeout(timer);
     const go = () => {
-      const said = you.dish === 'other' ? `${you.other}! ${DISH.other[2]}` : DISH[you.dish][2];
+      const said = you.dish === 'other' ? `${you.other[0].toUpperCase()}${you.other.slice(1)}! ${DISH.other[2]}` : DISH[you.dish][2];
       yours.append(entry('Nadine', 'just now', `${said} I'll leave the porch light on.`, 'host visitor'));
     };
     if (delay) timer = setTimeout(go, delay); else go();
