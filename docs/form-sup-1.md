@@ -17,7 +17,8 @@ An Application to Have Supper, already stamped RECEIVED, drafted by a clerk who 
 - RECEIVED turns out to mean the visitor, not the paper.
 - You are applicant 000002. The clerk is 000001 and cannot be granted without you.
 - Voices are kept apart by material: green print is the Office, pencil is the clerk, blue pen is you, red is a stamp. The Bureau of Dinner is set in Bodoni, the Supper Board in wood type.
-- Nothing is locked. "Look up" works at any time, so an impatient visitor can still get supper.
+- Nothing is locked. "Look up" works at any time, and a visitor who answers something and stops at Part 5 meets the clerk anyway after five seconds.
+- After a fresh critique: the final frame shows both settings whole with the labels gone, and the lines that explained the joke were cut.
 - The visitor's clock supplies the date, the drafting days and how late they are for dinner. Nothing is stored or sent.
 
 ## What it could grow into
@@ -29,6 +30,7 @@ An Application to Have Supper, already stamped RECEIVED, drafted by a clerk who 
 
 ## Unfinished
 
+- The long spoon crosses the RECEIVED stamp in the final frame.
 - Judged from screenshots; the motion has not been watched by a person. Not tried with a screen reader or on a real phone.
 - If the desktop window is short, the closing card starts below the table and needs a scroll.
 - Without JavaScript the whole file reads in order with every attachment, and the clerk explains the header in words; the table is not drawn.

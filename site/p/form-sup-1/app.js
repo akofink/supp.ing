@@ -30,7 +30,7 @@ function tick(input) {
 
 /* Part 1 */
 const NOTE1 = {
-  sup: ['English has this verb twice. One is Old English, <i>sūpan</i>, to sip. The other is a cousin that settled in France, took up the evening meal, and came over with it. You have ticked both.', 'good word. I would have picked it.'],
+  sup: ['English has this verb twice. One is Old English, <i>sūpan</i>, to sip. The other is a cousin that settled in France, took up the evening meal, and came over with it. You have checked both.', 'I checked all four. nobody stopped me.'],
   sip: ['A small sup. The time allowed for this form has been amended, at upper left.', 'take as long as you like. really.'],
   sop: ['Bread, put in something wet. The word <i>supper</i> has it in the family. See the square at the top of this form.', 'there was bread at my interview.'],
   slurp: ['From the Dutch, <i>slurpen</i>. Permitted.', 'it was very quiet in here until now.'],
@@ -50,11 +50,11 @@ $('#q1').addEventListener('change', (e) => {
 const FIND = {
   din: {
     fashionable: 'The exhibit is clear. Fashionable people have dinner. Your word has been corrected.',
-    rustic: "The exhibit is clear. A rustic's supper is a fashionable person's dinner. This is therefore dinner, being eaten by the wrong person.",
+    rustic: "The exhibit is clear. This is dinner, being eaten by the wrong person.",
     hungry: 'The Bureau has no box for this. The matter goes to a joint meeting.',
   },
   sup: {
-    fashionable: "The exhibit is clear. A fashionable person's dinner is a rustic's supper. This is therefore supper, with napkins.",
+    fashionable: "The exhibit is clear. This is supper, with napkins.",
     rustic: 'The exhibit is clear. Rustics have supper. Your word has been corrected.',
     hungry: 'The Board has no box for this. The matter goes to a joint meeting.',
   },
@@ -85,8 +85,8 @@ $('#appeal').addEventListener('change', (e) => {
 /* Part 3 */
 const NOTE4 = {
   yes: 'The Office does not refuse devils. It regulates spoons. Schedule L is attached.',
-  no: 'The devil also ticked no. Schedule L is attached.',
-  ask: 'It is an awkward thing to bring up at table. Schedule L is attached.',
+  no: 'The devil also checked no. Schedule L is attached.',
+  ask: 'Few people do. Schedule L is attached.',
 };
 $('#who').addEventListener('input', (e) => { $('#across').textContent = e.target.value.trim() || 'the person across from you'; });
 $('#q4').addEventListener('change', (e) => {
@@ -113,7 +113,7 @@ $('#len').addEventListener('input', (e) => {
   state.inches = +e.target.value; $('#lenout').textContent = `${state.inches} in.`; drawSpoon();
   const v = verdict(state.inches); if ($('#rL').textContent !== v) $('#rL').textContent = v;
 });
-addEventListener('resize', () => { drawSpoon(); if (state.laid) drawTable(); });
+addEventListener('resize', () => { drawSpoon(); if (state.laid) { $('#closed').style.marginTop = `${6 - $('.title').offsetHeight}px`; drawTable(); } });
 drawSpoon();
 
 /* Part 4 */
@@ -133,21 +133,32 @@ $$('[data-step]').forEach((b) => b.addEventListener('click', () => {
 }));
 
 /* line 8: someone is across from you */
-$('#look').addEventListener('click', () => {
-  show($('#clerk')); stage(5); $('#look').textContent = 'hello.'; $('#look').classList.add('hello'); $('#clerk').focus({ preventScroll: true });
-  $('#clerk').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
-});
+const top = (el) => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y; };
+function arrive(asked) {
+  const c = $('#clerk'); if (c.classList.contains('in')) return;
+  show(c); stage(5); $('#look').textContent = 'hello.'; $('#look').classList.add('hello');
+  if (!asked) return;
+  c.focus({ preventScroll: true });
+  scrollTo({ top: top(c) - Math.max(16, Math.min(260, innerHeight - c.offsetHeight - 60)), behavior: calm.matches ? 'auto' : 'smooth' });
+}
+$('#look').addEventListener('click', () => arrive(true));
+// A visitor who has answered anything and stops at Part 5 without looking up still meets the clerk.
+let idle;
+new IntersectionObserver((es) => {
+  clearTimeout(idle);
+  if (es[es.length - 1].isIntersecting && state.q1) idle = setTimeout(() => arrive(false), 5000);
+}, { threshold: .9 }).observe($('.last'));
 
 $('#grant').addEventListener('click', () => {
   if (state.laid) return;
-  $('#clerk').classList.add('done'); $('#grant').setAttribute('aria-disabled', 'true');
+  $('#clerk').classList.add('done'); $('#clerk').focus({ preventScroll: true });
   $('#oh').textContent = '';
   const wait = calm.matches ? 0 : 1;
   setTimeout(() => { $('#oh').textContent = 'oh.'; }, 900 * wait);
   setTimeout(() => { $('#oh').insertAdjacentHTML('beforeend', '<br>nobody has used that stamp before. part 5 is yours.'); }, 2300 * wait);
   setTimeout(() => {
     $('#l9').textContent = "it's enough";
-    $('.last').classList.add('granted-all');
+    $('.last').classList.add('granted-all'); $('#form').classList.add('granted-form');
     layTable(); stage(6);
   }, 1700 * wait);
 });
@@ -162,17 +173,18 @@ function layTable() {
   document.documentElement.style.overflowAnchor = 'none';
   const opp = document.createElement('div'); opp.className = 'sheet opposite'; opp.setAttribute('aria-hidden', 'true');
   opp.append($('.strip', form).cloneNode(true), $('#band').cloneNode(true));
-  $('.no b', opp).textContent = '000001'; $$('[id]', opp).forEach((e) => { if (!/^(g1|g2|ringtext)$/.test(e.id)) e.removeAttribute('id'); });
+  $('.others', opp).remove(); $('.no b', opp).textContent = '000001'; $$('[id]', opp).forEach((e) => { if (!/^(g1|g2|ringtext)$/.test(e.id)) e.removeAttribute('id'); });
   $('.est .val', opp).textContent = '3 days';
   $('[data-today]', opp).textContent = fmt(ago(2), { month: 'short', day: 'numeric', year: 'numeric' });
   desk.insertBefore(opp, form);
   desk.classList.toggle('short', state.inches <= 30);
   const card = document.createElement('section'); card.className = 'closed'; card.id = 'closed'; card.tabIndex = -1; card.setAttribute('aria-label', 'Closed for supper');
-  card.innerHTML = `<h2>This window is closed for supper</h2><p class="pencil">${state.inches > 30
-    ? "your spoon won't reach your mouth. it reaches mine, and mine reaches yours. I think that is what the length is for."
+  card.innerHTML = `<h2>Closed for supper</h2><p class="pencil">${state.inches > 30
+    ? "your spoon won't reach your mouth. it reaches mine, and mine reaches yours."
     : 'you brought a short spoon, so I have moved my side in. mind your elbows.'}</p><p class="pencil">it's hot. ${END[state.q1] || ''}</p><p class="again"><button type="button">Take a fresh form</button><a href="../../">Other forms</a></p>`;
   $('button', card).addEventListener('click', () => { scrollTo(0, 0); location.reload(); });
   $('.title', form).after(card);
+  card.style.marginTop = `${6 - $('.title', form).offsetHeight}px`;
   desk.insertAdjacentHTML('beforeend', '<svg class="table" aria-hidden="true"></svg><div class="lamp" aria-hidden="true"></div>');
   drawTable();
   scrollBy({ top: form.getBoundingClientRect().top - before, behavior: 'instant' });
@@ -182,7 +194,7 @@ function layTable() {
 $('#up').addEventListener('click', (e) => {
   e.preventDefault(); $('#closed').focus({ preventScroll: true });
   const over = $('#closed').getBoundingClientRect().bottom + scrollY + 14 - innerHeight;
-  scrollTo({ top: Math.max(0, Math.min(over, 60)), behavior: calm.matches ? 'auto' : 'smooth' });
+  scrollTo({ top: Math.max(0, Math.min(over, 70)), behavior: calm.matches ? 'auto' : 'smooth' });
 });
 
 function drawTable() {
