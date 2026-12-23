@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nadine's Second Saturday Supper Club *** supp.ing</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<header>
+  <h1>
+    <svg viewBox="0 0 900 150" role="img" aria-label="Nadine's Second Saturday Supper Club">
+      <path id="arc" d="M15 132 Q450 22 885 132" fill="none"/>
+      <text class="art-shadow" transform="translate(6 7)"><textPath href="#arc" startOffset="50%">Nadine's Second Saturday Supper Club</textPath></text>
+      <text class="art"><textPath href="#arc" startOffset="50%">Nadine's Second Saturday Supper Club</textPath></text>
+    </svg>
+  </h1>
+  <p class="addr">welcome to <b>supp.ing</b> &middot; we are still at it!</p>
+</header>
+
+<main>
+  <aside aria-label="The supper table">
+    <div class="stick">
+      <figure>
+        <div class="room">
+          <canvas id="table" width="240" height="160" role="img" aria-label="A supper table with ten places laid."></canvas>
+          <div id="cards" aria-hidden="true"></div>
+        </div>
+        <figcaption id="cap">The table. Ten places laid.</figcaption>
+      </figure>
+      <noscript><p class="box">The table is laid for ten, with every dish on it. Tonight one chair is taken, and it is Nadine's.</p></noscript>
+    </div>
+  </aside>
+
+  <section class="box next" aria-labelledby="h-next">
+    <h2 id="h-next"><span class="new">NEW!</span> Next supper: <span id="nextdate">the second Saturday</span>, 6 o'clock</h2>
+    <p>Table is set for <b>TEN</b>. Come hungry!!</p>
+    <p class="go"><a class="btn" href="#signup">Sign the sheet</a> <a class="btn" href="#book">Read the guest book</a></p>
+  </section>
+
+  <section class="box" aria-labelledby="h-sheet">
+    <h2 id="h-sheet">Who's bringing what</h2>
+    <table id="sheet">
+      <tr data-dish="noodles"><th>Chicken &amp; noodles</th><td><b>Nadine</b></td></tr>
+      <tr data-dish="salad"><th>Lime salad</th><td><b>Nadine</b> <i>(Dot's card)</i></td></tr>
+      <tr data-dish="ham"><th>Ham</th><td><b>Nadine</b> <i>(Lu's card)</i></td></tr>
+      <tr data-dish="beans"><th>Baked beans</th><td><b>Nadine</b> <i>(Pete's way)</i></td></tr>
+      <tr data-dish="rolls"><th>Rolls</th><td><b>Nadine</b> <i>(since Joyce)</i></td></tr>
+      <tr data-dish="potatoes"><th>Scalloped potatoes</th><td><b>Nadine</b> <i>(sliced thin)</i></td></tr>
+      <tr data-dish="pie"><th>Rhubarb pie</th><td><b>Nadine</b> <i>(still trying)</i></td></tr>
+      <tr data-dish="coffee"><th>Coffee</th><td><b>Nadine</b></td></tr>
+    </table>
+  </section>
+
+  <section class="box book" id="book" aria-labelledby="h-book">
+    <h2 id="h-book">The Guest Book</h2>
+    <p class="hint">Oldest first, same as the one by the door. Read on down and watch the table.</p>
+    <ol id="entries">
+      <li class="entry host" data-gone="" data-label="March 1997">
+        <p class="by"><b>Nadine</b> <time datetime="1997-03-08">Mar 8, 1997</time></p>
+        <p>WELCOME to our very own HOME PAGE!!! Teddy next door showed me how. Second Saturday, six o'clock, same as always. The door is unlocked. SIGN THE BOOK so I know it works!</p>
+        <p class="tally">places laid: 10 &middot; at the table: 10</p>
+      </li>
+      <li class="entry guest" data-gone="" data-label="April 1997">
+        <p class="by"><b>Dot</b> <time datetime="1997-04-12">Apr 12, 1997</time></p>
+        <p>Is this thing on? Putting myself down for lime salad. The green kind.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 10</p>
+      </li>
+      <li class="entry guest" data-gone="" data-label="May 1997">
+        <p class="by"><b>Arlo</b> <time datetime="1997-05-10">May 10, 1997</time></p>
+        <p>Rhubarb is up. Pie in June. I want the end seat by the window.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 10</p>
+      </li>
+      <li class="entry guest" data-gone="" data-label="June 1997">
+        <p class="by"><b>Ray &amp; Lu</b> <time datetime="1997-06-14">Jun 14, 1997</time></p>
+        <p>Lu says we're bringing ham. I say Lu makes the ham and I carry it.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 10</p>
+      </li>
+      <li class="entry guest" data-gone="" data-label="September 1998">
+        <p class="by"><b>Pete</b> <time datetime="1998-09-12">Sep 12, 1998</time></p>
+        <p>Beans. Molasses this time, don't start.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 10</p>
+      </li>
+      <li class="entry host" data-gone="" data-label="November 1998">
+        <p class="by"><b>Nadine</b> <time datetime="1998-11-14">Nov 14, 1998</time></p>
+        <p>We hit 100 on the counter!! I don't know who you all are but there's plenty.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 10</p>
+      </li>
+      <li class="entry guest" data-gone="" data-label="August 1999">
+        <p class="by"><b>Pete</b> <time datetime="1999-08-14">Aug 14, 1999</time></p>
+        <p>Closing on the house Friday. Moving out to be near my daughter. Hang on to my chair, I'll be back summers.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 10</p>
+      </li>
+      <li class="entry host" data-gone="Pete" data-label="October 1999">
+        <p class="by"><b>Nadine</b> <time datetime="1999-10-09">Oct 9, 1999</time></p>
+        <p>Made Pete's beans. Not as good. Don't tell him.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 9</p>
+      </li>
+      <li class="entry guest" data-gone="Pete,Carol" data-label="February 2001">
+        <p class="by"><b>Carol</b> <time datetime="2001-02-10">Feb 10, 2001</time></p>
+        <p>So sorry!! The kids have basketball Saturdays now. We'll catch the next one!</p>
+        <p class="tally">places laid: 10 &middot; at the table: 8</p>
+      </li>
+      <li class="entry guest" data-gone="Pete,Carol" data-label="September 2001">
+        <p class="by"><b>Joyce</b> <time datetime="2001-09-08">Sep 8, 2001</time></p>
+        <p>Rolls are rising. See you at six.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 8</p>
+      </li>
+      <li class="entry host" data-gone="Pete,Carol,Joyce" data-label="January 2002">
+        <p class="by"><b>Nadine</b> <time datetime="2002-01-12">Jan 12, 2002</time></p>
+        <p>Joyce's service is Friday at two. I'll bring the rolls.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 7</p>
+      </li>
+      <li class="entry guest" data-gone="Pete,Carol,Joyce,Dot" data-label="November 2003">
+        <p class="by"><b>Dot</b> <time datetime="2003-11-08">Nov 8, 2003</time></p>
+        <p>I don't care to drive after dark anymore. Eat my share.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 6</p>
+      </li>
+      <li class="entry guest" data-gone="Pete,Carol,Joyce,Dot,Ray,Lu" data-label="April 2004">
+        <p class="by"><b>Ray &amp; Lu</b> <time datetime="2004-04-10">Apr 10, 2004</time></p>
+        <p>Lu broke her hip. We'll be back by summer.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 4</p>
+      </li>
+      <li class="entry host" data-gone="Pete,Carol,Joyce,Dot,Ray,Lu" data-label="June 2005">
+        <p class="by"><b>Nadine</b> <time datetime="2005-06-11">Jun 11, 2005</time></p>
+        <p>Did the ham off Lu's card. The card says &quot;till it looks right.&quot;</p>
+        <p class="tally">places laid: 10 &middot; at the table: 4</p>
+      </li>
+      <li class="entry guest" data-gone="Pete,Carol,Joyce,Dot,Ray,Lu,Marcy" data-label="March 2006">
+        <p class="by"><b>Marcy</b> <time datetime="2006-03-11">Mar 11, 2006</time></p>
+        <p>New job, weekends till further notice. Nadine, the whole secret to the potatoes is slice them THIN.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 3</p>
+      </li>
+      <li class="entry guest" data-gone="Pete,Carol,Joyce,Dot,Ray,Lu,Marcy" data-label="May 2007">
+        <p class="by"><b>Arlo</b> <time datetime="2007-05-12">May 12, 2007</time></p>
+        <p>Rhubarb's early. Save me the end seat.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 3</p>
+      </li>
+      <li class="entry host" data-gone="Pete,Carol,Joyce,Dot,Ray,Lu,Marcy,Arlo" data-label="June 2008">
+        <p class="by"><b>Nadine</b> <time datetime="2008-06-14">Jun 14, 2008</time></p>
+        <p>Tried Arlo's pie. The crust fought back. I still put him on the end, by the window.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 2</p>
+      </li>
+      <li class="entry guest" data-gone="Pete,Carol,Joyce,Dot,Ray,Lu,Marcy,Arlo" data-label="January 2010">
+        <p class="by"><b>Len</b> <time datetime="2010-01-09">Jan 9, 2010</time></p>
+        <p>Len. Bringing my appetite, as usual.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 2</p>
+      </li>
+      <li class="entry guest" data-gone="Pete,Carol,Joyce,Dot,Ray,Lu,Marcy,Arlo" data-label="October 2012">
+        <p class="by"><b>Len</b> <time datetime="2012-10-13">Oct 13, 2012</time></p>
+        <p>Nadine you don't have to keep laying all them places.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 2</p>
+      </li>
+      <li class="entry host" data-gone="Pete,Carol,Joyce,Dot,Ray,Lu,Marcy,Arlo" data-label="November 2012">
+        <p class="by"><b>Nadine</b> <time datetime="2012-11-10">Nov 10, 2012</time></p>
+        <p>It's no trouble. It's the same dishes.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 2</p>
+      </li>
+      <li class="entry guest" data-gone="Pete,Carol,Joyce,Dot,Ray,Lu,Marcy,Arlo" data-label="February 2013">
+        <p class="by"><b>Len</b> <time datetime="2013-02-09">Feb 9, 2013</time></p>
+        <p>Still good. Thank you for the coffee.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 2</p>
+      </li>
+      <li class="entry host" data-gone="Pete,Carol,Joyce,Dot,Ray,Lu,Marcy,Arlo,Len" data-label="December 2015">
+        <p class="by"><b>Nadine</b> <time datetime="2015-12-12">Dec 12, 2015</time></p>
+        <p>Set for ten. I put Len's cup out.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 1</p>
+      </li>
+      <li class="entry host" data-gone="Pete,Carol,Joyce,Dot,Ray,Lu,Marcy,Arlo,Len" data-label="July 2019">
+        <p class="by"><b>Nadine</b> <time datetime="2019-07-13">Jul 13, 2019</time></p>
+        <p>The counter says somebody's been by. You don't have to sign. I'm only saying there's a chair.</p>
+        <p class="tally">places laid: 10 &middot; at the table: 1</p>
+      </li>
+      <li class="fold" data-gone="Pete,Carol,Joyce,Dot,Ray,Lu,Marcy,Arlo,Len" data-label="the years since"><span id="more">Since July 2019, many more from Nadine,</span> every month, all about like this: <q>Set for ten.</q></li>
+      <li class="entry host" data-gone="Pete,Carol,Joyce,Dot,Ray,Lu,Marcy,Arlo,Len" data-label="last month">
+        <p class="by"><b>Nadine</b> <time id="lastdate">last month</time></p>
+        <p>SECOND SATURDAY!! Set for ten. Kept it warm till nine. See you next month!</p>
+        <p class="tally">places laid: 10 &middot; at the table: 1</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="box signup" id="signup" aria-labelledby="h-sign">
+    <h2 id="h-sign">Pull up a chair</h2>
+    <noscript><p>Signing the sheet needs JavaScript. You can still come. There's plenty.</p></noscript>
+    <form id="form">
+      <label for="dish">I'll bring</label>
+      <select id="dish">
+        <option value="rolls">rolls</option>
+        <option value="pie">a rhubarb pie</option>
+        <option value="salad">the lime salad</option>
+        <option value="ham">a ham</option>
+        <option value="beans">baked beans</option>
+        <option value="potatoes">scalloped potatoes</option>
+        <option value="noodles">chicken and noodles</option>
+        <option value="coffee">the coffee</option>
+        <option value="other">something else</option>
+      </select>
+      <span id="otherwrap" hidden><label for="other">Which is</label> <input id="other" maxlength="28" autocomplete="off"></span>
+      <label for="name">My first name</label>
+      <input id="name" maxlength="14" autocomplete="off" placeholder="or leave blank">
+      <button class="btn big" type="submit">Save me a chair</button>
+      <p class="fine">Nothing is sent anywhere. Your chair lasts as long as this tab is open.</p>
+    </form>
+    <ol id="yours" aria-live="polite"></ol>
+    <p id="signed" hidden>You're on the sheet. <button class="btn" type="button" id="cancel">I can't make it after all</button></p>
+  </section>
+
+  <section class="box" aria-labelledby="h-why">
+    <h2 id="h-why">Why we say "supper"</h2>
+    <p>Dinner is the big one. Its name goes back to <i>breaking your fast</i>, and on the farm we had it at noon. Supper is what you have in the evening. The word is from an old French one, <i>soper</i>, to eat the evening meal, kin to <i>sop</i>, the bread you dunk.</p>
+    <p>Mr. Noah Webster said it in 1828: <q>The dinner of fashionable people would be the supper of rustics.</q> We are rustics.</p>
+    <blockquote>
+      <p>Behold, I stand at the door, and knock: if any man hear my voice, and open the door, I will come in to him, and will sup with him, and he with me.</p>
+      <p class="cite">Revelation 3:20 (King James), on the card by our door</p>
+    </blockquote>
+  </section>
+
+  <section class="box ring" aria-labelledby="h-ring">
+    <h2 id="h-ring">The Home Table Webring</h2>
+    <p id="ringnav" hidden><button class="btn" type="button" data-ring="-1">&lt;&lt; Prev</button> <button class="btn" type="button" data-ring="0">Random</button> <button class="btn" type="button" data-ring="1">Next &gt;&gt;</button></p>
+    <details><summary>Len's Fishing Page</summary><p>Crappie, bluegill, and one very large catfish (not pictured). Also I eat at Nadine's second Saturdays.</p><p class="fine">Last updated February 2013.</p></details>
+    <details><summary>Hollis Road Bean Supper</summary><p><b>404.</b> The page you asked for is not on this server.</p></details>
+    <details><summary>The Thursday Soup Circle</summary><p>Soup is at 5:30! Bring a bowl!</p><p class="fine">Guestbook: 214 entries, the last 190 selling watches.</p></details>
+  </section>
+
+  <footer>
+    <p>You are visitor number</p>
+    <p id="counter" aria-label="613"><span>0</span><span>0</span><span>0</span><span>6</span><span>1</span><span>3</span></p>
+    <p>Everyone in this club is made up.</p>
+    <p><a href="../../">&laquo; all the pages</a></p>
+  </footer>
+</main>
+<script src="table.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
