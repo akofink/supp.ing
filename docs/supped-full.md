@@ -10,6 +10,7 @@ It is the deliberately unsafe one. Page: `site/p/supped-full/`.
 - **The house.** The late courses no longer repeat. They go from leftovers to the back of the cupboard to the house itself: the clock, the good glasses, the goldfish, the welcome mat, the spare key.
 - **Sound**, off until asked for: china, a ladle, chairs. All synthesized, no recordings. It is gone the instant you say enough.
 - **Washing up.** After stopping you may stay and help. One press, one bit of washing, and the host slowly finds something to talk about other than food.
+- **Something to leave with.** The closing care line now links an international helpline directory, only if the visitor chooses it, and **Words you can borrow** offers a sentence for the one being fed and one for the one feeding.
 - **The bag.** A second visit opens on containers packed for you. Get as far as the house and one of them holds the spare key.
 
 ## What to try
@@ -46,10 +47,11 @@ It is the deliberately unsafe one. Page: `site/p/supped-full/`.
 - On a short phone the stopped view is crowded, and a very short screen may need a little scrolling.
 - The sounds were measured (not silent, not clipping) but nobody has listened to them.
 - Screenshots and scripted checks only. No trial on a real phone, with a screen reader, or with a person.
-- The care line names no helpline, because which one fits depends on where the visitor is.
+- The care line links a directory rather than naming one helpline; its listings have not been checked country by country.
 
 ## Sources checked
 
+- Find a Helpline, run by ThroughLine, which says it lists free, confidential helplines in 175+ countries, with a page for eating concerns: <https://findahelpline.com/topics/eating-body-image>, read on December 23, 2026.
 - *Macbeth* 5.5, “I have supp’d full with horrors”, spoken after a cry of women offstage: <https://shakespeare.mit.edu/macbeth/macbeth.5.5.html>. Wording differs slightly between editions; the page quotes only the phrase.
 - Old English *sūpan*, “to sip, drink, taste”: <https://en.wiktionary.org/wiki/sup>, <https://bosworthtoller.com/29416>.
 - *Supper* from Old French *soper/souper*, a verb used as a noun: <https://www.dictionary.com/browse/supper>, <https://en.wiktionary.org/wiki/supper>.

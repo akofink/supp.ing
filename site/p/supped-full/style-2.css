@@ -65,7 +65,7 @@ html:not(.js) :is(#table, #host, .corner, #cleared, #packed) { display: none; }
 .dish.heavy.lands::before { animation: shadow .72s var(--d) both; }
 @keyframes land {
   0% { opacity: 0; transform: translateY(-11vmin) scale(1.3) rotate(-7deg); animation-timing-function: cubic-bezier(.55, 0, 1, .6); }
-  12% { opacity: 1; }
+  5% { opacity: 1; }
   36% { transform: translateY(0) scale(.965) rotate(0deg); animation-timing-function: ease-out; }
   52% { transform: translateY(-.7vmin) scale(1.02) rotate(2.6deg); }
   68% { transform: translateY(0) scale(.992) rotate(-1.5deg); }
@@ -254,6 +254,10 @@ html.is-cleared { transition: none; }
 .care, .title-note { margin: .6rem 0 0; }
 .title-note { padding-top: .5rem; border-top: 1px solid rgb(255 234 174 / .35); }
 .kept { margin: .6rem 0 0; }
+.borrow { margin: .5rem 0 0; }
+.borrow summary { min-height: 32px; line-height: 32px; cursor: pointer; text-decoration: underline; }
+.borrow p { margin: .2rem 0 .5rem; }
+.borrow q { display: block; font: italic 1.05rem/1.35 var(--display); }
 .plain-button, .after a:not(.leave) { display: inline-flex; align-items: center; min-height: 48px; padding: 0 .4rem; background: none; border: 0; border-radius: 4px; font: .95rem var(--plain); text-decoration: underline; }
 .kept .plain-button { min-height: 28px; font-size: .8rem; }
 button.leave { border: 0; font-family: var(--plain); cursor: pointer; }
