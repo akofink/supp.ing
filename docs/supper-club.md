@@ -27,7 +27,7 @@ A 1997 home page for Nadine's Second Saturday Supper Club. The table is still se
 ## Unfinished
 
 - Pixel art is serviceable, not final; dishes are the weakest.
-- A fresh critique argued for opening on a full 1997 table and holding back the sheet. Not done: it risks the loss arriving too late. Worth an operator opinion.
+- A first-time critique argued for opening on a full 1997 table and holding back the sheet. Not done: it risks the loss arriving too late. Open question for review.
 - On a phone the pinned table takes about a third of the screen.
 - Judged from screenshots only; motion (chair arriving, steam) has not been watched by a person. Not tried with a screen reader or on a real phone.
 - Without JavaScript the story and sheet read fine, but there is no drawn table or signup.
@@ -35,7 +35,7 @@ A 1997 home page for Nadine's Second Saturday Supper Club. The table is still se
 ## Sources checked
 
 - King James Version, Revelation 3:20: <https://www.gutenberg.org/cache/epub/10/pg10.txt> (exact).
-- Noah Webster, 1828, "supper": <https://webstersdictionary1828.com/Dictionary/supper> (exact).
+- *An American Dictionary of the English Language* (1828), "supper": <https://webstersdictionary1828.com/Dictionary/supper> (exact).
 - "Dinner" and breaking a fast: <https://en.wiktionary.org/wiki/dinner>.
 - "Supper", Old French *soper*, and *sop*: <https://en.wiktionary.org/wiki/supper>, <https://en.wiktionary.org/wiki/soper>, <https://en.wiktionary.org/wiki/sop>, <https://blog.oup.com/2026/08/supper-with-an-etymologist/>.
 

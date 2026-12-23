@@ -13,6 +13,7 @@
   const fmt = (d, o) => d.toLocaleDateString('en-US', o);
   $('#nextdate').textContent = +next === +today ? 'TONIGHT' : fmt(next, { weekday: 'short', month: 'long', day: 'numeric' });
   $('#lastdate').textContent = fmt(last, { month: 'short', day: 'numeric', year: 'numeric' });
+  $('#lastdate').closest('li').dataset.label = fmt(last, { month: 'long', year: 'numeric' });
   // every month between then and last month, one short line each
   const extra = { '2019-12': ' Snow.', '2021-2': ' Ice. Used candles.', '2022-11': ' Made the pie.', '2024-6': ' Window open.' };
   const run = document.createElement('ul');
@@ -32,8 +33,8 @@
     beans: ['Pete', 'baked beans', "Beans! Use the molasses, don't start. Pete's chair is yours."],
     rolls: ['Joyce', 'rolls', 'Rolls. Nobody has had that job but me since Joyce. Sit in her chair. Yes, please.'],
     potatoes: ['Marcy', 'scalloped potatoes', "Potatoes! Slice them THIN. Marcy's chair, and she was right about that."],
-    pie: ['Arlo', 'a rhubarb pie', "Pie! Then you take the end seat by the window. That was Arlo's. He'd want it sat in."],
-    coffee: ['Len', 'the coffee', "Coffee! Len only ever brought himself, and that was plenty. Take Len's chair."],
+    pie: ['Arlo', 'a rhubarb pie', "Pie! Then you take the end seat by the window. Arlo always asked for it. Mine come out tough."],
+    coffee: ['Len', 'the coffee', "Coffee! Good, mine's weak. Take Len's chair. His cup's out."],
     other: ['Dot', '', 'We have never once had that here. Sit up by me.'],
   };
 
@@ -63,7 +64,7 @@
     const seat = !row && you ? { seat: DISH[you.dish][0], name: you.name } : null;
     window.supperTable.set({ gone: new Set(goneList.split(',')), you: seat, lit: !!seat }, slide);
     const when = row ? row.dataset.label : '';
-    cap.textContent = row ? `${when[0].toUpperCase()}${when.slice(1)}. Set for ten.` : (seat ? `Set for ten. ${seat.name === 'You' ? "You're" : `${seat.name} is`} coming Saturday.` : 'Set for ten. Come on in.');
+    cap.textContent = row ? `${when[0].toUpperCase()}${when.slice(1)}` : (seat ? `${seat.name === 'You' ? "You're" : `${seat.name} is`} coming ${fmt(next, { month: 'long', day: 'numeric' })}.` : 'Come on in.');
   }
   let queued = false;
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(false); }); } };
@@ -90,7 +91,7 @@
     clearTimeout(timer);
     const go = () => {
       const said = you.dish === 'other' ? `${you.other[0].toUpperCase()}${you.other.slice(1)}! ${DISH.other[2]}` : DISH[you.dish][2];
-      yours.append(entry('Nadine', 'just now', `${said} I'll leave the porch light on.`, 'host visitor'));
+      yours.append(entry('Nadine', 'just now', said, 'host visitor'));
     };
     if (delay) timer = setTimeout(go, delay); else go();
   }
