@@ -338,6 +338,7 @@
     note.hidden = true;
     count.textContent = stepped ? `Page ${served} of ${courses.length}` : '';
     const also = i < 8 ? '' : i < 9 ? ' Also things from the back of the cupboard.' : ' Also things from around the house.';
+    window.Sound.course(i, c, stepped ? .1 : IMPACT / 1000);
     status.textContent = `Served: ${c.name}.${also} ${c.line} ${ask.textContent}`;
     // Do not move focus onto Enough: a held or repeated key must not decide for the visitor.
     if (last) ask.focus({ preventScroll: true });
@@ -345,7 +346,9 @@
 
   // Honored at once: no animation, no reply from the host.
   function stop() {
-    if (root.classList.contains('is-cleared')) return;
+    if (root.classList.contains('is-cleared') || root.classList.contains('is-packed')) return;
+    window.Sound.hush();
+    table.getAnimations?.().forEach((a) => a.cancel());
     const had = served;
     things = [];
     table.textContent = '';
@@ -362,6 +365,11 @@
       .map(([name, x, y, size, turn]) => `<div class="dish" style="left:${x * 100}%;top:${y * 100}%;width:${size * 100}%;height:${size * 100}%;--r:${turn}deg">${svg(name)}</div>`)
       .join('');
     status.textContent = `${ending.said} ${ending.verdict}`;
+    verdict.hidden = false;
+    window.After.offer(had);
+    $('kept').hidden = !(had && window.After.bag.pack(had));
+    $('kept-text').textContent = 'A bag is packed for next time, kept only in this browser.';
+    $('unpack').hidden = false;
     scrollTo(0, 0);
     $('cleared-title').focus({ preventScroll: true });
   }
@@ -371,13 +379,28 @@
   // A held Enter must not keep ordering.
   more.addEventListener('keydown', (e) => { if (e.repeat) e.preventDefault(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); stop(); } });
-  $('again').addEventListener('click', () => {
-    root.classList.remove('is-cleared');
+  function sitDown() {
+    window.Sound.hush();
+    root.classList.remove('is-cleared', 'is-washing', 'is-packed');
     cleared.hidden = true;
+    $('packed').hidden = true;
     $('setting').textContent = '';
     setTable();
     scrollTo(0, 0);
     ask.focus({ preventScroll: true });
+  }
+  $('again').addEventListener('click', sitDown);
+  $('sit').addEventListener('click', sitDown);
+  $('forget').addEventListener('click', () => {
+    window.After.bag.clear();
+    sitDown();
+    status.textContent = 'Cleared. Nothing is kept.';
+  });
+  $('unpack').addEventListener('click', () => {
+    window.After.bag.clear();
+    $('kept-text').textContent = 'Cleared. Nothing is kept.';
+    $('unpack').hidden = true;
+    $('again').focus({ preventScroll: true });
   });
 
   let width = innerWidth;
@@ -397,4 +420,11 @@
   step();
   setTable();
   document.fonts.ready.then(fitLine);
+  // A second visit opens on what was packed.
+  const had = window.After.bag.read();
+  if (had) {
+    window.After.open(had);
+    root.classList.add('is-packed');
+    $('packed').hidden = false;
+  }
 })();
