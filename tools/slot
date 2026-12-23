@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Run one browser command in one of two shared slots, so no more than two browsers run at once.
+# Usage: tools/slot <command...>   (the command is killed after 300 s)
+set -u
+here=$(cd "$(dirname "$0")" && pwd)
+# Worktrees share the slots and tooling in the main checkout's ignored tmp/.
+dir=$(dirname "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)")/tmp
+mkdir -p "$dir"
+waited=0
+while :; do
+  for n in 1 2; do
+    exec 9>"$dir/browser-slot-$n.lock"
+    if flock -n 9; then
+      timeout 300 "$@" 9>&-
+      exit $?
+    fi
+    exec 9>&-
+  done
+  [ "$waited" -ge 900 ] && { echo "slot: no free browser slot after 900 s" >&2; exit 75; }
+  sleep 3; waited=$((waited + 3))
+done
