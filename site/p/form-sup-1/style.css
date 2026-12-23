@@ -215,7 +215,7 @@ footer a{white-space:nowrap}
 
 /* supper */
 .opposite{transform:rotate(180deg);margin-bottom:22px;padding:0}
-.short .opposite{margin-bottom:-22px}
+.short .opposite{margin-bottom:-37px}.short .opposite .strip{visibility:hidden}
 .opposite .received{display:block}
 .table{position:absolute;left:0;top:0;width:100%;pointer-events:none;overflow:visible;z-index:4}
 .table .item{transform-box:fill-box;transform-origin:center;opacity:0}
