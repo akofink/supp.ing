@@ -9,13 +9,13 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 const DRY = -0.04; // depth: how far the foot of the slice is under, in slice heights
 const DIP = 0.3;
-const DEEPEST = 0.8;
+const DEEPEST = 0.86;
 const STEP = 1 / 60;
 
 const GLOSS = {
   start: ['Wel loved he by the morwe a sop in wyn.', 'Chaucer, about the Franklin'],
   soper: ['soupe: a slice of bread with broth poured over it. soper: to take the evening meal.', 'Old French'],
-  sop: ['A sop: bread dipped or soaked in liquid.', 'higher up is older still'],
+  sop: ['A sop: bread dipped or soaked in liquid.', 'English'],
   sup: ['sūpan: to sup, to take liquid into the mouth.', 'Old English'],
   torn: ['You waited. The soaked end is gone.', 'what is left can still be dipped'],
   spent: ['Nothing much left to dip.', 'take a fresh slice'],
@@ -163,12 +163,12 @@ function look(dt) {
     gloss('soper');
     say('Where it is wet, older words are showing: soper, souper.');
   }
-  if (level < 2 && reach < 0.43) {
+  if (level < 2 && reach < 0.6) {
     level = 2;
     gloss('sop');
     say('Higher up: soupe, and sop.');
   }
-  if (level < 3 && reach < 0.24) {
+  if (level < 3 && reach < 0.3) {
     level = 3;
     gloss('sup');
     say('The oldest: sūpan.');
@@ -391,7 +391,7 @@ async function start() {
   };
   renderer.stage = () => $('loading')?.remove();
   requestAnimationFrame(frame);
-  // read by the screenshot scenario
+  // a read-only peek at the state of the slice
   window.sop = {
     get state() { return { depth, target, simTime, level, tears, held: liquid.held() }; },
   };

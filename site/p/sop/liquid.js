@@ -111,7 +111,9 @@ export class Liquid {
             ink[i] -= d;
             pig[i] += d * 1.5;
           }
-          rot[i] = Math.min(ROT_SCALE, rot[i] + dt * (under ? 1 : 0.07) * (0.75 + grain[i] * 0.5));
+          // lifting rescues the bread: out of the wine it softens on, but never to breaking
+          const next = rot[i] + dt * (under ? 1 : 0.14) * (0.75 + grain[i] * 0.5);
+          rot[i] = under ? Math.min(ROT_SCALE, next) : Math.max(rot[i], Math.min(4.6, next));
         }
         if (pig[i] > 0.002) {
           if (under) {

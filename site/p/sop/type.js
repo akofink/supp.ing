@@ -55,13 +55,14 @@ const MODERN = [
   ['it is getting dark out', 'Alfa', 0.8],
   ['SUPPING', 'Anton', 1.9],
 ];
-// Underneath, one set of older words. The higher up the slice, the older: the
-// further down you push it, the further back it goes.
+// Underneath, one set of older words. The French supper words sit at the foot,
+// where the wine arrives first; the Old English verb waits high up, so only a
+// deep dip finds it.
 const OLDER = [
+  ['sop', 'Fell', 0.9],
   ['sūpan', 'Fell', 1.7],
-  ['sop', 'Fell', 1.3],
+  ['sop', 'Fell', 1.2],
   ['soupe', 'Fell', 1.05],
-  ['souper', 'Fell', 1],
   ['soper', 'Fell', 1.05],
   ['souper', 'Fell', 0.95],
 ];
