@@ -13,9 +13,9 @@
     --u: min(calc(88vw / 722), calc(58vh / 240));
     --ground: #173b35; --ink: #f4ecd8; --dot: #f0a43a; --shade: #0f2a25;
     --wine: #a8243f;
-    --skew: 54deg; --len: 1.08; /* six in the evening, until the clock says otherwise */
+    --skew: 38deg; --len: .7; /* six in the evening, until the clock says otherwise */
   }
-  @media (max-aspect-ratio: 1/1) { :root { --u: min(calc(88vw / 416), calc(62vh / 540)); } }
+  @media (max-aspect-ratio: 1/1) { :root { --u: min(calc(90vw / 416), calc(60vh / 560)); } }
 
   html, body { margin: 0; }
   html { background: var(--ground); }
@@ -35,7 +35,7 @@
   .brk { display: none; }
 
   .g { position: relative; display: block; flex: none; width: calc(var(--w) * var(--u)); height: calc(240 * var(--u)); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
-  .g::after { content: ""; position: absolute; inset: 0 calc(-6 * var(--u)) calc(-40 * var(--u)); }
+  .g::after { content: ""; position: absolute; inset: 0 calc(-6 * var(--u)) calc(-76 * var(--u)); }
   .g:focus-visible { outline: max(2px, calc(2.5 * var(--u))) solid var(--dot); outline-offset: calc(9 * var(--u)); border-radius: calc(6 * var(--u)); }
   .g svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
   .g .shd { z-index: -1; opacity: 0; }
@@ -44,14 +44,11 @@
   .no .body { fill: none; stroke: var(--ink); stroke-width: 3; }
   .spot { fill: var(--dot); }
 
-  .cap { position: absolute; left: 50%; top: calc(var(--cy) * var(--u)); translate: -50% 0; white-space: nowrap; font-size: max(12px, calc(9.6 * var(--u))); line-height: 1.2; letter-spacing: .01em; }
-  a.g .cap { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
-  .no .cap { font-style: italic; color: color-mix(in srgb, var(--ink) 62%, var(--ground)); }
+  .cap { position: absolute; left: 50%; top: calc(296 * var(--u)); translate: -50% 0; white-space: nowrap; font: 600 max(11px, calc(8.4 * var(--u)))/1.2 "Avenir Next", Avenir, "Century Gothic", Futura, "Segoe UI", "Helvetica Neue", Arial, sans-serif; letter-spacing: .16em; text-indent: .16em; text-transform: uppercase; }
 
   /* i: Last Light. Its shadow follows the clock. After dark the dot is a flame. */
   .g-light .shd { opacity: 1; }
   body:has(.g-light:is(:hover, :focus-visible, :active, .held)) .shd { opacity: 1; }
-  body:has(.g-light:is(:hover, :focus-visible, :active, .held)) .cap { background: var(--ground); box-shadow: 0 0 0 .3em var(--ground); }
   .flame { display: none; fill: var(--dot); transform-origin: 14px -13px; animation: flick 1.3s ease-in-out infinite alternate; }
   .night .flame { display: block; }
   .night .g-light .spot { display: none; }
@@ -60,13 +57,13 @@
   @keyframes flick { 0% { transform: scale(1, 1) skewX(0deg); } 35% { transform: scale(.93, 1.07) skewX(-4deg); } 70% { transform: scale(1.04, .95) skewX(3deg); } 100% { transform: scale(.97, 1.03) skewX(-1deg); } }
 
   /* u: One Mouth. It tries the other vowels. */
-  .mouth { transform-origin: 48px 100px; animation: chew-rest 28s linear -2.4s infinite; }
+  .mouth { transform-origin: 48px 100px; animation: chew-rest 24s linear -2s infinite; }
   .mouth .body, .mouth .tit { fill: var(--lips, var(--ink)); }
   .v { opacity: 0; }
-  .vu { opacity: 1; animation: u-rest 28s linear -2.4s infinite; }
-  .vi { animation: i-rest 28s linear -2.4s infinite; }
-  .vo { animation: o-rest 28s linear -2.4s infinite; }
-  .va { animation: a-rest 28s linear -2.4s infinite; }
+  .vu { opacity: 1; animation: u-rest 24s linear -2s infinite; }
+  .vi { animation: i-rest 24s linear -2s infinite; }
+  .vo { animation: o-rest 24s linear -2s infinite; }
+  .va { animation: a-rest 24s linear -2s infinite; }
   @keyframes u-rest { 0%, 18% { opacity: 1; } 18.01%, 23% { opacity: 0; } 23.01%, 50% { opacity: 1; } 50.01%, 55% { opacity: 0; } 55.01%, 82% { opacity: 1; } 82.01%, 87% { opacity: 0; } 87.01%, 100% { opacity: 1; } }
   @keyframes i-rest { 0%, 18% { opacity: 0; } 18.01%, 23% { opacity: 1; } 23.01%, 100% { opacity: 0; } }
   @keyframes o-rest { 0%, 50% { opacity: 0; } 50.01%, 55% { opacity: 1; } 55.01%, 100% { opacity: 0; } }
@@ -94,23 +91,23 @@
   .g-sop .body { fill: var(--bread, var(--ink)); }
   .g-sop .cap { left: 14%; }
   .stain, .pool { fill: var(--wine); }
-  .dip { animation: dip-rest 22s ease-in-out infinite; }
-  .stain { transform: translateY(128px); animation: wick-rest 22s ease-in-out infinite; }
-  @keyframes dip-rest { 0%, 60% { transform: none; } 63%, 69% { transform: translateY(38px); } 72%, 100% { transform: none; } }
-  @keyframes wick-rest { 0%, 62% { transform: translateY(128px); } 69%, 88% { transform: translateY(72px); } 100% { transform: translateY(128px); } }
+  .dip { animation: dip-rest 15s ease-in-out infinite; }
+  .stain { transform: translateY(118px); animation: wick-rest 15s ease-in-out infinite; }
+  @keyframes dip-rest { 0%, 58% { transform: none; } 63%, 72% { transform: translateY(30px); } 77%, 100% { transform: none; } }
+  @keyframes wick-rest { 0%, 61% { transform: translateY(118px); } 72%, 88% { transform: translateY(66px); } 100% { transform: translateY(118px); } }
   .g-sop:is(:hover, :focus-visible, :active, .held) .dip { animation: dip-act 3.8s ease-in-out infinite; }
   .g-sop:is(:hover, :focus-visible, :active, .held) .stain { animation: wick-act 3.8s ease-in-out infinite; }
-  @keyframes dip-act { 0% { transform: none; } 15%, 52% { transform: translateY(38px); } 66%, 100% { transform: none; } }
-  @keyframes wick-act { 0%, 13% { transform: translateY(128px); } 52%, 86% { transform: translateY(56px); } 100% { transform: translateY(128px); } }
+  @keyframes dip-act { 0% { transform: none; } 15%, 52% { transform: translateY(30px); } 66%, 100% { transform: none; } }
+  @keyframes wick-act { 0%, 13% { transform: translateY(118px); } 52%, 86% { transform: translateY(48px); } 100% { transform: translateY(118px); } }
 
   /* p: Supp'd Full. One more than the word needs, and then more. */
-  .g-full .body { stroke: var(--rim, var(--ground)); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
+  .g-full .body { stroke: var(--rim, var(--ground)); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
   .lay { opacity: 0; transition: transform .4s cubic-bezier(.3, 1.5, .5, 1), opacity .01s; }
   .lay.kept, .g-full:is(:hover, :focus-visible, :active, .held) .lay { opacity: 1; transform: translate(calc(var(--j) * 1px), calc(var(--n) * -12px)); }
   .g-full:is(:hover, :focus-visible, :active, .held) .lay { transition-delay: calc(var(--n) * 55ms); }
-  .lay.more { animation: more 19s ease-in-out infinite; }
+  .lay.more { animation: more 13s ease-in-out infinite; }
   .g-full:is(:hover, :focus-visible, :active, .held) .lay.more { animation: none; }
-  @keyframes more { 0%, 78% { opacity: 0; transform: none; } 78.01% { opacity: 1; transform: none; } 81%, 93% { opacity: 1; transform: translate(-2px, -36px); } 96% { opacity: 1; transform: none; } 96.01%, 100% { opacity: 0; transform: none; } }
+  @keyframes more { 0%, 78% { opacity: 0; transform: none; } 78.01% { opacity: 1; transform: none; } 81%, 93% { opacity: 1; transform: translateY(-48px); } 96% { opacity: 1; transform: none; } 96.01%, 100% { opacity: 0; transform: none; } }
   .lays { transform-origin: 50px 160px; }
   .g-full:is(:hover, :focus-visible, :active, .held) .lays { animation: sway 2.6s ease-in-out .7s infinite alternate; }
   @keyframes sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
@@ -121,7 +118,7 @@
   .g-dot.nope .ink { animation: ping .42s ease-out; transform-origin: 50% 58%; }
   @keyframes ping { 0%, 100% { transform: none; } 30% { transform: scale(1.35); } }
 
-  .line { display: grid; justify-items: center; margin: calc(78 * var(--u)) auto 0; width: calc(722 * var(--u)); font-size: clamp(1.3rem, calc(17 * var(--u)), 2.9rem); line-height: 1.25; text-align: center; }
+  .line { display: grid; justify-items: center; margin: calc(112 * var(--u)) auto 0; width: calc(722 * var(--u)); font-size: clamp(1.5rem, calc(20 * var(--u)), 3.2rem); line-height: 1.25; text-align: center; }
   .l { grid-area: 1 / 1; visibility: hidden; }
   .l b { font-weight: normal; }
   .l i { opacity: .8; }
@@ -137,11 +134,12 @@
 
   @media (max-aspect-ratio: 1/1) {
     .word, .line { width: calc(416 * var(--u)); }
-    .brk { display: block; flex-basis: 100%; height: calc(64 * var(--u)); }
+    .brk { display: block; flex-basis: 100%; height: calc(84 * var(--u)); }
+    .g-dot { margin-left: auto; }
+    .g-sop .cap { left: 26%; }
     .g-light { margin-inline: calc(10 * var(--u)); }
     .g-light::after { inset-inline: calc(-14 * var(--u)); }
-    .g-light .cap { translate: -64% 0; }
-    .line { justify-items: start; text-align: left; margin-top: calc(84 * var(--u)); min-height: 2.6em; }
+    .line { justify-items: start; text-align: left; margin-top: calc(118 * var(--u)); min-height: 2.6em; }
     .l b { display: block; }
   }
 
@@ -150,8 +148,8 @@
     .lay { transition: none; }
     .g-mouth:is(:hover, :focus-visible, :active, .held) .vu { opacity: 0; }
     .g-mouth:is(:hover, :focus-visible, :active, .held) .vo { opacity: 1; }
-    .g-sop:is(:hover, :focus-visible, :active, .held) .dip { transform: translateY(38px); }
-    .g-sop:is(:hover, :focus-visible, :active, .held) .stain { transform: translateY(56px); }
+    .g-sop:is(:hover, :focus-visible, :active, .held) .dip { transform: translateY(30px); }
+    .g-sop:is(:hover, :focus-visible, :active, .held) .stain { transform: translateY(48px); }
   }
 </style>
 </head>
@@ -174,12 +172,12 @@
 <main>
   <h1 class="sr">supp.ing</h1>
   <nav class="word" aria-label="The word, a letter at a time">
-    <button type="button" class="g no" style="--w:84; --cy:172">
+    <button type="button" class="g no" style="--w:84">
       <svg class="shd" viewBox="0 -60 84 240" aria-hidden="true"><g class="sh"><use href="#gs" clip-path="url(#up)"/></g></svg>
       <svg class="ink" viewBox="0 -60 84 240" aria-hidden="true"><use href="#gs" class="body"/></svg>
-      <span class="cap"><span class="sr">s: </span>not served yet</span>
+      <span class="sr">s: not served yet</span>
     </button>
-    <a class="g g-mouth" href="one-mouth/" aria-describedby="t-mouth" style="--w:96; --cy:172">
+    <a class="g g-mouth" href="one-mouth/" aria-describedby="t-mouth" style="--w:96">
       <svg class="shd" viewBox="0 -60 96 240" aria-hidden="true"><g class="sh"><use href="#gu" clip-path="url(#up)"/></g></svg>
       <svg class="ink" viewBox="0 -60 96 240" aria-hidden="true">
         <g class="mouth">
@@ -191,18 +189,18 @@
       </svg>
       <span class="cap">One Mouth</span>
     </a>
-    <a class="g g-sop" href="sop/" aria-describedby="t-sop" style="--w:100; --cy:276">
+    <a class="g g-sop" href="sop/" aria-describedby="t-sop" style="--w:100">
       <svg class="shd" viewBox="0 -60 100 240" aria-hidden="true"><g class="sh"><use href="#gp" clip-path="url(#up)"/></g></svg>
       <svg class="ink" viewBox="0 -60 100 240" aria-hidden="true">
         <g class="dip">
           <use href="#gp" class="body"/>
           <g clip-path="url(#inp)"><path class="stain" d="M-10,0q5,-7 10,0t10,0t10,0t10,0t10,0t10,0t10,0t10,0t10,0t10,0t10,0t10,0V140H-10Z"/></g>
         </g>
-        <path class="pool" d="M-26,168H54A40,40 0 0 1 -26,168Z"/>
+        <path class="pool" d="M-32,150H60A46,46 0 0 1 -32,150Z"/>
       </svg>
       <span class="cap">Sop</span>
     </a>
-    <a class="g g-full" href="supped-full/" aria-describedby="t-full" style="--w:100; --cy:232">
+    <a class="g g-full" href="supped-full/" aria-describedby="t-full" style="--w:100">
       <svg class="shd" viewBox="0 -60 100 240" aria-hidden="true"><g class="sh"><use href="#gp" clip-path="url(#up)"/></g></svg>
       <svg class="ink" viewBox="0 -60 100 240" aria-hidden="true">
         <g class="lays">
@@ -212,8 +210,8 @@
           <use href="#gp" class="body lay" style="--n:7; --j:-2"/>
           <use href="#gp" class="body lay" style="--n:6; --j:3"/>
           <use href="#gp" class="body lay" style="--n:5; --j:-3"/>
-          <use href="#gp" class="body lay" style="--n:4; --j:2"/>
-          <use href="#gp" class="body lay more" style="--n:3; --j:-2"/>
+          <use href="#gp" class="body lay more" style="--n:4; --j:0"/>
+          <use href="#gp" class="body lay kept" style="--n:3; --j:0"/>
           <use href="#gp" class="body lay kept" style="--n:2; --j:0"/>
           <use href="#gp" class="body lay kept" style="--n:1; --j:0"/>
         </g>
@@ -222,12 +220,12 @@
       <span class="cap">Supp’d Full</span>
     </a>
     <span class="brk"></span>
-    <button type="button" class="g g-dot" style="--w:34; --cy:172">
+    <button type="button" class="g g-dot" style="--w:34">
       <svg class="shd" viewBox="0 -60 34 240" aria-hidden="true"><g class="sh"><circle cx="17" cy="83" r="17"/></g></svg>
       <svg class="ink" viewBox="0 -60 34 240" aria-hidden="true"><circle class="spot" cx="17" cy="83" r="17"/></svg>
       <span class="sr">the dot</span>
     </button>
-    <a class="g g-light" href="last-light/" aria-describedby="t-light" style="--w:28; --cy:172">
+    <a class="g g-light" href="last-light/" aria-describedby="t-light" style="--w:28">
       <svg class="shd" viewBox="0 -60 28 240" aria-hidden="true"><g class="sh"><use href="#gi"/><circle cx="14" cy="-30" r="17"/></g></svg>
       <svg class="ink" viewBox="0 -60 28 240" aria-hidden="true">
         <use href="#gi" class="body"/>
@@ -236,15 +234,15 @@
       </svg>
       <span class="cap">Last Light</span>
     </a>
-    <button type="button" class="g no" style="--w:96; --cy:172">
+    <button type="button" class="g no" style="--w:96">
       <svg class="shd" viewBox="0 -60 96 240" aria-hidden="true"><g class="sh"><use href="#gn" clip-path="url(#up)"/></g></svg>
       <svg class="ink" viewBox="0 -60 96 240" aria-hidden="true"><use href="#gn" class="body"/></svg>
-      <span class="cap"><span class="sr">n: </span>not served yet</span>
+      <span class="sr">n: not served yet</span>
     </button>
-    <button type="button" class="g no" style="--w:100; --cy:234">
+    <button type="button" class="g no" style="--w:100">
       <svg class="shd" viewBox="0 -60 100 240" aria-hidden="true"><g class="sh"><use href="#gg" clip-path="url(#up)"/></g></svg>
       <svg class="ink" viewBox="0 -60 100 240" aria-hidden="true"><use href="#gg" class="body"/></svg>
-      <span class="cap"><span class="sr">g: </span>not served yet</span>
+      <span class="sr">g: not served yet</span>
     </button>
   </nav>
 
@@ -277,8 +275,8 @@
     document.body.classList.toggle('night', !day);
     if (day) {
       const p = (h - 7) / 12.25 - 0.5; // -0.5 at sunrise, 0 at one o'clock, 0.5 at dusk
-      root.style.setProperty('--skew', `${(p * 130).toFixed(1)}deg`);
-      root.style.setProperty('--len', (0.42 + Math.abs(p) * 1.5).toFixed(2));
+      root.style.setProperty('--skew', `${(p * 96).toFixed(1)}deg`);
+      root.style.setProperty('--len', (0.38 + Math.abs(p) * 0.8).toFixed(2));
     }
   }
   // By candle, every other letter on the i's line throws its shadow away from the flame.
@@ -290,8 +288,8 @@
       const [x, y] = at(el);
       const d = (x - fx) / u;
       const same = Math.abs(y - fy) < 2 && el !== light;
-      el.style.setProperty('--nskew', `${(Math.sign(d) * Math.min(72, 30 + Math.abs(d) * 0.16)).toFixed(1)}deg`);
-      el.style.setProperty('--nlen', same ? Math.min(1.1, 0.3 + Math.abs(d) / 320).toFixed(2) : 0);
+      el.style.setProperty('--nskew', `${(Math.sign(d) * Math.min(52, 22 + Math.abs(d) * 0.1)).toFixed(1)}deg`);
+      el.style.setProperty('--nlen', same ? Math.min(0.78, 0.3 + Math.abs(d) / 520).toFixed(2) : 0);
     }
   }
   tell(); candle();
