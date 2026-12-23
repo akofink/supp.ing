@@ -4,11 +4,20 @@ One mild question, “Had enough?”, and a host who keeps serving until you ans
 
 It is the deliberately unsafe one. Page: `site/p/supped-full/`.
 
+## What changed
+
+- **Weight.** Dishes drop, rock on their rims and settle, shoulder their neighbors aside, jolt the cloth and spill. Glasses tip and peas roll.
+- **The house.** The late courses no longer repeat. They go from leftovers to the back of the cupboard to the house itself: the clock, the good glasses, the goldfish, the welcome mat, the spare key.
+- **Sound**, off until asked for: china, a ladle, chairs. All synthesized, no recordings. It is gone the instant you say enough.
+- **Washing up.** After stopping you may stay and help. One press, one bit of washing, and the host slowly finds something to talk about other than food.
+- **The bag.** A second visit opens on containers packed for you. Get as far as the house and one of them holds the spare key.
+
 ## What to try
 
-- Press **A little**, then **More** all the way (twelve courses). Scroll down partway: the table kept going.
-- Stop at different depths with **Enough** or Escape. It stops at once. The host takes no for an answer, but what they say, and what is left on the table, depend on when you stopped: at the door, after a course or two, midway, late, or at the very end.
-- Look at what comes back as second helpings: half eaten, wrapped in foil and labeled, burnt, or put together wrong.
+- Turn **Sound** on, press **A little**, then **More** all the way (twelve courses). Scroll down partway: the table kept going, and further down it stops being food.
+- Stop at different depths with **Enough** or Escape. It stops at once. The host takes no for an answer, but what they say, and what is left on the table, depend on when you stopped.
+- **Stay and wash up**, to the end.
+- Reload after stopping. Open the containers, then **Clear the bag**.
 - Refuse at the first screen.
 - Turn on reduced motion: the same supper as twelve still pages, no landing, no steam, no growing page.
 - Try it on a phone, where the dishes have less room to get away from you.
@@ -17,23 +26,25 @@ It is the deliberately unsafe one. Page: `site/p/supped-full/`.
 
 - A plain note before the first serving says what it is about, with a way out.
 - No last word argues with the stop.
-- **Enough** holds one size in one corner for the whole supper and is never covered; **More** is the button that swells and gets shoved about. (The first idea pushed both around. An exit that shrinks or drifts is a hazard on a phone, which has no Escape key, and a still one reads better against the chaos.) Escape does the same as Enough.
+- **Enough** holds one size in one corner while there is anything to serve (when the house is empty it is the only button, and widens) and is never covered; **More** is the button that swells and gets shoved about. (The first idea pushed both around. An exit that shrinks or drifts is a hazard on a phone, which has no Escape key, and a still one reads better against the chaos.) Escape does the same as Enough.
+- Enough also ends the sound, by closing the audio altogether, so nothing already scheduled can play.
+- The only thing stored is how many courses were served, in this browser, to pack the bag. **Don’t keep it** and **Clear the bag** remove it. Refusing at the door stores nothing.
+- Washing up is offered, never pressed, and **Leave the table** stays beside it.
 - Nothing is served without a press. A held key serves once, and presses closer than half a second are ignored.
 - No talk of weight, bodies or calories. No flashing.
 - After stopping, a short line suggests someone you trust or a doctor if food is hard just now.
 
 ## What it could grow into
 
-- Opt-in sound: the ladle, the china, chairs; silence the instant you say enough.
-- A host who remembers that you stopped last time, kept only in the browser, and takes it badly or, better, learns.
 - Other hosts with other ways of pushing: the cheerful one, the silent one who just keeps filling your glass.
-- Leftovers: the second visit opens on containers packed for you to take home.
+- A host who remembers that you washed up last time and sets out only two cups.
+- A room tone under the sound: a kettle, a kitchen radio from the next room.
 
 ## What is unfinished
 
-- The deepest part of the table still repeats some second helpings.
-- On a very short screen the end view may need a little scrolling.
-- The dishes are flat drawings; steam is the only life in them.
+- The early courses still repeat some half eaten dishes; nothing from the seventh course on does.
+- On a short phone the stopped view is crowded, and a very short screen may need a little scrolling.
+- The sounds were measured (not silent, not clipping) but nobody has listened to them.
 - Screenshots and scripted checks only. No trial on a real phone, with a screen reader, or with a person.
 - The care line names no helpline, because which one fits depends on where the visitor is.
 

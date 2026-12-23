@@ -259,10 +259,15 @@ html.is-cleared { transition: none; }
 button.leave { border: 0; font-family: var(--plain); cursor: pointer; }
 #wash { margin-top: .9rem; min-height: 56px; padding: 0 1.4rem; background: var(--butter); color: var(--dark); font-size: 1.25rem; font-weight: 700; box-shadow: 5px 7px 0 rgb(29 5 3 / .35); }
 #cleared .setting .dish { transition: left .7s ease-in-out, top .7s ease-in-out, width .7s ease-in-out, height .7s ease-in-out; }
+.sink { position: absolute; left: 2%; right: -2%; bottom: -5%; }
+.sink svg { display: block; width: 100%; height: auto; }
 .setting .came svg { animation: land .72s .5s both; }
 
 /* the bag */
-.boxes { grid-area: setting; align-self: center; justify-self: center; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3vh 2.4vw; width: min(100%, 92vh); margin: 0; padding: 0; list-style: none; }
+.boxes { position: relative; grid-area: setting; align-self: end; justify-self: center; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3vh 2.4vw; width: min(100%, 90vh); margin: 0; padding: 34px 26px 22px; list-style: none; background: linear-gradient(90deg, rgb(0 0 0 / .1), transparent 14% 46%, rgb(255 255 255 / .12) 50%, transparent 54% 86%, rgb(0 0 0 / .14)), #c2955c; border: 3px solid var(--dark); border-radius: 6px 6px 26px 26px; box-shadow: 10px 14px 0 rgb(29 5 3 / .3); }
+/* a paper bag: two handles and a rolled edge */
+.boxes::before { content: ''; position: absolute; left: 22%; right: 22%; bottom: 100%; height: clamp(26px, 7vh, 72px); border: 9px solid #8a6134; border-bottom: 0; border-radius: 999px 999px 0 0; }
+.boxes::after { content: ''; position: absolute; inset: 0 0 auto; height: 18px; background: repeating-linear-gradient(115deg, rgb(0 0 0 / .14) 0 3px, transparent 3px 22px); border-bottom: 3px solid rgb(53 8 10 / .45); }
 .boxes li { text-align: center; }
 .box { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; background: none; border: 0; border-radius: 22%; }
 .box > span { position: absolute; inset: 0; transform: rotate(var(--turn)); }
@@ -270,8 +275,8 @@ button.leave { border: 0; font-family: var(--plain); cursor: pointer; }
 .box .inside { inset: 9%; }
 .box .lid { transition: transform .5s cubic-bezier(.3, 1.4, .5, 1); }
 .box:not([aria-expanded='true']) .inside { visibility: hidden; }
-.box[aria-expanded='true'] .lid { transform: translate(34%, -38%) rotate(24deg) scale(.52); }
-.tag { width: fit-content; min-height: 0; margin: .5rem auto 0; padding: .35em .6em; background: #fffdf6; color: #1c1410; border-radius: .3em; font-style: italic; font-size: 1rem; line-height: 1.25; }
+.box[aria-expanded='true'] .lid { transform: translate(36%, -26%) rotate(24deg) scale(.44); }
+.tag { position: relative; z-index: 2; width: fit-content; min-height: 0; margin: .5rem auto 0; padding: .35em .6em; background: #fffdf6; color: #1c1410; border-radius: .3em; font-style: italic; font-size: 1rem; line-height: 1.25; }
 .tag:empty { visibility: hidden; }
 
 .after { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .8rem; margin: 0; }
@@ -287,14 +292,16 @@ button.leave { border: 0; font-family: var(--plain); cursor: pointer; }
   .ask { font-size: calc(min(16.5vw, 9.5vh) + var(--k) * 5.5vw); }
   .first .ask { font-size: min(23vw, 12vh); }
   .bottom { width: 100%; }
-  #more { flex: 1 1 0; min-width: 0; padding: 0; font-size: min(calc(1.6rem + var(--k) * 2.4rem), 13vw); min-height: calc(68px + var(--k) * 66px); }
+  #more { flex: 1 1 0; min-width: 0; padding: 0; font-size: min(calc(1.5rem + var(--k) * 1.9rem), 11vw); min-height: calc(68px + var(--k) * 66px); }
   #enough { width: 9.75rem; font-size: 1.15rem; padding: 0 .5rem; }
   .last .ask { font-size: min(15vw, 9vh); }
   .last #enough { width: 100%; }
   #cleared, #packed { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; grid-template-areas: 'words' 'setting' 'quiet'; gap: 1vh; padding: 3vh 16px 16px; }
   #cleared h2, #packed h2 { font-size: 3rem; margin-bottom: .5rem; }
   #wash { margin-top: .5rem; min-height: 48px; font-size: 1.1rem; }
-  .boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1vh 24px; width: min(100%, 40vh); }
+  #packed { gap: 2vh; }
+  .boxes { align-self: center; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4vh 24px; width: min(100%, 37vh); margin-top: 16px; padding: 24px 16px 12px; }
+  .boxes::before { height: 22px; }
   .tag { font-size: .85rem; margin-top: .2rem; }
   .said { font-size: 1.2rem; margin-bottom: .5rem; }
   .lead { font-size: .95rem; margin: 0; }

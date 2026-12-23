@@ -366,7 +366,7 @@
     const setting = $('setting');
     setting.setAttribute('aria-label', ending.sight);
     setting.innerHTML = aftermath(had)
-      .map(([name, x, y, size, turn]) => `<div class="dish" style="left:${x * 100}%;top:${y * 100}%;width:${size * 100}%;height:${size * 100}%;--r:${turn}deg">${svg(name)}</div>`)
+      .map(([name, x, y, size, turn]) => `<div class="dish" data-spec="${name}" style="left:${x * 100}%;top:${y * 100}%;width:${size * 100}%;height:${size * 100}%;--r:${turn}deg">${svg(name)}</div>`)
       .join('');
     status.textContent = `${ending.said} ${ending.verdict}`;
     verdict.hidden = false;

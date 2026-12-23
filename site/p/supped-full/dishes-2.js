@@ -411,7 +411,7 @@
       return s + around(14, 50, (x, y) => circle(x, y, 9, '#ff5c86', 'opacity=".28"'));
     },
     mash: () => draw.mash() + [[-44, -14], [-20, -30], [6, -8]].map(([x, y]) => candle(x, y)).join(''),
-    roast: () => draw.roast() + [[-20, -26], [2, -40], [22, -22], [-4, -6], [20, 8], [-22, 6]].map(([x, y]) => circle(x, y, 10, CHINA, ink(1.3)) + circle(x, y - 3, 5, '#c2162e', ink(1))).join(''),
+    roast: () => draw.roast() + [[-20, -26], [2, -40], [22, -22], [-4, -6], [20, 8], [-22, 6]].map(([x, y]) => circle(x, y, 10, '#6f9a2e', ink(1.3)) + line(`M${x - 6} ${y + 4}q0 -11 8 -11M${x + 6} ${y - 2}q0 9 -8 10`, '#b9d668', 2)).join(''),
     trifle: () => draw.trifle() + dumpling(-24, -8, -30) + dumpling(26, 20, 40) + link(6, -34, 18, true),
     pie: () => draw.pie() + Array.from({ length: 36 }, (_, i) => circle(Math.cos(i * 2.4) * Math.sqrt(i) * 6, Math.sin(i * 2.4) * Math.sqrt(i) * 6, 5.5, i % 4 ? '#4f9a2a' : '#73bd33', ink(1))).join(''),
     soup: () => draw.soup() + `<g transform="translate(-4 6) rotate(-24)">${path('M-34 22L36 4L-22 -30Z', '#f6d28a', ink(2))}${line('M-28 -4L12 7', '#c2162e', 4)}${line('M-34 22L-22 -30', '#f29ab0', 12)}</g>`,
