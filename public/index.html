@@ -5,89 +5,325 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#173b35">
 <title>supp.ing</title>
-<meta name="description" content="Four courses on one word.">
+<meta name="description" content="Half served.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23173b35'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23f0a43a'/%3E%3C/svg%3E">
 <style>
+  /* One unit is a hundredth of the x-height of the drawn word. */
+  :root {
+    --u: min(calc(88vw / 722), calc(58vh / 240));
+    --ground: #173b35; --ink: #f4ecd8; --dot: #f0a43a; --shade: #0f2a25;
+    --wine: #a8243f;
+    --skew: 54deg; --len: 1.08; /* six in the evening, until the clock says otherwise */
+  }
+  @media (max-aspect-ratio: 1/1) { :root { --u: min(calc(88vw / 416), calc(62vh / 540)); } }
+
   html, body { margin: 0; }
-  body { background: #173b35; color: #f4ecd8; font-family: Georgia, "Times New Roman", serif; overflow-x: hidden; }
-  a { color: inherit; text-decoration: none; }
-  a:focus-visible, button:focus-visible { outline: 4px solid #f0a43a; outline-offset: -6px; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  header { min-height: 82vh; min-height: 82svh; display: grid; place-content: center; text-align: center; }
-  h1 { margin: 0; font-size: 17vw; font-weight: normal; letter-spacing: -0.02em; white-space: nowrap; line-height: 1.1; }
-  .dot { color: #f0a43a; }
-  .line { margin: 1.2em 0 0; font-size: clamp(1.4rem, 3.4vw, 2.8rem); }
-  s { text-decoration: none; position: relative; display: inline-block; opacity: .4; transition: opacity .7s .5s; }
-  s::after { content: ""; position: absolute; left: -.12em; right: -.12em; top: 56%; height: .13em; border-radius: 1em; background: #f0a43a; transform: rotate(-4deg); transform-origin: left; transition: scale .45s cubic-bezier(.6, 0, .2, 1); }
-  s + s::after, .second::after { transition-delay: .35s; }
-  .waiting s { opacity: 1; }
-  .waiting s::after { scale: 0 1; }
+  html { background: var(--ground); }
+  body { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; overflow-x: clip; background: var(--ground); color: var(--ink); font-family: Georgia, "Times New Roman", serif; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .defs { position: absolute; }
 
-  ol { list-style: none; margin: 0; padding: 0; }
-  li a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4vw; min-height: 46vh; padding: 5vh 7vw; overflow: hidden; }
-  h2 { margin: 0; font-size: clamp(2.6rem, 10vw, 9rem); font-weight: normal; letter-spacing: -0.03em; line-height: .95; transition: letter-spacing .5s; }
-  li p { margin: .6em 0 0; font-size: clamp(1.1rem, 2.2vw, 1.7rem); font-style: italic; }
-  li a:hover h2, li a:focus-visible h2 { letter-spacing: 0; }
-  .art { width: clamp(84px, 22vw, 260px); aspect-ratio: 1; position: relative; }
-  .art i { position: absolute; display: block; }
+  /* Each piece's colors, for as long as its letter is pointed at. */
+  body:has(.g-light:is(:hover, :focus-visible, :active)) { --ground: #f4d49a; --ink: #1c2468; --shade: #4350d8; --wine: #b23a48; }
+  body.night:has(.g-light:is(:hover, :focus-visible, :active)) { --ground: #161b4d; --ink: #f3e9c8; --shade: #0a0d2b; --dot: #ffd23e; }
+  body:has(.g-sop:is(:hover, :focus-visible, :active)) { --ground: #b4c3b8; --ink: #3b0a17; --shade: #9fb0a4; --wine: #6b1230; --bread: #f1dcc0; --dot: #8a4a16; }
+  body:has(.g-mouth:is(:hover, :focus-visible, :active)) { --ground: #2435bd; --ink: #ffe14d; --shade: #1a2794; --lips: #ff6f86; --wine: #ff8a1f; --dot: #ff8a1f; }
+  body:has(.g-full:is(:hover, :focus-visible, :active)) { --ground: #a82c1c; --ink: #fff3d6; --shade: #8a2115; --rim: #24408f; --wine: #5a0f1c; --dot: #ffd76a; }
 
-  .light { background: #f6d8a0; color: #232c8f; }
-  .light .art i { inset: 30%; border-radius: 50%; }
-  .light .shadow { background: #232c8f; transform-origin: 50% 50%; transform: rotate(var(--sun, 0deg)) translateX(52%) scaleX(2.1); opacity: .9; }
-  .light .cup { background: #2f7040; border: .45em solid #fbf0d4; box-sizing: border-box; }
+  main { padding: calc(40 * var(--u)) 0 calc(20 * var(--u)); }
+  .word { position: relative; z-index: 0; display: flex; flex-wrap: wrap; column-gap: calc(12 * var(--u)); width: calc(722 * var(--u)); margin: 0 auto; }
+  .brk { display: none; }
 
-  .sop { background: #b7c9bb; color: #3d0a17; }
-  .sop .bread { left: 20%; right: 20%; top: 2%; height: 66%; border-radius: 45% 45% 10% 10% / 34% 34% 8% 8%; background: linear-gradient(to top, #6b1230 var(--wet, 16%), #f0d79c var(--wet, 16%)); border: .4em solid #8a4a16; transition: translate .9s, --wet .9s; }
-  .sop .wine { left: 0; right: 0; bottom: 0; height: 24%; background: #4a0a1c; border-radius: 4px 4px 40% 40%; }
-  .sop:hover .bread, .sop:focus-visible .bread { translate: 0 22%; --wet: 62%; }
-  @property --wet { syntax: "<percentage>"; inherits: false; initial-value: 16%; }
+  .g { position: relative; display: block; flex: none; width: calc(var(--w) * var(--u)); height: calc(240 * var(--u)); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+  .g::after { content: ""; position: absolute; inset: 0 calc(-6 * var(--u)) calc(-40 * var(--u)); }
+  .g:focus-visible { outline: max(2px, calc(2.5 * var(--u))) solid var(--dot); outline-offset: calc(9 * var(--u)); border-radius: calc(6 * var(--u)); }
+  .g svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .g .shd { z-index: -1; opacity: 0; }
+  .sh { fill: var(--shade); transform-origin: 0 100px; transform: skewX(var(--skew)) scaleY(calc(-1 * var(--len))); }
+  .body { fill: var(--ink); fill-rule: evenodd; }
+  .no .body { fill: none; stroke: var(--ink); stroke-width: 3; }
+  .spot { fill: var(--dot); }
 
-  .mouth { background: #2435bd; color: #ffe14d; }
-  .mouth .lip { left: 4%; right: 4%; height: 17%; background: #ff5c6c; transition: translate .25s cubic-bezier(.3, 1.6, .5, 1); }
-  .mouth .up { top: 33%; border-radius: 50% 50% 8% 8% / 100% 100% 20% 20%; }
-  .mouth .down { top: 50%; border-radius: 8% 8% 50% 50% / 20% 20% 100% 100%; }
-  .mouth:hover .up, .mouth:focus-visible .up { translate: 0 -90%; }
-  .mouth:hover .down, .mouth:focus-visible .down { translate: 0 90%; }
+  .cap { position: absolute; left: 50%; top: calc(var(--cy) * var(--u)); translate: -50% 0; white-space: nowrap; font-size: max(12px, calc(9.6 * var(--u))); line-height: 1.2; letter-spacing: .01em; }
+  a.g .cap { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+  .no .cap { font-style: italic; color: color-mix(in srgb, var(--ink) 62%, var(--ground)); }
 
-  .full { background: #8f2320; color: #ffe9b0; }
-  .full .plate { inset: 16%; border-radius: 50%; background: #fbf6e8; border: .7em solid #24408f; box-sizing: border-box; box-shadow: 0 0 0 0 #fbf6e8; transition: translate .35s cubic-bezier(.3, 1.6, .5, 1), rotate .35s; }
-  .full:hover .plate:nth-child(2), .full:focus-visible .plate:nth-child(2) { translate: -34% -22%; rotate: -20deg; }
-  .full:hover .plate:nth-child(3), .full:focus-visible .plate:nth-child(3) { translate: 30% 26%; rotate: 16deg; }
+  /* i: Last Light. Its shadow follows the clock. After dark the dot is a flame. */
+  .g-light .shd { opacity: 1; }
+  body:has(.g-light:is(:hover, :focus-visible, :active)) .shd { opacity: 1; }
+  body:has(.g-light:is(:hover, :focus-visible, :active)) .cap { background: var(--ground); box-shadow: 0 0 0 .3em var(--ground); }
+  .flame { display: none; fill: var(--dot); transform-origin: 14px -13px; animation: flick 1.3s ease-in-out infinite alternate; }
+  .night .flame { display: block; }
+  .night .g-light .spot { display: none; }
+  .night .sh { transform: skewX(var(--nskew, 0deg)) scaleY(calc(-1 * var(--nlen, 0))); }
+  @keyframes flick { 0% { transform: scale(1, 1) skewX(0deg); } 35% { transform: scale(.93, 1.07) skewX(-4deg); } 70% { transform: scale(1.04, .95) skewX(3deg); } 100% { transform: scale(.97, 1.03) skewX(-1deg); } }
 
-  footer { min-height: 56vh; display: grid; place-content: center; justify-items: center; }
-  button { font: inherit; font-size: clamp(1.6rem, 4vw, 3rem); background: none; color: inherit; border: 0; padding: .6em 1em; cursor: pointer; }
+  /* u: One Mouth. It tries the other vowels. */
+  .mouth { transform-origin: 48px 100px; animation: chew-rest 28s linear infinite; }
+  .mouth .body, .mouth .tit { fill: var(--lips, var(--ink)); }
+  .v { opacity: 0; }
+  .vu { opacity: 1; animation: u-rest 28s linear infinite; }
+  .vi { animation: i-rest 28s linear infinite; }
+  .vo { animation: o-rest 28s linear infinite; }
+  .va { animation: a-rest 28s linear infinite; }
+  @keyframes u-rest { 0%, 18% { opacity: 1; } 18.01%, 23% { opacity: 0; } 23.01%, 50% { opacity: 1; } 50.01%, 55% { opacity: 0; } 55.01%, 82% { opacity: 1; } 82.01%, 87% { opacity: 0; } 87.01%, 100% { opacity: 1; } }
+  @keyframes i-rest { 0%, 18% { opacity: 0; } 18.01%, 23% { opacity: 1; } 23.01%, 100% { opacity: 0; } }
+  @keyframes o-rest { 0%, 50% { opacity: 0; } 50.01%, 55% { opacity: 1; } 55.01%, 100% { opacity: 0; } }
+  @keyframes a-rest { 0%, 82% { opacity: 0; } 82.01%, 87% { opacity: 1; } 87.01%, 100% { opacity: 0; } }
+  @keyframes chew-rest {
+    0%, 17.6% { transform: none; } 18% { transform: scale(1.07, .6); } 18.5% { transform: scale(.97, 1.05); } 19%, 22.6% { transform: none; } 23% { transform: scale(1.07, .6); } 23.5% { transform: scale(.97, 1.05); } 24%, 49.6% { transform: none; }
+    50% { transform: scale(1.07, .6); } 50.5% { transform: scale(.97, 1.05); } 51%, 54.6% { transform: none; } 55% { transform: scale(1.07, .6); } 55.5% { transform: scale(.97, 1.05); } 56%, 81.6% { transform: none; }
+    82% { transform: scale(1.07, .6); } 82.5% { transform: scale(.97, 1.05); } 83%, 86.6% { transform: none; } 87% { transform: scale(1.07, .6); } 87.5% { transform: scale(.97, 1.05); } 88%, 100% { transform: none; }
+  }
+  .g-mouth:is(:hover, :focus-visible, :active) .mouth { animation: chew-act 3.2s linear infinite; }
+  .g-mouth:is(:hover, :focus-visible, :active) .vu { animation: u-act 3.2s linear infinite; }
+  .g-mouth:is(:hover, :focus-visible, :active) .vi { animation: i-act 3.2s linear infinite; }
+  .g-mouth:is(:hover, :focus-visible, :active) .vo { animation: o-act 3.2s linear infinite; }
+  .g-mouth:is(:hover, :focus-visible, :active) .va { animation: a-act 3.2s linear infinite; }
+  @keyframes u-act { 0%, 25% { opacity: 1; } 25.01%, 100% { opacity: 0; } }
+  @keyframes i-act { 0%, 25% { opacity: 0; } 25.01%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
+  @keyframes o-act { 0%, 50% { opacity: 0; } 50.01%, 75% { opacity: 1; } 75.01%, 100% { opacity: 0; } }
+  @keyframes a-act { 0%, 75% { opacity: 0; } 75.01%, 100% { opacity: 1; } }
+  @keyframes chew-act {
+    0% { transform: scale(1.07, .6); } 4% { transform: scale(.97, 1.05); } 8%, 22% { transform: none; } 25% { transform: scale(1.07, .6); } 29% { transform: scale(.97, 1.05); } 33%, 47% { transform: none; }
+    50% { transform: scale(1.07, .6); } 54% { transform: scale(.97, 1.05); } 58%, 72% { transform: none; } 75% { transform: scale(1.07, .6); } 79% { transform: scale(.97, 1.05); } 83%, 97% { transform: none; } 100% { transform: scale(1.07, .6); }
+  }
 
-  @media (max-width: 600px) { li a { min-height: 34vh; } .art { width: 92px; } h2 { font-size: 15vw; } }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  /* p: Sop. It dips, and the wine climbs it. */
+  .g-sop .body { fill: var(--bread, var(--ink)); }
+  .g-sop .cap { left: 14%; }
+  .stain, .pool { fill: var(--wine); }
+  .dip { animation: dip-rest 22s ease-in-out infinite; }
+  .stain { transform: translateY(128px); animation: wick-rest 22s ease-in-out infinite; }
+  @keyframes dip-rest { 0%, 60% { transform: none; } 63%, 69% { transform: translateY(38px); } 72%, 100% { transform: none; } }
+  @keyframes wick-rest { 0%, 62% { transform: translateY(128px); } 69%, 88% { transform: translateY(72px); } 100% { transform: translateY(128px); } }
+  .g-sop:is(:hover, :focus-visible, :active) .dip { animation: dip-act 3.8s ease-in-out infinite; }
+  .g-sop:is(:hover, :focus-visible, :active) .stain { animation: wick-act 3.8s ease-in-out infinite; }
+  @keyframes dip-act { 0% { transform: none; } 15%, 52% { transform: translateY(38px); } 66%, 100% { transform: none; } }
+  @keyframes wick-act { 0%, 13% { transform: translateY(128px); } 52%, 86% { transform: translateY(56px); } 100% { transform: translateY(128px); } }
+
+  /* p: Supp'd Full. One more than the word needs, and then more. */
+  .g-full .body { stroke: var(--rim, var(--ground)); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
+  .lay { opacity: 0; transition: transform .4s cubic-bezier(.3, 1.5, .5, 1), opacity .01s; }
+  .lay.kept, .g-full:is(:hover, :focus-visible, :active) .lay { opacity: 1; transform: translate(calc(var(--j) * 1px), calc(var(--n) * -12px)); }
+  .g-full:is(:hover, :focus-visible, :active) .lay { transition-delay: calc(var(--n) * 55ms); }
+  .lay.more { animation: more 19s ease-in-out infinite; }
+  .g-full:is(:hover, :focus-visible, :active) .lay.more { animation: none; }
+  @keyframes more { 0%, 78% { opacity: 0; transform: none; } 78.01% { opacity: 1; transform: none; } 81%, 93% { opacity: 1; transform: translate(-2px, -36px); } 96% { opacity: 1; transform: none; } 96.01%, 100% { opacity: 0; transform: none; } }
+  .lays { transform-origin: 50px 160px; }
+  .g-full:is(:hover, :focus-visible, :active) .lays { animation: sway 2.6s ease-in-out .7s infinite alternate; }
+  @keyframes sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
+
+  /* The ones still in the kitchen shake their heads. */
+  .nope .ink { animation: nope .42s ease-in-out; }
+  @keyframes nope { 0%, 100% { transform: none; } 20% { transform: translateX(calc(-5 * var(--u))); } 50% { transform: translateX(calc(5 * var(--u))); } 80% { transform: translateX(calc(-2 * var(--u))); } }
+  .g-dot.nope .ink { animation: ping .42s ease-out; transform-origin: 50% 58%; }
+  @keyframes ping { 0%, 100% { transform: none; } 30% { transform: scale(1.35); } }
+
+  .line { display: grid; justify-items: center; margin: calc(78 * var(--u)) auto 0; width: calc(722 * var(--u)); font-size: clamp(1.3rem, calc(17 * var(--u)), 2.9rem); line-height: 1.25; text-align: center; }
+  .l { grid-area: 1 / 1; visibility: hidden; }
+  .l b { font-weight: normal; }
+  .l i { opacity: .8; }
+  .l-rest { visibility: visible; }
+  body:has(.g:is(:hover, :focus-visible, :active)) .l-rest { visibility: hidden; }
+  body:has(.no:is(:hover, :focus-visible, :active)) .l-no,
+  body:has(.g-dot:is(:hover, :focus-visible, :active)) .l-dot,
+  body:has(.g-light:is(:hover, :focus-visible, :active)) .l-light,
+  body:has(.g-sop:is(:hover, :focus-visible, :active)) .l-sop,
+  body:has(.g-mouth:is(:hover, :focus-visible, :active)) .l-mouth,
+  body:has(.g-full:is(:hover, :focus-visible, :active)) .l-full { visibility: visible; }
+  body:has(.g-dot:is(:hover, :focus-visible, :active)) .l-no { visibility: hidden; }
+
+  @media (max-aspect-ratio: 1/1) {
+    .word, .line { width: calc(416 * var(--u)); }
+    .brk { display: block; flex-basis: 100%; height: calc(64 * var(--u)); }
+    .g-light { margin-inline: calc(10 * var(--u)); }
+    .g-light::after { inset-inline: calc(-14 * var(--u)); }
+    .g-light .cap { translate: -64% 0; }
+    .line { justify-items: start; text-align: left; margin-top: calc(84 * var(--u)); min-height: 2.6em; }
+    .l b { display: block; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mouth, .v, .dip, .stain, .flame, .lays, .lay.more, .nope .ink, .g-dot.nope .ink { animation: none !important; }
+    .lay { transition: none; }
+    .g-mouth:is(:hover, :focus-visible, :active) .vu { opacity: 0; }
+    .g-mouth:is(:hover, :focus-visible, :active) .vo { opacity: 1; }
+    .g-sop:is(:hover, :focus-visible, :active) .dip { transform: translateY(38px); }
+    .g-sop:is(:hover, :focus-visible, :active) .stain { transform: translateY(56px); }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>supp<span class="dot">.</span>ing</h1>
-  <p class="line" aria-hidden="true"><s>Not</s> served <s class="second">yet</s>.</p>
-  <p class="sr">Served. Four courses follow.</p>
-</header>
+<svg class="defs" width="0" height="0" aria-hidden="true">
+  <defs>
+    <path id="gs" d="M76,0H31A31,31 0 0 0 31,62H53A7,7 0 0 1 53,76H8V100H53A31,31 0 0 0 53,38H31A7,7 0 0 1 31,24H76Z"/>
+    <path id="gu" d="M0,0H28V52A20,20 0 0 0 68,52V0H96V52A48,48 0 0 1 0,52Z"/>
+    <path id="gn" d="M0,100H28V48A20,20 0 0 1 68,48V100H96V48A48,48 0 0 0 0,48Z"/>
+    <path id="go" d="M0,50A50,50 0 1 1 100,50A50,50 0 1 1 0,50ZM28,50A22,22 0 1 0 72,50A22,22 0 1 0 28,50Z"/>
+    <path id="gp" d="M0,0H28V5.1A50,50 0 1 1 28,94.9V160H0ZM28,50A22,22 0 1 0 72,50A22,22 0 1 0 28,50Z"/>
+    <path id="ga" d="M100,0H72V5.1A50,50 0 1 0 72,94.9V100H100ZM28,50A22,22 0 1 0 72,50A22,22 0 1 0 28,50Z"/>
+    <path id="gg" d="M100,0V112A50,50 0 0 1 0,112H28A22,22 0 0 0 72,112V94.9A50,50 0 1 1 72,5.1V0ZM28,50A22,22 0 1 0 72,50A22,22 0 1 0 28,50Z"/>
+    <path id="gi" d="M0,0H28V100H0Z"/>
+    <clipPath id="up"><rect x="-300" y="-300" width="900" height="400"/></clipPath>
+    <clipPath id="inp"><path clip-rule="evenodd" d="M0,0H28V5.1A50,50 0 1 1 28,94.9V160H0ZM28,50A22,22 0 1 0 72,50A22,22 0 1 0 28,50Z"/></clipPath>
+  </defs>
+</svg>
+
 <main>
-  <ol>
-    <li><a class="light" href="last-light/"><div><h2>Last Light</h2><p>Legible at six.</p></div><div class="art" aria-hidden="true"><i class="shadow"></i><i class="cup"></i></div></a></li>
-    <li><a class="sop" href="sop/"><div><h2>Sop</h2><p>Do not leave it in too long.</p></div><div class="art" aria-hidden="true"><i class="bread"></i><i class="wine"></i></div></a></li>
-    <li><a class="mouth" href="one-mouth/"><div><h2>One Mouth</h2><p>Say it with your mouth open.</p></div><div class="art" aria-hidden="true"><i class="lip up"></i><i class="lip down"></i></div></a></li>
-    <li><a class="full" href="supped-full/"><div><h2>Supp’d Full</h2><p>Had enough?</p></div><div class="art" aria-hidden="true"><i class="plate"></i><i class="plate"></i><i class="plate"></i></div></a></li>
-  </ol>
+  <h1 class="sr">supp.ing</h1>
+  <nav class="word" aria-label="The word, a letter at a time">
+    <button type="button" class="g no" style="--w:84; --cy:172">
+      <svg class="shd" viewBox="0 -60 84 240" aria-hidden="true"><g class="sh"><use href="#gs" clip-path="url(#up)"/></g></svg>
+      <svg class="ink" viewBox="0 -60 84 240" aria-hidden="true"><use href="#gs" class="body"/></svg>
+      <span class="cap"><span class="sr">s: </span>not served yet</span>
+    </button>
+    <a class="g g-mouth" href="one-mouth/" aria-describedby="t-mouth" style="--w:96; --cy:172">
+      <svg class="shd" viewBox="0 -60 96 240" aria-hidden="true"><g class="sh"><use href="#gu" clip-path="url(#up)"/></g></svg>
+      <svg class="ink" viewBox="0 -60 96 240" aria-hidden="true">
+        <g class="mouth">
+          <use href="#gu" class="body v vu"/>
+          <g class="v vi" transform="translate(34 0)"><use href="#gi" class="body"/><circle class="tit" cx="14" cy="-30" r="17"/></g>
+          <use href="#go" class="body v vo" x="-2"/>
+          <use href="#ga" class="body v va" x="-2"/>
+        </g>
+      </svg>
+      <span class="cap">One Mouth</span>
+    </a>
+    <a class="g g-sop" href="sop/" aria-describedby="t-sop" style="--w:100; --cy:276">
+      <svg class="shd" viewBox="0 -60 100 240" aria-hidden="true"><g class="sh"><use href="#gp" clip-path="url(#up)"/></g></svg>
+      <svg class="ink" viewBox="0 -60 100 240" aria-hidden="true">
+        <g class="dip">
+          <use href="#gp" class="body"/>
+          <g clip-path="url(#inp)"><path class="stain" d="M-10,0q5,-7 10,0t10,0t10,0t10,0t10,0t10,0t10,0t10,0t10,0t10,0t10,0t10,0V140H-10Z"/></g>
+        </g>
+        <path class="pool" d="M-26,168H54A40,40 0 0 1 -26,168Z"/>
+      </svg>
+      <span class="cap">Sop</span>
+    </a>
+    <a class="g g-full" href="supped-full/" aria-describedby="t-full" style="--w:100; --cy:232">
+      <svg class="shd" viewBox="0 -60 100 240" aria-hidden="true"><g class="sh"><use href="#gp" clip-path="url(#up)"/></g></svg>
+      <svg class="ink" viewBox="0 -60 100 240" aria-hidden="true">
+        <g class="lays">
+          <use href="#gp" class="body lay" style="--n:10; --j:2"/>
+          <use href="#gp" class="body lay" style="--n:9; --j:-3"/>
+          <use href="#gp" class="body lay" style="--n:8; --j:3"/>
+          <use href="#gp" class="body lay" style="--n:7; --j:-2"/>
+          <use href="#gp" class="body lay" style="--n:6; --j:3"/>
+          <use href="#gp" class="body lay" style="--n:5; --j:-3"/>
+          <use href="#gp" class="body lay" style="--n:4; --j:2"/>
+          <use href="#gp" class="body lay more" style="--n:3; --j:-2"/>
+          <use href="#gp" class="body lay kept" style="--n:2; --j:0"/>
+          <use href="#gp" class="body lay kept" style="--n:1; --j:0"/>
+        </g>
+        <use href="#gp" class="body"/>
+      </svg>
+      <span class="cap">Supp’d Full</span>
+    </a>
+    <span class="brk"></span>
+    <button type="button" class="g g-dot" style="--w:34; --cy:172">
+      <svg class="shd" viewBox="0 -60 34 240" aria-hidden="true"><g class="sh"><circle cx="17" cy="83" r="17"/></g></svg>
+      <svg class="ink" viewBox="0 -60 34 240" aria-hidden="true"><circle class="spot" cx="17" cy="83" r="17"/></svg>
+      <span class="sr">the dot</span>
+    </button>
+    <a class="g g-light" href="last-light/" aria-describedby="t-light" style="--w:28; --cy:172">
+      <svg class="shd" viewBox="0 -60 28 240" aria-hidden="true"><g class="sh"><use href="#gi"/><circle cx="14" cy="-30" r="17"/></g></svg>
+      <svg class="ink" viewBox="0 -60 28 240" aria-hidden="true">
+        <use href="#gi" class="body"/>
+        <circle class="spot" cx="14" cy="-30" r="17"/>
+        <path class="flame" d="M14,-66C24,-48 31,-38 31,-26A17,17 0 0 1 -3,-26C-3,-38 4,-48 14,-66Z"/>
+      </svg>
+      <span class="cap">Last Light</span>
+    </a>
+    <button type="button" class="g no" style="--w:96; --cy:172">
+      <svg class="shd" viewBox="0 -60 96 240" aria-hidden="true"><g class="sh"><use href="#gn" clip-path="url(#up)"/></g></svg>
+      <svg class="ink" viewBox="0 -60 96 240" aria-hidden="true"><use href="#gn" class="body"/></svg>
+      <span class="cap"><span class="sr">n: </span>not served yet</span>
+    </button>
+    <button type="button" class="g no" style="--w:100; --cy:234">
+      <svg class="shd" viewBox="0 -60 100 240" aria-hidden="true"><g class="sh"><use href="#gg" clip-path="url(#up)"/></g></svg>
+      <svg class="ink" viewBox="0 -60 100 240" aria-hidden="true"><use href="#gg" class="body"/></svg>
+      <span class="cap"><span class="sr">g: </span>not served yet</span>
+    </button>
+  </nav>
+
+  <p class="line">
+    <span class="l l-rest">Half served.</span>
+    <span class="l l-no" id="no">Not served yet.</span>
+    <span class="l l-dot" id="dot">That is the dot.</span>
+    <span class="l l-light" id="t-light"><b>Last Light.</b> <i>Legible at six.</i></span>
+    <span class="l l-sop" id="t-sop"><b>Sop.</b> <i>Do not leave it in too long.</i></span>
+    <span class="l l-mouth" id="t-mouth"><b>One Mouth.</b> <i>Say it with your mouth open.</i></span>
+    <span class="l l-full" id="t-full"><b>Supp’d Full.</b> <i>Had enough?</i></span>
+  </p>
+  <p class="sr" role="status" id="say"></p>
 </main>
-<footer><button type="button" aria-live="polite">Not served yet.</button></footer>
+
 <script>
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const head = document.querySelector('header');
-  if (!still) { head.classList.add('waiting'); setTimeout(() => head.classList.remove('waiting'), 1800); }
+  const root = document.documentElement;
+  const cells = [...document.querySelectorAll('.g')];
+  const light = document.querySelector('.g-light');
 
-  // The shadow falls where the visitor's own clock puts the sun.
-  const d = new Date();
-  document.documentElement.style.setProperty('--sun', `${(d.getHours() + d.getMinutes() / 60 - 12) * 15 - 90}deg`);
+  // The i is a gnomon by day and a candle by night, on the visitor's own clock (?t=18:00 sets the hour).
+  function hour() {
+    const m = (new URLSearchParams(location.search).get('t') || '').match(/^(\d{1,2})(?::(\d{2}))?$/);
+    const d = new Date();
+    return m ? +m[1] + (+m[2] || 0) / 60 : d.getHours() + d.getMinutes() / 60;
+  }
+  function tell() {
+    const h = hour();
+    const day = h >= 7 && h < 19.25;
+    document.body.classList.toggle('night', !day);
+    if (day) {
+      const p = (h - 7) / 12.25 - 0.5; // -0.5 at sunrise, 0 at one o'clock, 0.5 at dusk
+      root.style.setProperty('--skew', `${(p * 130).toFixed(1)}deg`);
+      root.style.setProperty('--len', (0.42 + Math.abs(p) * 1.5).toFixed(2));
+    }
+  }
+  // By candle, every other letter on the i's line throws its shadow away from the flame.
+  function candle() {
+    const u = light.getBoundingClientRect().width / 28;
+    const at = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top]; };
+    const [fx, fy] = at(light);
+    for (const el of cells) {
+      const [x, y] = at(el);
+      const d = (x - fx) / u;
+      const same = Math.abs(y - fy) < 2 && el !== light;
+      el.style.setProperty('--nskew', `${(Math.sign(d) * Math.min(72, 30 + Math.abs(d) * 0.16)).toFixed(1)}deg`);
+      el.style.setProperty('--nlen', same ? Math.min(1.1, 0.3 + Math.abs(d) / 320).toFixed(2) : 0);
+    }
+  }
+  tell(); candle();
+  setInterval(tell, 60000);
+  addEventListener('resize', candle);
 
-  const lines = ['Still not.', 'It is on the stove.', 'Blow on it.', 'Nearly.', 'Sit down, then.', 'Not served yet.'];
-  let n = 0;
-  document.querySelector('button').addEventListener('click', (e) => { e.currentTarget.textContent = lines[n++ % lines.length]; });
+  // What is not served says so, a little differently each time it is asked.
+  const say = document.getElementById('say');
+  const lines = {
+    no: ['Not served yet.', 'Still not.', 'It is on the stove.', 'Asking does not hurry it.', 'Have some bread.', 'Nearly.', 'Not nearly.'],
+    dot: ['That is the dot.', 'Still the dot.', 'It does not come with anything.'],
+  };
+  const asked = { no: 1, dot: 1 };
+  for (const el of document.querySelectorAll('button.g')) {
+    const kind = el.classList.contains('g-dot') ? 'dot' : 'no';
+    el.addEventListener('click', () => {
+      const text = lines[kind][asked[kind]++ % lines[kind].length];
+      document.getElementById(kind).textContent = text;
+      say.textContent = text;
+      el.classList.remove('nope');
+      void el.offsetWidth;
+      el.classList.add('nope');
+    });
+  }
+
+  // Left and right walk along the word.
+  document.querySelector('.word').addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    const i = cells.indexOf(document.activeElement);
+    if (!step || i < 0) return;
+    e.preventDefault();
+    cells[(i + step + cells.length) % cells.length].focus();
+  });
 </script>
 </body>
 </html>
