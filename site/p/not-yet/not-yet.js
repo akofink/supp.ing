@@ -3,15 +3,15 @@
   'use strict';
 
   // Seconds of patience at which each word has fully surfaced. [time, text, line]
-  const WORDS = [
-    [7, 'SOMEONE', 0], [13, 'MADE', 0], [18, 'THIS', 0],
-    [26, 'WHILE', 1], [30, 'YOU', 1], [34, 'WERE', 1],
-    [41, 'SOMEWHERE', 2], [49, 'ELSE.', 2],
-    [59, 'THEY', 3], [65, 'LIFTED', 3], [72, 'A SPOON,', 3],
-    [83, 'BLEW', 4], [89, 'ON IT,', 4],
-    [101, 'TASTED,', 5], [109, 'ADDED', 5], [115, 'SALT,', 5],
-    [128, 'AND', 6], [135, 'WOULD', 6], [141, 'NOT', 6], [149, 'START', 6],
-    [163, 'WITHOUT', 7], [178, 'YOU.', 7],
+  const WORDS = [ // a quick first sentence, then longer and longer between
+    [5, 'SOMEONE', 0], [7, 'MADE', 0], [8.5, 'THIS', 0],
+    [10.5, 'WHILE', 1], [12, 'YOU', 1], [13.5, 'WERE', 1],
+    [16, 'SOMEWHERE', 2], [19, 'ELSE.', 2],
+    [31, 'THEY', 3], [37, 'LIFTED', 3], [44, 'A SPOON,', 3],
+    [57, 'BLEW', 4], [63, 'ON IT,', 4],
+    [78, 'TASTED,', 5], [90, 'ADDED', 5], [97, 'SALT,', 5],
+    [122, 'AND', 6], [134, 'WOULD', 6], [141, 'NOT', 6], [149, 'START', 6],
+    [166, 'WITHOUT', 7], [180, 'YOU.', 7],
   ];
   const TURN = 17;              // index where the cold line departs from the warm one
   const COLD_WORDS = ['FINALLY', 'STARTED'];
@@ -19,7 +19,7 @@
   const SKIN_FROM = 420;        // a film begins
   const COLD = 720;             // skinned over, and the last line has changed
   const NEW_EVENING = 8 * 3600; // after this long it is a fresh bowl
-  const RISE = 5;               // seconds a word spends coming up
+  const RISE = 4;               // seconds a word spends coming up
   const KEY = 'supping.not-yet.v1';
 
   const $ = (id) => document.getElementById(id);
@@ -162,7 +162,7 @@
     const turned = coldShown[0] > 0;
     const poem = 1 - smooth(0, 0.6, finalShown);
     WORDS.forEach((w, i) => {
-      const box = i === TURN - 1 && turned ? layout.andCold : layout.boxes[i];
+      const box = i === TURN - 1 && coolTime() >= COLD && !st.sipped ? layout.andCold : layout.boxes[i];
       drawWord(w[1], box, shown[i] * poem);
     });
     COLD_WORDS.forEach((w, i) => drawWord(w, layout.cold[i], coldShown[i] * poem));
@@ -180,7 +180,7 @@
 precision highp float;
 varying vec2 v;
 uniform sampler2D uText;
-uniform float uTime, uPhase, uSkin, uWind, uFlash, uNumb, uLevel, uPx;
+uniform float uBubbles, uTime, uPhase, uSkin, uWind, uFlash, uNumb, uLevel, uPx;
 uniform vec2 uWindDir, uDrift;
 uniform vec3 uRipple;
 uniform vec3 uDark, uBase, uCloud, uCrest;
@@ -231,6 +231,26 @@ void main(){
   col = mix(col, uCloud, band(h, 0.60));
   col = mix(col, uCrest, band(h, 0.86));
 
+  // bubbles swell, burst, and grow rarer as it cools
+  for (int i = 0; i < 7; i++){
+    float fi = float(i);
+    float c = uTime*(0.23 + fi*0.017) + fi*0.37;
+    float k = floor(c), f = fract(c);
+    if (hash(vec2(k, fi*3.1)) > uBubbles) continue;
+    vec2 at = (hash2(vec2(k, fi)) - 0.5)*1.45;
+    float d = length(p - at);
+    float size = 0.022 + hash(vec2(fi, k))*0.038;
+    if (f < 0.72){
+      float rr = size*smoothstep(0.0, 0.72, f);
+      col = mix(col, uCloud, 1.0 - smoothstep(rr-uPx, rr+uPx, d));
+      col = mix(col, uCrest*1.12, 1.0 - smoothstep(0.006, 0.006+uPx*2.0, abs(d - rr)));
+      col = mix(col, vec3(1.0,0.95,0.82), 1.0 - smoothstep(rr*0.2, rr*0.2+uPx*2.0, length(p - at - vec2(-rr, rr)*0.4)));
+    } else {
+      float o = (f - 0.72)/0.28;
+      col = mix(col, uCrest*1.12, (1.0 - smoothstep(0.004, 0.004+uPx*2.0, abs(d - size*(1.0+o*1.7))))*(1.0-o));
+    }
+  }
+
   // meniscus
   col = mix(col, uDark*0.72, smoothstep(uLevel-0.045-uPx, uLevel-0.045+uPx, r));
   col = mix(col, uCrest, (1.0-smoothstep(0.004, 0.012, abs(r - (uLevel-0.045))))*0.55);
@@ -255,11 +275,11 @@ void main(){
   vec2 t = vec2(v.x, -v.y)*0.5 + 0.5;
   float up = texture2D(uText, t).b;
   float deep = 1.0 - up;
-  vec2 bend = warp*(deep*deep*0.085 + uNumb*0.03) + uWindDir*gust*wave*0.004;
-  bend += vec2(sin(t.y*46.0 + uTime*3.0), cos(t.x*41.0 - uTime*2.3))*(deep*0.006 + uNumb*0.008);
+  vec2 bend = warp*(deep*deep*0.085 + uNumb*0.016) + uWindDir*gust*wave*0.004;
+  bend += vec2(sin(t.y*46.0 + uTime*3.0), cos(t.x*41.0 - uTime*2.3))*(deep*0.006 + uNumb*0.005);
   bend += vec2(fbm(v*4.0)-0.5, fbm(v*4.0+9.0)-0.5)*skin*0.012;
   vec2 tb = t + bend;
-  float blur = deep*0.011 + uNumb*0.006;
+  float blur = deep*0.011 + uNumb*0.003;
   float a = letters(tb)*0.4 + (letters(tb+vec2(blur, blur*0.6)) + letters(tb-vec2(blur, blur*0.6)) + letters(tb+vec2(-blur*0.6, blur)) + letters(tb-vec2(-blur*0.6, blur)))*0.15;
   if (up > 0.003){
     float surf = smoothstep(0.62, 0.98, up);
@@ -270,7 +290,8 @@ void main(){
     }
     float shade = letters(tb - vec2(0.008, 0.010));
     vec3 ink = vec3(0.16, 0.02, 0.01);
-    col = mix(col, ink, clamp(a*smoothstep(0.0, 0.5, up)*0.75, 0.0, 1.0)*(1.0-surf));
+    vec3 ghost = mix(vec3(1.0,0.86,0.62), vec3(0.25,0.08,0.05), skin);
+    col = mix(col, ghost, clamp(a*smoothstep(0.0, 0.7, up)*0.8, 0.0, 1.0)*(1.0-surf));
     col = mix(col, ink, max(halo*0.7, shade)*surf*0.85*(1.0 - skin*0.8));
     vec3 face = mix(vec3(0.99,0.97,0.92), vec3(0.22,0.07,0.04), skin);
     col = mix(col, vec3(0.93,0.75,0.63), shade*surf*skin*0.8);
@@ -317,7 +338,7 @@ void main(){
     const loc = gl.getAttribLocation(prog, 'a');
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    ['uText', 'uTime', 'uPhase', 'uSkin', 'uWind', 'uFlash', 'uNumb', 'uLevel', 'uPx', 'uWindDir', 'uDrift', 'uRipple', 'uDark', 'uBase', 'uCloud', 'uCrest']
+    ['uText', 'uBubbles', 'uTime', 'uPhase', 'uSkin', 'uWind', 'uFlash', 'uNumb', 'uLevel', 'uPx', 'uWindDir', 'uDrift', 'uRipple', 'uDark', 'uBase', 'uCloud', 'uCrest']
       .forEach((n) => { uniforms[n] = gl.getUniformLocation(prog, n); });
     texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -351,10 +372,8 @@ void main(){
     if (turning) {
       if (!coldSince && shown[WORDS.length - 1] > 0.95) coldSince = now;
       if (coldSince && (now - coldSince > 3200 || reduced)) {
-        for (let i = TURN; i < 20; i++) shown[i] = Math.max(0, shown[i] - (reduced ? 1 : dt / 0.6));
-        if (shown[TURN] < 0.2) COLD_WORDS.forEach((_, i) => {
-          if (i === 0 || coldShown[0] > 0.7) coldShown[i] = Math.min(1, coldShown[i] + (reduced ? 1 : dt / 2.2));
-        });
+        for (let i = TURN; i < 20; i++) shown[i] = Math.max(0, shown[i] - (reduced ? 1 : dt / 0.8));
+        if (reduced || now - coldSince > 4600) COLD_WORDS.forEach((_, i) => { coldShown[i] = Math.min(1, coldShown[i] + (reduced ? 1 : dt / 1.2)); });
       }
     } else { coldSince = 0; coldShown.fill(0); }
     if (m === 'sipped') {
@@ -368,11 +387,12 @@ void main(){
   let headKey = '';
   const measure = document.createElement('canvas').getContext('2d');
   function fitHead() {
-    for (const [el, box] of [[headL, geo.headL], [headR, geo.headR]]) {
-      measure.font = font(100);
+    const pair = [[headL, geo.headL], [headR, geo.headR]];
+    measure.font = font(100);
+    const cap = measure.measureText('H').actualBoundingBoxAscent || 70;
+    const size = Math.min(geo.maxHead, ...pair.map(([el, box]) => Math.min(box.w / measure.measureText(el.textContent).width * 100, box.h * 0.94 / cap * 100)));
+    for (const [el, box] of pair) {
       const m = measure.measureText(el.textContent);
-      const cap = measure.measureText('H').actualBoundingBoxAscent || 70;
-      const size = Math.min(box.w / m.width * 100, box.h * 0.94 / cap * 100, geo.maxHead);
       // centre the capitals themselves, not the line box
       const asc = m.fontBoundingBoxAscent ?? 90, desc = m.fontBoundingBoxDescent ?? 25;
       const baseline = (100 - asc - desc) / 2 + asc;
@@ -403,17 +423,26 @@ void main(){
       $('blowWord').textContent = word;
       $('blowHow').hidden = over;
       blowBtn.classList.toggle('again', over);
-      $('blowWord').style.fontSize = over ? '30px' : '';
+      $('blowWord').style.fontSize = over ? '27px' : '';
     }
-    sipBtn.setAttribute('aria-disabled', String(m === 'sipped' || burnt));
+    sipBtn.setAttribute('aria-disabled', String(burnt));
+    if (m === 'sipped' && document.activeElement === sipBtn) blowBtn.focus();
+    sign.classList.toggle('done', m === 'sipped');
+    // the SIP plate glows as hot as the soup until it is safe
+    const glow = m === 'hot' ? css(colours(coolTime())[1]) : '';
+    if (sipBtn.dataset.glow !== glow) { sipBtn.dataset.glow = glow; sipBtn.style.setProperty('--glow', glow || 'var(--white)'); }
+    sign.classList.toggle('hot', m === 'hot');
     let note = '';
     if (burnt) note = 'You burnt your tongue.';
     else if (m === 'sipped') note = 'sup, from Old English <span lang="ang">sūpan</span>: to sip, drink, taste';
     else if (m === 'cold') note = 'It has a skin on it now.';
     else if (returnedAfter > 25 && now < 6000) note = 'It kept cooling while you were gone.';
     else if (m === 'ready') note = st.chips.length ? 'It’s ready.' : 'You waited.';
-    else if (coolTime() < 22) note = 'Served just now.';
     else if (blowing && breath <= 0) note = 'Out of breath.';
+    else if (coolTime() < 22) note = 'Served just now.';
+    else if (patience() < 95) note = 'Still too hot. Wait.';
+    else if (patience() < 150) note = 'Cooling. Keep waiting.';
+    else note = 'Nearly.';
     const el = $('note');
     if (el.dataset.note !== note) { el.dataset.note = note; el.innerHTML = note; }
     $('blowHow').textContent = breath < 0.15 ? 'breathe' : 'hold';
@@ -448,14 +477,14 @@ void main(){
   let geo = null;
   function place(el, x, y, w, h) {
     el.style.left = `${x}px`;
-    el.style.top = `${y}px`;
+    if (y != null) el.style.top = `${y}px`;
     if (w != null) el.style.width = `${w}px`;
     if (h != null) el.style.height = `${h}px`;
   }
   function relayout() {
     const W = document.documentElement.clientWidth;
     const portrait = W / innerHeight < 1.05;
-    const H = Math.max(innerHeight, portrait ? 600 : 420);
+    const H = Math.max(innerHeight, portrait ? 600 : 360);
     sign.style.height = `${H}px`;
     sign.classList.toggle('portrait', portrait);
     let S, cx, cy, spoonAngle, spoonLen;
@@ -480,7 +509,7 @@ void main(){
       windDir = [1, 0.25];
     } else {
       S = Math.min(W * 0.97, H * 0.5);
-      const bh = 68, bottom = 56, noteH = 58;
+      const bh = 68, bottom = 56, noteH = 68;
       const headH = Math.max(60, (H - S - bh - bottom - noteH - 54) / 2);
       const top = 30;
       cx = W / 2; cy = top + headH + S / 2 + 4;
@@ -493,12 +522,15 @@ void main(){
       const gap = 16, bw = Math.min(220, (W - 56 - gap) / 2);
       place(blowBtn, W / 2 - gap / 2 - bw, by, bw, bh);
       place(sipBtn, W / 2 + gap / 2, by, bw, bh);
-      place($('note'), 30, by - 66, W - 60);
+      place($('note'), 30, null, W - 60);
+      $('note').style.top = 'auto';
+      $('note').style.bottom = `${H - by + 16}px`;
       spoonAngle = 58; spoonLen = 0.33 * S;
       windDir = [0.6, 0.8];
     }
     const n = Math.hypot(...windDir);
     windDir = windDir.map((v) => v / n);
+    if (!portrait) $('note').style.bottom = 'auto';
     geo.S = S; geo.cx = cx; geo.cy = cy; geo.W = W; geo.H = H;
     place(bowl, cx - S / 2, cy - S / 2, S, S);
 
@@ -528,11 +560,11 @@ void main(){
     st.chips.forEach(([angle, seed]) => {
       let s = seed;
       const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-      const cx = 500 + Math.cos(angle) * 481, cy = 500 + Math.sin(angle) * 481;
-      const size = 19 + rnd() * 12;
+      const cx = 500 + Math.cos(angle) * 463, cy = 500 + Math.sin(angle) * 463;
+      const size = 26 + rnd() * 5;
       const pts = Array.from({ length: 11 }, (_, i) => {
         const a = i / 11 * Math.PI * 2, k = size * (0.6 + rnd() * 0.65);
-        const along = Math.cos(a) * k * 1.35, across = Math.sin(a) * k * 0.8;
+        const along = Math.cos(a) * k * 1.6, across = Math.max(-31, Math.min(31, Math.sin(a) * k * 0.95));
         return [cx - Math.sin(angle) * along + Math.cos(angle) * across, cy + Math.cos(angle) * along + Math.sin(angle) * across];
       });
       const poly = (scale, fill) => {
@@ -541,9 +573,8 @@ void main(){
         el.setAttribute('fill', fill);
         g.append(el);
       };
-      poly(1.32, '#b9622a');
-      poly(1.08, '#5a2a16');
-      poly(0.84, '#100c14');
+      poly(1.1, '#b9622a');
+      poly(0.94, '#100c14');
     });
   }
 
@@ -586,6 +617,26 @@ void main(){
       sc.fillStyle = `rgba(251,250,243,${0.85 - lift * 0.25})`;
       sc.fill();
     });
+    // the lettering stays in front of the steam
+    if (layout && finalShown < 0.5) {
+      const k = S * 0.82 / TS;
+      sc.save();
+      sc.translate(cx - S * 0.41, cy - S * 0.41);
+      sc.scale(k, k);
+      sc.globalCompositeOperation = 'destination-out';
+      sc.font = font(layout.size);
+      sc.textAlign = 'center';
+      sc.textBaseline = 'middle';
+      sc.lineJoin = 'round';
+      sc.lineWidth = layout.size * 0.2;
+      WORDS.forEach((w, i) => {
+        if (shown[i] < 0.6) return;
+        const box = layout.boxes[i];
+        sc.strokeText(w[1], box.x, box.y);
+        sc.fillText(w[1], box.x, box.y);
+      });
+      sc.restore();
+    }
     // breath, drawn as a sign painter would
     if (wind > 0.05) {
       sc.strokeStyle = `rgba(251,250,243,${wind})`;
@@ -616,6 +667,7 @@ void main(){
       gl.viewport(0, 0, soup.width, soup.height);
       if (changed) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, textCanvas);
       gl.uniform1i(uniforms.uText, 0);
+      gl.uniform1f(uniforms.uBubbles, reduced ? 0 : Math.min(1, Math.max(0, heatAt(t) * 1.15 - 0.12)));
       gl.uniform1f(uniforms.uTime, reduced ? 0 : time);
       gl.uniform1f(uniforms.uPhase, phase);
       gl.uniform1f(uniforms.uSkin, skin);
@@ -716,7 +768,7 @@ void main(){
       }
       drawChips();
       burnUntil = now + 3200;
-      numbUntil = now + 5000;
+      numbUntil = now + 3500;
       flash = reduced ? 0 : 0.95;
       sign.classList.remove('jolt');
       void sign.offsetWidth;
