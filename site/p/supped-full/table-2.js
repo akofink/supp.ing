@@ -5,29 +5,39 @@
   const table = $('table'), host = $('host'), lineEl = $('line'), ask = $('ask'), more = $('more'),
     enough = $('enough'), enoughLabel = $('enough-label'), note = $('note'), count = $('count'),
     cleared = $('cleared'), said = $('said'), verdict = $('verdict'), status = $('status');
-  const { svg, rng, has } = window.Dishes;
+  const { svg, rng, has, cupboard, house } = window.Dishes;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
 
   // d / p: where the course lands on a wide or a tall screen, as [across, down, size].
   // across and down are fractions of the screen; size is a fraction of its shorter side.
   const courses = [
-    { dish: 'soup', name: 'soup', line: 'Just a little soup. Nothing fancy.', d: [.69, .52, .68], p: [.5, .59, .72], cloth: '#b9321e' },
+    { dish: 'soup', name: 'soup', line: 'Just a little soup. Nothing fancy.', d: [.69, .52, .68], p: [.5, .59, .72], cloth: '#b9321e', spill: '#eda92c' },
     { dish: 'bread', name: 'bread', line: 'And bread, to sop it up. You can’t have soup without bread.', d: [.52, .19, .4], p: [.2, .39, .5], cloth: '#b52f1d' },
     { dish: 'dumplings', name: 'dumplings', line: 'I made dumplings. You like dumplings. You’ve always liked dumplings.', d: [.86, .79, .54], p: [.77, .67, .64], cloth: '#ad2b1d' },
-    { dish: 'mash', name: 'mashed potatoes and peas', line: 'Something green. For me.', d: [.53, .83, .46], p: [.2, .69, .55], cloth: '#a4271e' },
-    { dish: 'roast', name: 'a roast chicken', line: 'I was up at five for this one.', d: [.83, .24, .68], p: [.64, .37, .82], cloth: '#99231f' },
-    { dish: 'casserole', name: 'a casserole', line: 'You’ve hardly touched it. Have it while it’s hot.', d: [.55, .5, .58], p: [.27, .54, .7], cloth: '#8d1f20' },
+    { dish: 'mash', name: 'mashed potatoes and peas', line: 'Something green. For me.', d: [.53, .83, .46], p: [.2, .69, .55], cloth: '#a4271e', rolls: true },
+    { dish: 'roast', name: 'a roast chicken', line: 'I was up at five for this one.', d: [.83, .24, .68], p: [.64, .37, .82], cloth: '#99231f', spill: '#7b3a0c', tips: '#7a0f3a' },
+    { dish: 'casserole', name: 'a casserole', line: 'You’ve hardly touched it. Have it while it’s hot.', d: [.55, .5, .58], p: [.27, .54, .7], cloth: '#8d1f20', spill: '#e39a28' },
     { dish: 'sausages', name: 'sausages', line: 'Don’t be polite. You’re not company.', d: [.4, .9, .5], p: [.82, .51, .58], cloth: '#801b21' },
-    { dish: 'pie', name: 'a cherry pie', line: 'You’re not going to make me throw it out, are you?', d: [.4, .2, .54], p: [.23, .2, .62], cloth: '#731823' },
-    { dish: 'jelly', name: 'a jelly ring', line: 'My mother fed me like this. I never said a word.', d: [.65, .7, .56], p: [.77, .22, .62], cloth: '#671525', ask: 'Had enough already?' },
-    { dish: 'cake', name: 'a cake that says “for you”', line: 'I did the lettering myself. My hand shook.', d: [.72, .47, .76], p: [.53, .66, .82], cloth: '#5a1226', ask: 'Had enough already?' },
-    { dish: 'trifle', name: 'a trifle', line: 'After all I made.', d: [.42, .48, .68], p: [.42, .76, .76], cloth: '#4e1026', ask: 'Had enough of me?' },
+    { dish: 'pie', name: 'a cherry pie', line: 'You’re not going to make me throw it out, are you?', d: [.4, .2, .54], p: [.23, .2, .62], cloth: '#731823', spill: '#9d0f24', tips: '#fbf3dc' },
+    { dish: 'jelly', name: 'a jelly ring', line: 'My mother fed me like this. I never said a word.', d: [.65, .7, .56], p: [.77, .22, .62], cloth: '#671525', spill: '#d51752', ask: 'Had enough already?' },
+    { dish: 'cake', name: 'a cake that says “for you”', line: 'I did the lettering myself. My hand shook.', d: [.72, .47, .76], p: [.53, .66, .82], cloth: '#5a1226', spill: '#f29ab0', tips: '#8a1242', ask: 'Had enough already?' },
+    { dish: 'trifle', name: 'a trifle', line: 'Take the clock. Take my good glasses. After all I made.', d: [.42, .48, .68], p: [.42, .76, .76], cloth: '#4e1026', spill: '#f6c33f', rolls: true, ask: 'Had enough of me?' },
     { dish: 'ownPlate', name: 'the host’s own plate, empty', line: 'That’s everything. There’s nothing left in the house.', d: [.73, .55, .56], p: [.5, .62, .72], cloth: '#400d22', ask: 'Now what do I do with my hands?' },
   ];
   // Second helpings and clutter that arrive with each course.
   const extras = [0, 0, 0, 0, 1, 2, 3, 4, 6, 8, 11, 0];
   const sundries = ['scraped', 'gravy', 'milk', 'pickles', 'scraped', 'glass', 'spoon', 'crumbs', 'stain'];
   const little = ['spoon', 'fork', 'milk', 'glass'];
+  // Things that lie flat on the cloth and weigh nothing.
+  const flat = ['spoon', 'fork', 'crumbs', 'stain', 'strew', 'peas', 'spill', 'tipped', 'napkin'];
+  // From this course on, nothing is served that has been seen before.
+  const DEEP = 6;
+  // When a course hits the cloth, in milliseconds after the press.
+  const IMPACT = 460;
+  // What has been on this table tonight: "soup:half", "keys", "spill:eda92c:12".
+  const used = new Map(); // spec -> how many times
+  let scraps = 0;
+  const key = (spec) => (/^(spill|tipped|peas|strew):?/.test(spec) ? spec : spec.split(':').slice(0, 2).join(':'));
   // How long the table is after each course, in screens.
   const leaves = [1, 1.12, 1.28, 1.45, 1.65, 1.9, 2.15, 2.45, 2.75, 3.1, 3.5, 3.5];
 
@@ -74,26 +84,79 @@
 
   function place(thing, lands, delay = 0) {
     const el = document.createElement('div');
-    el.className = 'dish' + (lands && !still.matches ? ' lands' : '');
+    const kind = thing.name.split(':')[0];
+    const liquid = kind === 'spill' || kind === 'tipped';
+    el.className = ['dish', flat.includes(kind) ? '' : 'heavy', liquid ? 'seeps' : '', lands && !still.matches ? 'lands' : ''].filter(Boolean).join(' ');
+    el.dataset.spec = key(thing.name);
     el.style.setProperty('--d', `${delay}ms`);
     el.innerHTML = svg(thing.name, thing.steam && !still.matches);
+    used.set(key(thing.name), (used.get(key(thing.name)) || 0) + 1);
+    if (thing.course !== undefined) el.dataset.course = thing.course;
     thing.el = el;
     position(thing);
     table.append(el);
   }
 
+  const unit = () => Math.min(innerWidth, screenH());
+  const spot = (thing) => thing[tall() ? 'p' : 'd'] || [thing.x, thing.y, thing.s];
+
   function position(thing) {
-    const layout = tall() ? 'p' : 'd';
-    const [x, y, s] = thing[layout] || [thing.x, thing.y, thing.s];
-    const size = s * Math.min(innerWidth, screenH());
+    const [x, y, s] = spot(thing);
+    const size = s * unit();
     Object.assign(thing.el.style, { left: `${x * 100}%`, top: `${(y + (thing.from || 0)) * screenH()}px`, width: `${size}px`, height: `${size}px` });
     thing.el.style.setProperty('--r', `${thing.r || 0}deg`);
+    nudged(thing);
+  }
+
+  function nudged(thing) {
+    thing.el.style.setProperty('--dx', `${((thing.dx || 0) * unit()).toFixed(1)}px`);
+    thing.el.style.setProperty('--dy', `${((thing.dy || 0) * unit()).toFixed(1)}px`);
+    thing.el.style.setProperty('--j', `${(thing.j || 0).toFixed(1)}deg`);
+  }
+
+  // A heavy arrival shoulders its neighbors aside, and they stay where they end up.
+  function shove(arrival, others, rand) {
+    const u = unit();
+    const at = (t) => {
+      const [x, y, s] = spot(t);
+      return { x: x * innerWidth + (t.dx || 0) * u, y: (y + (t.from || 0)) * screenH() + (t.dy || 0) * u, r: (s * u) / 2 };
+    };
+    const a = at(arrival);
+    others.forEach((t) => {
+      const b = at(t);
+      const far = Math.hypot(b.x - a.x, b.y - a.y);
+      const reach = a.r + b.r * .7;
+      if (far >= reach || far < 1) return;
+      const light = flat.includes(t.name.split(':')[0]);
+      const push = (1 - far / reach) * (light ? .16 : .1);
+      let dx = (t.dx || 0) + ((b.x - a.x) / far) * push;
+      let dy = (t.dy || 0) + ((b.y - a.y) / far) * push;
+      const over = Math.hypot(dx, dy) / .13;
+      if (over > 1) { dx /= over; dy /= over; }
+      t.dx = dx;
+      t.dy = dy;
+      t.j = Math.max(-18, Math.min(18, (t.j || 0) + (rand() - .5) * (light ? 40 : 16)));
+      t.el.style.setProperty('--td', `${IMPACT}ms`);
+      nudged(t);
+    });
+  }
+
+  // The whole table takes the weight. Only the cloth moves; the words and the buttons hold still.
+  function thud(weight) {
+    const drop = 2 + weight * 5;
+    table.animate?.(
+      [{ transform: 'translateY(0)' }, { transform: `translateY(${drop}px)` }, { transform: `translateY(${-drop * .3}px)` }, { transform: 'translateY(0)' }],
+      { duration: 260, delay: IMPACT, easing: 'ease-out' },
+    );
   }
 
   function setTable() {
     served = 0;
     lastServed = 0;
     things = [];
+    used.clear();
+    scraps = 0;
+    table.getAnimations?.().forEach((a) => a.cancel());
     table.textContent = '';
     delete table.dataset.h;
     table.style.height = '';
@@ -162,25 +225,48 @@
     // Only what has already been served can come round again.
     const again = courses.slice(0, i).map((x) => x.dish);
     // Early on it comes back half eaten; later wrapped, burnt, or wrong.
-    const second = (dish) => {
-      const can = (served <= 5 ? ['half'] : served <= 8 ? ['half', 'foil', 'burnt'] : ['foil', 'wrong', 'burnt', 'half', 'wrong']).filter((kind) => has(dish, kind));
-      return `${dish}:${can[Math.floor(rand() * can.length)]}:${Math.floor(rand() * 7)}`;
+    const kinds = i < 5 ? ['half'] : i < 7 ? ['half', 'foil', 'burnt'] : ['foil', 'wrong', 'burnt', 'half'];
+    const seconds = again.flatMap((dish) => kinds.filter((kind) => has(dish, kind)).map((kind) => `${dish}:${kind}`));
+    // Foil hides which dish is which, so it gets its own handwriting.
+    const label = (spec) => (spec.endsWith(':foil') || spec.endsWith(':wrong') || spec.endsWith(':burnt') ? `${spec}:${Math.floor(rand() * 7)}` : spec);
+    // Not yet on the table if possible; early on, whatever has been seen least.
+    const take = (list, strict) => {
+      const times = (spec) => used.get(key(spec)) || 0;
+      const least = Math.min(...list.map(times));
+      if (!list.length || (strict && least)) return null;
+      const from = list.filter((spec) => times(spec) === least);
+      const spec = from[Math.floor(rand() * from.length)];
+      // Held at once, so one course cannot draw it twice; place() counts it again, harmlessly.
+      used.set(key(spec), times(spec) + 1);
+      return label(spec);
     };
-    const helping = (n) => (n % 2 || !again.length ? sundries[Math.floor(rand() * sundries.length)] : second(again[Math.floor(rand() * again.length)]));
+    // First the leftovers, then the back of the cupboard, then the house itself.
+    const helping = (n) => {
+      if (i < DEEP) return take(n % 2 || !seconds.length ? sundries : seconds);
+      const order = i < 7 ? [seconds, sundries] : i < 9 ? (n % 2 ? [seconds, cupboard] : [cupboard, seconds]) : n % 5 === 4 ? [cupboard, house, seconds] : [house, cupboard, seconds];
+      for (const list of order) {
+        const spec = take(list, true);
+        if (spec) return spec;
+      }
+      // Nothing new left: spill something instead. No two spills are the same shape.
+      return `strew:${7000 + (scraps += 1)}`;
+    };
     const fresh = [];
-    const add = (name, x, y, s) => fresh.push({ name, x, y: y - from, s: little.includes(name) ? s * .65 : s, r: Math.round(rand() * 360), from });
+    // Very wide screens get bigger places rather than more of them, so the house does not run out.
+    const cell = Math.max(unit() * .3, innerWidth / 5.3);
+    const swell = Math.min(1.35, cell / (unit() * .3));
+    const add = (name, x, y, s) => fresh.push({ name, x, y: y - from, s: swell * (little.includes(name) ? s * .65 : s), r: house.includes(name) || cupboard.includes(name) ? Math.round(rand() * 70 - 35) : Math.round(rand() * 360), from });
 
     // The new leaf of the table is never left bare.
     const before = i ? leaves[i - 1] : 1;
     if (!stepped && leaves[i] > before) {
-      const unit = Math.min(innerWidth, h);
-      const cols = Math.max(3, Math.round(innerWidth / (unit * .3)));
-      const rows = Math.ceil(((leaves[i] - before) * h) / (unit * .3));
+      const cols = Math.max(3, Math.round(innerWidth / cell));
+      const rows = Math.ceil(((leaves[i] - before) * h) / cell);
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
           const x = (col + .5 + (row % 2 ? .28 : -.28) + (rand() - .5) * .4) / cols;
           const y = before + (i === 1 ? .2 : .02) + ((row + .5 + (rand() - .5) * .5) / rows) * (leaves[i] - before);
-          add(helping(row + col), x, y, .34 + rand() * .14);
+          add(helping(row * cols + col), x, y, .34 + rand() * .14);
         }
       }
     }
@@ -192,7 +278,14 @@
       add(helping(e), .02 + u * .96, from + .04 + v * .92, .34 + rand() * .14);
     }
     const main = { name: c.dish, d: c.d, p: c.p, r: i === 0 ? 0 : Math.round(rand() * 24 - 12), from, steam: ['soup', 'roast', 'casserole'].includes(c.dish) };
+    // What slops over lands under the dish and runs out from beneath it.
+    const [mx, my, ms] = spot(main);
+    const beside = (name, angle, reach, size) => ({ name, x: mx + (Math.cos(angle) * ms * reach * unit()) / innerWidth, y: my + (Math.sin(angle) * ms * reach * unit()) / h, s: ms * size, r: Math.round(rand() * 360), from });
+    const lean = rand() * 6.28;
+    if (c.spill) fresh.push(beside(`spill:${c.spill.slice(1)}:${served * 13}`, lean, .48, .62));
+    if (c.tips) fresh.push({ ...beside(`tipped:${c.tips.slice(1)}:${served * 29}`, lean + 2.4, .66, .5), r: Math.round(rand() * 60 - 30) });
     fresh.push(main);
+    if (c.rolls) fresh.push(beside(`peas:${served * 41}`, lean + 3.6, .42, .8));
     // Later on the table closes in from the left, behind the words.
     if (i >= 5 && !last) add(helping(0), .01 + rand() * .06, from + [.5, .74, .28, .9, .6, .4][i - 5], .34);
     // The host's own place is besieged at its corners.
@@ -200,21 +293,32 @@
       const [ox, oy, os] = c[tall() ? 'p' : 'd'];
       const reach = os * Math.min(innerWidth, h) * .56;
       [[-1, -1], [1, -.9], [1, 1.05]].forEach(([sx, sy], k) => {
-        add(second(again[k * 3 + 1]), ox + (sx * reach) / innerWidth, from + oy + (sy * reach) / h, .27);
+        add(helping(k), ox + (sx * reach) / innerWidth, from + oy + (sy * reach) / h, .27);
       });
     }
     // Steam belongs to the latest hot thing only.
     table.querySelectorAll('.steam').forEach((el) => el.remove());
-    fresh.forEach((thing, n) => {
-      things.push(thing);
-      place(thing, true, Math.min(fresh.length - 1 - n, 8) * -55 + 440);
-    });
-
+    const old = things.slice();
     // The food goes cold. When there is nothing left, only the host's own place stays bright.
     fresh.forEach((thing) => { thing.course = last && thing !== main ? served - 1 : served; });
+    fresh.forEach((thing, n) => {
+      things.push(thing);
+      // The course itself comes last and lands hardest.
+      place(thing, true, thing === main || thing.name.startsWith('peas') ? 200 : thing.name.startsWith('spill') || thing.name.startsWith('tipped') ? IMPACT - 80 : Math.max(0, 200 - (fresh.length - 1 - n) * 35));
+    });
+    if (!stepped) {
+      // Let the styles settle first, so the neighbors slide rather than jump.
+      void table.offsetWidth;
+      shove(main, old, rand);
+      thud(Math.min(1, i / 9));
+    } else {
+      shove(main, old, rand);
+    }
+
     things.forEach((thing) => {
       const age = served - (thing.course || 0);
-      thing.el.style.filter = !age ? '' : last ? 'brightness(.56) sepia(.6) hue-rotate(-32deg) saturate(1.7)' : `brightness(${Math.max(.7, 1 - age * .05)}) saturate(${Math.max(.6, 1 - age * .07)})`;
+      // The things from the house stay a little warmer than the food, so they can still be made out.
+      thing.el.style.filter = !age ? '' : last ? (house.includes(thing.name) ? 'brightness(.8) sepia(.35)' : 'brightness(.56) sepia(.6) hue-rotate(-32deg) saturate(1.7)') : `brightness(${Math.max(.7, 1 - age * .05)}) saturate(${Math.max(.6, 1 - age * .07)})`;
     });
 
     scale(Math.min(1, i / 10));
@@ -233,7 +337,8 @@
     enoughLabel.textContent = 'Enough';
     note.hidden = true;
     count.textContent = stepped ? `Page ${served} of ${courses.length}` : '';
-    status.textContent = `Served: ${c.name}. ${c.line} ${ask.textContent}`;
+    const also = i < 8 ? '' : i < 9 ? ' Also things from the back of the cupboard.' : ' Also things from around the house.';
+    status.textContent = `Served: ${c.name}.${also} ${c.line} ${ask.textContent}`;
     // Do not move focus onto Enough: a held or repeated key must not decide for the visitor.
     if (last) ask.focus({ preventScroll: true });
   }

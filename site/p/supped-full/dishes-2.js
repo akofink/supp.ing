@@ -417,12 +417,46 @@
     soup: () => draw.soup() + `<g transform="translate(-4 6) rotate(-24)">${path('M-34 22L36 4L-22 -30Z', '#f6d28a', ink(2))}${line('M-28 -4L12 7', '#c2162e', 4)}${line('M-34 22L-22 -30', '#f29ab0', 12)}</g>`,
   };
 
+  // ---- What the table leaves behind: spills, splashes and things that roll. ----
+
+  // Each piece slides out from the point of impact and stays where it stops.
+  const fly = (x, y, inner) => `<g class="fly" style="--x:${n(-x)}px;--y:${n(-y)}px">${inner}</g>`;
+  const spill = (color, seed) => {
+    const rand = rng(seed);
+    let s = blob(0, 0, 66, 0.42, '#1d0503', seed, 'opacity=".22"') + blob(-3, -3, 56, 0.42, color, seed, `stroke="${INK}" stroke-width="1.2" stroke-opacity=".5"`);
+    s += blob((rand() - 0.5) * 50, (rand() - 0.5) * 50, 22, 0.4, color, seed + 1) + line('M-34 -16Q-24 -34 -4 -38', '#fff', 4, 'opacity=".5"');
+    for (let i = 0; i < 9; i++) {
+      const a = rand() * Math.PI * 2, r = 66 + rand() * 32;
+      const x = Math.cos(a) * r, y = Math.sin(a) * r;
+      s += fly(x, y, circle(x, y, 2.5 + rand() * 6, color, `stroke="${INK}" stroke-width=".9" stroke-opacity=".5"`));
+    }
+    return s;
+  };
+  const peas = (seed) => {
+    const rand = rng(seed);
+    return Array.from({ length: 24 }, () => {
+      const a = rand() * Math.PI * 2, r = 20 + rand() * 76;
+      const x = Math.cos(a) * r, y = Math.sin(a) * r;
+      return fly(x, y, circle(x + 2, y + 3, 6, '#1d0503', 'opacity=".3"') + circle(x, y, 6, rand() > 0.5 ? '#4f9a2a' : '#73bd33', ink(1)) + circle(x - 2, y - 2, 1.6, '#d8f49a'));
+    }).join('');
+  };
+  // A glass that did not survive the elbow room.
+  const tipped = (color, seed) =>
+    `<g transform="translate(20 8)">${spill(color, seed)}</g><g transform="translate(-44 -20) rotate(24)">${path('M-44 -20L30 -28Q44 0 30 28L-44 20Q-52 0 -44 -20Z', '#cfe8ee', `opacity=".7" ${ink()}`)}${oval(31, 0, 11, 28, '#e8f4f7', ink(1.8))}${oval(31, 0, 6, 20, color)}${line('M-34 -13L18 -18', '#fff', 5)}</g>`;
+
   const kinds = { half, foil: true, burnt: ['soup', 'mash', 'casserole', 'sausages', 'pie', 'dumplings'], wrong };
   const has = (name, kind) => (kind === 'foil' ? name in half : kind === 'burnt' ? kinds.burnt.includes(name) : name in kinds[kind]);
 
   // "roast", "roast:half", "roast:foil:3"
   const render = (spec) => {
     const [name, kind, pick] = spec.split(':');
+    if (name === 'spill') return spill(`#${kind}`, Number(pick));
+    if (name === 'tipped') return tipped(`#${kind}`, Number(pick));
+    if (name === 'peas') return peas(Number(kind));
+    if (name === 'strew') {
+      const rand = rng(Number(kind));
+      return Array.from({ length: 16 }, () => blob((rand() - 0.5) * 170, (rand() - 0.5) * 150, 2 + rand() * 8, 0.35, rand() > 0.3 ? '#e6a84a' : '#f7dfa6', Math.floor(rand() * 999), ink(1))).join('');
+    }
     if (kind === 'half') return half[name]();
     if (kind === 'foil') return foil(name, Number(pick || 0));
     if (kind === 'burnt') return burnt(name);
@@ -434,6 +468,8 @@
     line(`M${x} 4C${x - 14} -14 ${x + 14} -30 ${x} -48S${x - 5} -74 ${x + 5} -86`, '#fff8e6', 3.6, `opacity=".5" style="animation-delay:${-i * 1.7}s"`)).join('')}</g>`;
 
   window.Dishes = {
+    draw,
+    kit: { INK, CHINA, BLUE, rng, n, circle, oval, path, line, ink, shade, around, blob, petals, sprig, china, spoon, fork },
     rng,
     has,
     svg: (spec, withSteam) => `<svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">${render(spec)}${withSteam ? steam() : ''}</svg>`,
