@@ -11,6 +11,14 @@ Browser tooling setup: `npm i --prefix tmp/tooling playwright@1.66.1`.
 - `site/review/` holds review screenshots. `GUIDE.md` (and `site/guide.html`) help the reader react.
 - `tools/shoot.mjs` screenshots a page at desktop and phone size; `tools/slot` limits how many browsers run at once. `tmp/` is ignored.
 
+## Hosting
+
+- https://supp.ing is served by GitHub Pages from `public/` only. `site/` and the prototypes are never deployed. `www.supp.ing` redirects to the apex.
+- A push to `main` that changes `public/` (or the workflow) deploys through `.github/workflows/pages.yml`. It can also be run by hand: `gh workflow run pages.yml`.
+- Roll back with `git revert <commit>` and push.
+- To take the site down, delete the Pages site and its web DNS records together, so that no record is left pointing at GitHub. Do not touch the mail records.
+- A prototype goes live only when the repository owner chooses it. Its files are then copied into `public/` in their own commit.
+
 ## Rules for every page
 
 - Plain static files, no build step. No third-party requests at runtime, no trackers, no collected data.
