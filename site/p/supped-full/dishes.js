@@ -234,6 +234,9 @@
 
     ownPlate: () => `${shade(92)}<rect x="-98" y="-90" width="196" height="180" rx="8" fill="#fffdf6" ${ink()}/>${line('M-90 -82H90V82H-90Z', BLUE, 3)}<g transform="scale(.68)">${china(94, 94, 'rings')}${circle(0, 0, 62, '#f3ecdc', ink(1.2))}${line('M-44 -22A50 50 0 0 1 -12 -48', '#fff', 5)}</g><g transform="translate(-78 0) scale(.72)">${fork()}</g><g transform="translate(78 0) scale(.72)">${spoon()}</g>`,
 
+    // The same place, once the host has sat down to it.
+    sitting: () => draw.ownPlate() + `<g transform="scale(.68)">${circle(0, 0, 60, '#eda92c', ink())}${circle(-20, -12, 9, '#e4641d', ink(1.4))}${circle(18, 16, 9, '#e4641d', ink(1.4))}${line('M-28 22q12 -8 22 2M6 -26q10 8 22 2', '#ffe08a', 4)}${sprig(16, -12, 30, 0.6)}<g transform="translate(-4 22) rotate(34) scale(.8)">${spoon()}</g></g>`,
+
     tureen: () => {
       let s = shade(86, 86, 14, 22) + circle(5, 9, 81, '#c9c0ab', ink());
       s += line('M-20 26L-84 84q-12 8 -12 -6', INK, 17) + line('M-20 26L-84 84q-12 8 -12 -6', '#d9dde0', 11);
@@ -294,11 +297,145 @@
     finished: () => draw.emptyBowl() + `<g transform="rotate(58) translate(0 6) scale(.9)">${spoon()}</g>`,
   };
 
+  // ---- Second helpings: nothing comes back the way it left. ----
+
+  const smear = (d, color, w = 9) => line(d, color, w, 'opacity=".45"');
+  const sector = (r, from, to, fill, extra = '') => {
+    const at = (deg) => `${n(Math.cos((deg * Math.PI) / 180) * r)} ${n(Math.sin((deg * Math.PI) / 180) * r)}`;
+    return path(`M0 0L${at(from)}A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${at(to)}Z`, fill, extra);
+  };
+  const crumbs = (x, y, spread, color, seed, count = 9) => {
+    const rand = rng(seed);
+    return Array.from({ length: count }, () => circle(x + (rand() - 0.5) * spread, y + (rand() - 0.5) * spread, 1.5 + rand() * 3.5, color, ink(0.8))).join('');
+  };
+  const left = (tool, x, y, turn, size) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size})">${tool()}</g>`;
+  const dumpling = (x, y, a, bitten) => `<g transform="translate(${x} ${y}) rotate(${a})">${path('M-27 8C-27 -30 27 -30 27 8Q0 18 -27 8Z', '#f1d596', ink())}${line('M-20 -4l6 5M-8 -17l2 8M8 -17l-2 8', '#c08a3c', 2.2)}${bitten ? path('M13 -19Q4 -10 14 -7Q8 2 20 2Q17 10 27 9C28 -3 22 -13 13 -19Z', '#a8602a', ink(1.6)) : ''}</g>`;
+  const link = (x, y, a, short) => {
+    const d = short ? 'M-14 2Q2 -6 22 0' : 'M-40 4Q0 -10 40 4';
+    return `<g transform="translate(${x} ${y}) rotate(${a})">${line(d, INK, 27)}${line(d, '#8e3a15', 22.5)}${line('M-6 -9l6 14M10 -8l6 12', '#4a1604', 4)}${short ? oval(-15, 2, 7, 11, '#e9a58a', ink(1.6)) : ''}</g>`;
+  };
+  const candle = (x, y) => line(`M${x} ${y}l0 -22`, INK, 9) + line(`M${x} ${y}l0 -22`, '#6f86d6', 6) + path(`M${x} ${y - 40}Q${x + 9} ${y - 29} ${x} ${y - 24}Q${x - 9} ${y - 29} ${x} ${y - 40}Z`, '#ffc229', ink(1.5)) + circle(x, y - 29, 2.4, '#fff6cf');
+
+  const half = {
+    soup: () => china(96, 96) + circle(0, 0, 68, '#f4ecd8', ink()) + circle(0, 0, 59, 'none', 'stroke="#c9791b" stroke-width="3" opacity=".55"') +
+      blob(8, 14, 40, 0.14, '#c9891f', 61, ink(1.6)) + line('M-14 8q9 -7 18 0t18 -1M-6 28q9 -6 18 0', '#e7bd63', 3) +
+      circle(26, 28, 9, '#c2571c', ink(1.4)) + sprig(-12, 30, 40, 0.5) + left(spoon, 14, -4, 42, 0.78),
+
+    bread: () => shade(84) + path('M-92 -40L-28 -96L95 34L30 92Z', '#f4efe2', ink()) + line('M-78 -40L42 82M-64 -52L56 70', '#c0392b', 3) +
+      circle(0, 0, 78, '#a5621f', ink()) + circle(0, 0, 63, '#6e3a12', ink(1.5)) + circle(0, 0, 72, 'none', 'stroke="#e2a352" stroke-width="3.4" stroke-dasharray="9 8"') +
+      `<g transform="translate(-8 0) rotate(-20) scale(1.4)">${path('M-34 0C-34 -34 20 -30 16 -18L24 -8L12 0L22 12L10 18C0 30 -34 26 -34 0Z', '#c97f2b', ink())}${path('M16 -18L24 -8L12 0L22 12L10 18Q-2 0 16 -18Z', '#fbe9bc', ink(1.6))}</g>` +
+      crumbs(20, 18, 62, '#e6a84a', 62, 16),
+
+    dumplings: () => china(98, 76, 'scallop') + oval(0, 0, 74, 54, '#f3d584', 'opacity=".35"') + smear('M-52 -6Q-20 -34 20 -18M-30 30Q6 44 44 22', '#b5651d') +
+      dumpling(-34, 16, -52) + dumpling(26, -6, 24, true) + crumbs(8, 24, 60, '#b5651d', 63) + left(fork, 36, 26, 112, 0.66),
+
+    mash: () => china(96, 96, 'rings') + path('M-62 -30C-40 -64 16 -58 10 -40L-22 -6L6 30C-20 52 -68 26 -62 -30Z', '#f3dfa0', ink()) +
+      line('M-48 -26C-38 -44 -8 -48 0 -40M-48 0C-42 16 -26 24 -12 26', '#d9b660', 4.5) + smear('M-6 -12L42 8M-12 4L38 26M-14 20L28 44', '#e8cc7c', 6) +
+      [[30, -30], [48, 2], [20, 50], [38, 40], [-4, 56], [52, 24]].map(([x, y]) => circle(x, y, 4.6, '#4f9a2a', ink(0.9))).join('') + left(fork, 24, 8, -124, 0.66),
+
+    roast: () => {
+      let s = china(99, 82, 'flower') + smear('M-56 10Q-30 46 20 44M28 -40Q60 -24 62 6', '#a4560f', 12);
+      for (let i = 0; i < 5; i++) {
+        const y = -30 + i * 14, w = 36 - Math.abs(i - 2) * 5;
+        [-1, 1].forEach((k) => {
+          const d = `M0 ${y}Q${k * w} ${y - 4} ${k * (w - 4)} ${y + 17}`;
+          s += line(d, INK, 8) + line(d, '#f3e6c4', 4.6);
+        });
+      }
+      s += line('M0 -40V36', INK, 13) + line('M0 -40V36', '#e6d3a4', 9);
+      s += line('M40 34L66 46', INK, 12) + line('M40 34L66 46', CHINA, 8) + circle(68, 42, 6, CHINA, ink(1.4)) + circle(66, 52, 6, CHINA, ink(1.4)) + circle(37, 32, 9, '#b5561a', ink(1.6));
+      return s + blob(-58, -20, 14, 0.14, '#e0a02e', 64, ink(1.8)) + blob(-40, 40, 11, 0.4, '#c9661c', 65, ink(1.4)) + crumbs(30, -34, 30, '#c9661c', 66, 6) + sprig(-46, 24, 70, 1.2, '#2f5d24');
+    },
+
+    casserole: () => {
+      let s = `<rect x="-80" y="-60" width="176" height="140" rx="30" fill="#1d0503" opacity=".3"/>`;
+      [-1, 1].forEach((k) => { s += `<rect x="${k * 82 - 13}" y="-24" width="26" height="48" rx="11" fill="#1f6f78" ${ink()}/>`; });
+      s += `<rect x="-86" y="-66" width="172" height="132" rx="30" fill="#2b8a93" ${ink()}/><rect x="-73" y="-53" width="146" height="106" rx="21" fill="${CHINA}" ${ink(1.6)}/>`;
+      s += smear('M-4 -30Q30 -10 52 -34M2 26Q34 4 56 30M14 -4L40 6', '#c2781c');
+      s += path('M-65 -30Q-65 -46 -48 -46H8L-6 -22L12 -6L-10 14L6 46H-48Q-65 46 -65 30Z', '#e39a28', ink(1.8)) + blob(-42, -16, 13, 0.25, '#f6c648', 67) + blob(-30, 24, 11, 0.25, '#b55c18', 68) + blob(-14, -30, 8, 0.25, '#b55c18', 69);
+      return s + crumbs(34, 10, 44, '#e39a28', 70, 7) + left(spoon, 30, 6, -52, 0.82);
+    },
+
+    sausages: () => shade(82) + `<g transform="rotate(38)">${path('M70 -14L150 -10Q162 0 150 10L70 14Z', '#2c2a2b', ink())}</g>` + circle(0, 0, 84, '#565253', ink()) + circle(0, 0, 71, '#2a2728') +
+      blob(-10, -18, 34, 0.4, '#8a5a1c', 71, 'opacity=".5"') + blob(24, 30, 20, 0.4, '#d9b46a', 72, 'opacity=".45"') + link(-8, 20, 14) + link(20, -30, -34, true) + crumbs(-30, -20, 40, '#5a1d06', 73),
+
+    pie: () => draw.pie() + sector(75, -100, 165, '#c6ced3', ink(2)) + smear('M8 -52Q52 -30 40 6M-4 36Q30 54 48 26M14 -14L30 -2', '#9d0f24', 11) + crumbs(30, 14, 66, '#e2a140', 74, 14) + circle(22, -30, 8, '#c2162e', ink(1)),
+
+    jelly: () => china(98, 98, 'scallop') + blob(6, 12, 58, 0.22, '#d51752', 75, 'opacity=".45"') + blob(-12, 2, 42, 0.2, '#b80d45', 76, ink(), 0.8) + blob(-16, -6, 26, 0.18, '#ff5c86', 77, 'opacity=".8"') +
+      circle(36, 30, 9, '#8d0b0b', ink(1.5)) + line('M-36 -16Q-24 -32 -4 -30', '#ffd7e2', 6) + left(spoon, 26, -10, 58, 0.74),
+
+    cake: () => draw.cake() + sector(72, -78, 108, CHINA, ink(2)) + smear('M10 -40Q42 -18 30 12M8 26Q26 44 46 30', '#f29ab0', 10) + crumbs(32, 8, 60, '#f6d28a', 78, 18) + left(fork, 42, 6, 148, 0.7),
+
+    trifle: () => draw.trifle() + blob(18, -12, 46, 0.2, '#c2162e', 79, ink(2)) + blob(20, -10, 34, 0.22, '#f6c33f', 80, ink(1.6)) + blob(22, -8, 18, 0.3, '#c98a3a', 81) + left(spoon, 26, -14, 46, 0.82),
+  };
+
+  // Foil, a strip of tape, and somebody's handwriting.
+  const tapes = ['for you', 'Tuesday', 'reheat me', 'yours', 'don’t waste', 'for later', 'eat first'];
+  const foil = (name, pick) => {
+    const rand = rng(500 + pick * 31 + name.length);
+    const rim = Array.from({ length: 15 }, (_, i) => {
+      const a = (i / 15) * Math.PI * 2;
+      const r = 70 + rand() * 18;
+      return [Math.cos(a) * r, Math.sin(a) * r * 0.9];
+    });
+    const shape = `M${rim.map((p) => p.map(n).join(' ')).join('L')}Z`;
+    let s = draw[name]() + path(shape, '#1d0503', 'opacity=".3" transform="translate(4 6)"') + path(shape, '#c3cad0', ink());
+    rim.forEach((p, i) => {
+      const q = rim[(i + 1) % rim.length];
+      const m = [(rand() - 0.5) * 50, (rand() - 0.5) * 50];
+      s += path(`M${p.map(n)}L${q.map(n)}L${m.map(n)}Z`, ['#e9eef2', '#9aa4ae', '#d5dbe0', '#b0b9c1'][i % 4], 'opacity=".85"');
+    });
+    s += line('M-52 -30L-14 -44L2 -20M20 36L48 18L60 30M-40 38L-22 22', '#fff', 3) + path(shape, 'none', ink());
+    const word = tapes[pick % tapes.length];
+    return s + `<g transform="rotate(${n(rand() * 30 - 15)})">${path('M-62 -17L60 -20L64 -8L58 2L65 14L60 20L-60 18L-65 8L-58 -2L-64 -10Z', '#f1dfae', ink(1.6))}<text y="9" text-anchor="middle" font-family="Fraunces, serif" font-style="italic" font-weight="700" font-size="${word.length > 8 ? 23 : 28}" fill="#21305f">${word}</text></g>`;
+  };
+
+  // Warmed up once too often: a skin, then a black corner, still smoking.
+  const burnt = (name) => {
+    const rand = rng(900 + name.length);
+    let s = draw[name]() + circle(0, 0, 50, '#8a4b0c', 'opacity=".26"') + line('M-34 -4q9 -9 18 0t18 0t16 -3M-30 16q8 -8 16 0t18 -1M-16 -24q8 -7 16 0', '#6a2c05', 3, 'opacity=".7"');
+    s += blob(20, 18, 32, 0.3, '#3b1503', 911, 'opacity=".88"') + blob(28, 24, 18, 0.34, '#140702', 912) + blob(-30, -24, 13, 0.4, '#3b1503', 913, 'opacity=".8"');
+    for (let i = 0; i < 22; i++) s += circle((rand() - 0.5) * 96, (rand() - 0.5) * 90, 1 + rand() * 2.6, '#140702');
+    return s + line('M16 8c-12 -14 10 -22 -2 -38M34 6c-10 -16 12 -24 2 -44', '#d9d0c8', 4, 'opacity=".65"');
+  };
+
+  // Things that do not belong together, served as if they did.
+  const wrong = {
+    jelly: () => {
+      let s = draw.jelly();
+      [[-48, -8], [-30, 36], [14, 48], [46, 18], [40, -30], [-4, -48]].forEach(([x, y], i) => {
+        if (i % 3 === 0) s += circle(x, y, 13, '#d97b6a', ink(1.4)) + crumbs(x, y, 14, '#f6dcc8', 940 + i, 4);
+        else if (i % 3 === 1) s += circle(x, y, 10, '#e4641d', ink(1.4)) + circle(x, y, 4, '#f58b2e');
+        else [[-7, -3], [2, 4], [8, -6]].forEach(([a, b]) => { s += circle(x + a, y + b, 5.5, '#73bd33', ink(1)); });
+      });
+      return s + around(14, 50, (x, y) => circle(x, y, 9, '#ff5c86', 'opacity=".28"'));
+    },
+    mash: () => draw.mash() + [[-44, -14], [-20, -30], [6, -8]].map(([x, y]) => candle(x, y)).join(''),
+    roast: () => draw.roast() + [[-20, -26], [2, -40], [22, -22], [-4, -6], [20, 8], [-22, 6]].map(([x, y]) => circle(x, y, 10, CHINA, ink(1.3)) + circle(x, y - 3, 5, '#c2162e', ink(1))).join(''),
+    trifle: () => draw.trifle() + dumpling(-24, -8, -30) + dumpling(26, 20, 40) + link(6, -34, 18, true),
+    pie: () => draw.pie() + Array.from({ length: 36 }, (_, i) => circle(Math.cos(i * 2.4) * Math.sqrt(i) * 6, Math.sin(i * 2.4) * Math.sqrt(i) * 6, 5.5, i % 4 ? '#4f9a2a' : '#73bd33', ink(1))).join(''),
+    soup: () => draw.soup() + `<g transform="translate(-4 6) rotate(-24)">${path('M-34 22L36 4L-22 -30Z', '#f6d28a', ink(2))}${line('M-28 -4L12 7', '#c2162e', 4)}${line('M-34 22L-22 -30', '#f29ab0', 12)}</g>`,
+  };
+
+  const kinds = { half, foil: true, burnt: ['soup', 'mash', 'casserole', 'sausages', 'pie', 'dumplings'], wrong };
+  const has = (name, kind) => (kind === 'foil' ? name in half : kind === 'burnt' ? kinds.burnt.includes(name) : name in kinds[kind]);
+
+  // "roast", "roast:half", "roast:foil:3"
+  const render = (spec) => {
+    const [name, kind, pick] = spec.split(':');
+    if (kind === 'half') return half[name]();
+    if (kind === 'foil') return foil(name, Number(pick || 0));
+    if (kind === 'burnt') return burnt(name);
+    if (kind === 'wrong') return wrong[name]();
+    return draw[name]();
+  };
+
   const steam = () => `<g class="steam">${[-28, 4, 34].map((x, i) =>
     line(`M${x} 4C${x - 14} -14 ${x + 14} -30 ${x} -48S${x - 5} -74 ${x + 5} -86`, '#fff8e6', 3.6, `opacity=".5" style="animation-delay:${-i * 1.7}s"`)).join('')}</g>`;
 
   window.Dishes = {
     rng,
-    svg: (name, withSteam) => `<svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">${draw[name]()}${withSteam ? steam() : ''}</svg>`,
+    has,
+    svg: (spec, withSteam) => `<svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">${render(spec)}${withSteam ? steam() : ''}</svg>`,
   };
 })();

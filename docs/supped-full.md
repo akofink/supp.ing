@@ -7,7 +7,8 @@ It is the deliberately unsafe one. Page: `site/p/supped-full/`.
 ## What to try
 
 - Press **A little**, then **More** all the way (twelve courses). Scroll down partway: the table kept going.
-- Stop at different depths with **Enough** or Escape. The table clears at once and the host says nothing back.
+- Stop at different depths with **Enough** or Escape. It stops at once. The host takes no for an answer, but what they say, and what is left on the table, depend on when you stopped: at the door, after a course or two, midway, late, or at the very end.
+- Look at what comes back as second helpings: half eaten, wrapped in foil and labeled, burnt, or put together wrong.
 - Refuse at the first screen.
 - Turn on reduced motion: the same supper as twelve still pages, no landing, no steam, no growing page.
 - Try it on a phone, where the dishes have less room to get away from you.
@@ -15,6 +16,7 @@ It is the deliberately unsafe one. Page: `site/p/supped-full/`.
 ## The guardrails
 
 - A plain note before the first serving says what it is about, with a way out.
+- No last word argues with the stop.
 - **Enough** holds one size in one corner for the whole supper and is never covered; **More** is the button that swells and gets shoved about. (The first idea pushed both around. An exit that shrinks or drifts is a hazard on a phone, which has no Escape key, and a still one reads better against the chaos.) Escape does the same as Enough.
 - Nothing is served without a press. A held key serves once, and presses closer than half a second are ignored.
 - No talk of weight, bodies or calories. No flashing.
@@ -29,7 +31,8 @@ It is the deliberately unsafe one. Page: `site/p/supped-full/`.
 
 ## What is unfinished
 
-- Second helpings reuse the course drawings, so the deep end of the table repeats itself.
+- The deepest part of the table still repeats some second helpings.
+- On a very short screen the end view may need a little scrolling.
 - The dishes are flat drawings; steam is the only life in them.
 - Screenshots and scripted checks only. No trial on a real phone, with a screen reader, or with a person.
 - The care line names no helpline, because which one fits depends on where the visitor is.

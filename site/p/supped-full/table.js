@@ -4,8 +4,8 @@
   const $ = (id) => document.getElementById(id);
   const table = $('table'), host = $('host'), lineEl = $('line'), ask = $('ask'), more = $('more'),
     enough = $('enough'), enoughLabel = $('enough-label'), note = $('note'), count = $('count'),
-    cleared = $('cleared'), verdict = $('verdict'), status = $('status');
-  const { svg, rng } = window.Dishes;
+    cleared = $('cleared'), said = $('said'), verdict = $('verdict'), status = $('status');
+  const { svg, rng, has } = window.Dishes;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
 
   // d / p: where the course lands on a wide or a tall screen, as [across, down, size].
@@ -35,6 +35,35 @@
     d: [['napkin', .45, .65, .34, -6], ['emptyBowl', .69, .52, .68, 0], ['spoon', .935, .54, .46, 7], ['tureen', .93, .08, .44, -14], ['glass', .55, .16, .15, 0], ['flowers', .53, .91, .24, 10]],
     p: [['napkin', .02, .63, .42, -7], ['emptyBowl', .5, .59, .72, 0], ['spoon', .93, .61, .46, 9], ['tureen', .93, .43, .36, -14], ['glass', .12, .45, .17, 0], ['flowers', .03, .76, .2, 10]],
   };
+
+  // How it ends depends on when you stop. The host always takes no for an answer.
+  const endings = [
+    { upTo: 0, said: 'Oh. Next time, then.', verdict: 'Nothing was served. You never needed a reason.', sight: 'Two places laid, and the lid still on the tureen.' },
+    { upTo: 2, said: 'All right. I’ll put the lid back on.', verdict: 'A little was enough. Nothing is owed.', sight: 'A bowl of soup left half full, across from an untouched place.' },
+    { upTo: 7, said: 'All right. It’ll keep. I’ll wrap it up.', verdict: 'You can stop in the middle. Nothing is owed.', sight: 'Leftovers under foil between your plate and the host’s untouched one.' },
+    { upTo: 11, said: 'All right. I never know when to stop.', verdict: 'Stopping was always yours to do.', sight: 'A table of wrapped and half eaten dishes, and the host’s place, never used.' },
+    { upTo: 12, said: 'All right. Then I suppose I can sit down.', verdict: 'It was never you who was hungry.', sight: 'All the leftovers, and across the table the host has finally taken a bowl of soup.' },
+  ];
+  // Where leftovers go, in the order they arrive: [across, down, size] on a square of table.
+  const spots = [[.17, .51, .3], [.83, .53, .3], [.5, .54, .32], [.33, .63, .26], [.69, .47, .26], [.31, .45, .24], [.68, .66, .25], [.12, .72, .23], [.87, .32, .23], [.13, .3, .23], [.88, .75, .22]];
+
+  // What is left on the table, after `had` courses.
+  function aftermath(had) {
+    const scene = [[had === courses.length ? 'sitting' : 'ownPlate', .5, .17, .34, 180]];
+    if (had <= 2) scene.push(['flowers', .15, .4, .19, 0], ['tureen', .68, .48, .36, -14]);
+    if (had === 2) scene.push(['bread:half', .3, .55, .3, 10]);
+    if (had > 2) {
+      courses.slice(1, Math.min(had, courses.length - 1)).forEach((c, i) => {
+        const kind = c.dish === 'cake' || (i % 3 === 2 && had > 4) ? 'half' : 'foil';
+        const [x, y, size] = spots[i];
+        scene.push([`${c.dish}:${kind}:${i}`, x, y, size, ((i * 47) % 30) - 15]);
+      });
+    }
+    if (had === 0) scene.push(['napkin', .2, .82, .22, -6], ['emptyBowl', .5, .82, .36, 0], ['spoon', .78, .82, .28, 8]);
+    else if (had <= 2) scene.push(['napkin', .2, .82, .22, -6], ['soup:half', .5, .82, .36, 0]);
+    else scene.push(['napkin', .24, .84, .2, -8], ['finished', .5, .84, .3, 0]);
+    return scene;
+  }
 
   let served = 0;
   let things = []; // {name, x, y (screens), s, r, course, key: true for the courses themselves}
@@ -132,7 +161,12 @@
     // Second helpings go down first, so the new course sits on top of them.
     // Only what has already been served can come round again.
     const again = courses.slice(0, i).map((x) => x.dish);
-    const helping = (n) => (n % 2 || !again.length ? sundries[Math.floor(rand() * sundries.length)] : again[Math.floor(rand() * again.length)]);
+    // Early on it comes back half eaten; later wrapped, burnt, or wrong.
+    const second = (dish) => {
+      const can = (served <= 5 ? ['half'] : served <= 8 ? ['half', 'foil', 'burnt'] : ['foil', 'wrong', 'burnt', 'half', 'wrong']).filter((kind) => has(dish, kind));
+      return `${dish}:${can[Math.floor(rand() * can.length)]}:${Math.floor(rand() * 7)}`;
+    };
+    const helping = (n) => (n % 2 || !again.length ? sundries[Math.floor(rand() * sundries.length)] : second(again[Math.floor(rand() * again.length)]));
     const fresh = [];
     const add = (name, x, y, s) => fresh.push({ name, x, y: y - from, s: little.includes(name) ? s * .65 : s, r: Math.round(rand() * 360), from });
 
@@ -166,7 +200,7 @@
       const [ox, oy, os] = c[tall() ? 'p' : 'd'];
       const reach = os * Math.min(innerWidth, h) * .56;
       [[-1, -1], [1, -.9], [1, 1.05]].forEach(([sx, sy], k) => {
-        add(again[k * 3 + 1], ox + (sx * reach) / innerWidth, from + oy + (sy * reach) / h, .27);
+        add(second(again[k * 3 + 1]), ox + (sx * reach) / innerWidth, from + oy + (sy * reach) / h, .27);
       });
     }
     // Steam belongs to the latest hot thing only.
@@ -212,15 +246,17 @@
     table.textContent = '';
     table.style.height = '';
     status.textContent = '';
-    root.style.removeProperty('--cloth');
     root.classList.add('is-cleared');
     cleared.hidden = false;
-    $('setting').innerHTML = svg('finished');
-    verdict.textContent = had === 0
-      ? 'Nothing was served. You never needed a reason.'
-      : had === courses.length
-        ? 'It was never you who was hungry.'
-        : 'You can stop. The table is clear, and nothing is owed.';
+    const ending = endings.find((e) => had <= e.upTo);
+    said.textContent = ending.said;
+    verdict.textContent = ending.verdict;
+    const setting = $('setting');
+    setting.setAttribute('aria-label', ending.sight);
+    setting.innerHTML = aftermath(had)
+      .map(([name, x, y, size, turn]) => `<div class="dish" style="left:${x * 100}%;top:${y * 100}%;width:${size * 100}%;height:${size * 100}%;--r:${turn}deg">${svg(name)}</div>`)
+      .join('');
+    status.textContent = `${ending.said} ${ending.verdict}`;
     scrollTo(0, 0);
     $('cleared-title').focus({ preventScroll: true });
   }
@@ -233,6 +269,7 @@
   $('again').addEventListener('click', () => {
     root.classList.remove('is-cleared');
     cleared.hidden = true;
+    $('setting').textContent = '';
     setTable();
     scrollTo(0, 0);
     ask.focus({ preventScroll: true });
