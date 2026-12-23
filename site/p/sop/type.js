@@ -55,9 +55,16 @@ const MODERN = [
   ['it is getting dark out', 'Alfa', 0.8],
   ['SUPPING', 'Anton', 1.9],
 ];
-// Middle layer: the French and Middle English words. Deepest: the Old English verb.
-const OLDER = ['soper', 'souper', 'sop', 'soupe', 'soper', 'sop'];
-const OLDEST = ['sūpan', 'sūpan', 'sūpan', 'sūpan'];
+// Underneath, one set of older words. The higher up the slice, the older: the
+// further down you push it, the further back it goes.
+const OLDER = [
+  ['sūpan', 'Fell', 1.7],
+  ['sop', 'Fell', 1.3],
+  ['soupe', 'Fell', 1.05],
+  ['souper', 'Fell', 1],
+  ['soper', 'Fell', 1.05],
+  ['souper', 'Fell', 0.95],
+];
 
 const FONT = {
   Anton: (s) => `${s}px SopAnton`,
@@ -228,8 +235,7 @@ export function makeSlice(seed) {
   const inner = ictx.getImageData(0, 0, TW, TH).data;
 
   const modern = mould(block(MODERN, 900, 1000, 9), inner);
-  const older = mould(block(OLDER.map((t) => [t, 'Fell', 1]), 900, 1000, 16), inner);
-  const oldest = mould(block(OLDEST.map((t) => [t, 'Fell', 1]), 900, 1000, 26), inner);
+  const older = mould(block(OLDER, 900, 1000, 18), inner);
 
   const data = (c) => c.getContext('2d').getImageData(0, 0, TW, TH).data;
   const modernData = data(modern);
@@ -237,7 +243,6 @@ export function makeSlice(seed) {
   const ink = new Uint8Array(TW * TH * 4);
   sdf(modernData, ink, 0);
   sdf(data(older), ink, 1);
-  sdf(data(oldest), ink, 2);
   sdf(shape, ink, 3);
 
   // Look of the bread: R crust, G air holes, B crumb mottle, A the small type on the crust.

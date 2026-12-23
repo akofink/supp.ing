@@ -111,7 +111,7 @@ export class Liquid {
             ink[i] -= d;
             pig[i] += d * 1.5;
           }
-          rot[i] = Math.min(ROT_SCALE, rot[i] + dt * (under ? 1 : 0.07) * (0.55 + grain[i] * 0.9));
+          rot[i] = Math.min(ROT_SCALE, rot[i] + dt * (under ? 1 : 0.07) * (0.75 + grain[i] * 0.5));
         }
         if (pig[i] > 0.002) {
           if (under) {
@@ -140,7 +140,7 @@ export class Liquid {
   heavy() {
     let n = 0;
     for (let i = 0; i < N; i++) {
-      if (this.rot[i] > 5.2 && this.inside[i] && ((i / GW) | 0) <= this.cut[i % GW]) n++;
+      if (this.rot[i] > 6.2 && this.inside[i] && ((i / GW) | 0) <= this.cut[i % GW]) n++;
     }
     return n / GW;
   }
@@ -166,13 +166,33 @@ export class Liquid {
         const v = line[x + k];
         if (v >= 0) { sum += v; n++; }
       }
-      const base = n ? sum / n : mid;
+      const low = Math.min(before[x], GH - 3);
+      const base0 = n ? sum / n : mid;
+      const base = base0 + Math.max(0, low - base0) * 0.3;
       walk = walk * 0.86 + (r() - 0.5) * 2.4;
       const spur = r() < 0.04 ? (r() - 0.5) * 7 : 0;
-      const row = Math.round(base * 0.55 + mid * 0.45 + walk + spur - 2);
+      const row = Math.round(base * 0.8 + (mid + Math.max(0, low - mid) * 0.3) * 0.2 + walk + spur - 2);
       cut[x] = Math.max(Math.round(GH * 0.14), Math.min(before[x], row));
     }
+    const rough = Int16Array.from(cut);
+    for (let x = 1; x < GW - 1; x++) cut[x] = Math.min(before[x], Math.round((rough[x - 1] + rough[x] * 2 + rough[x + 1]) / 4));
+    // what is left has been wrung by the fall: it needs soaking again before it gives
+    for (let i = 0; i < N; i++) rot[i] = Math.min(rot[i], 4.4);
     return { before, after: Int16Array.from(cut) };
+  }
+
+  // Leftmost and rightmost columns of bread on a grid row, or null if none is there.
+  span(row) {
+    if (row < 1 || row > GH - 2) return null;
+    const y = Math.floor(row);
+    let a = -1;
+    let b = -1;
+    for (let x = 0; x < GW; x++) {
+      if (!this.inside[y * GW + x] || y > this.cut[x]) continue;
+      if (a < 0) a = x;
+      b = x;
+    }
+    return a < 0 ? null : [a, b + 1];
   }
 
   // Fraction of the slice still on the fork.

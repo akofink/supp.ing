@@ -15,8 +15,9 @@ const STEP = 1 / 60;
 const GLOSS = {
   start: ['Wel loved he by the morwe a sop in wyn.', 'Chaucer, about the Franklin'],
   soper: ['soupe: a slice of bread with broth poured over it. soper: to take the evening meal.', 'Old French'],
+  sop: ['A sop: bread dipped or soaked in liquid.', 'higher up is older still'],
   sup: ['sūpan: to sup, to take liquid into the mouth.', 'Old English'],
-  torn: ['You waited. The soaked end is gone.', 'lift it, or take a fresh slice'],
+  torn: ['You waited. The soaked end is gone.', 'what is left can still be dipped'],
   spent: ['Nothing much left to dip.', 'take a fresh slice'],
 };
 
@@ -36,15 +37,19 @@ let tears = 0;
 let piece = null;
 let dirty = true;
 let fieldStale = true;
+let scale = 1; // share of full resolution while in motion; lowered when frames come slowly
+let paintedAt = 0;
+let slow = 0;
 let arriving = 0; // a fresh slice comes down from above
 let awake = 0; // seconds of motion left; at rest the page is a still life and draws nothing
 
 function layout() {
   const width = innerWidth;
   const height = innerHeight;
-  const h = Math.min(height * (width < height ? 0.5 : 0.585), (width * 0.88 * TH) / TW);
+  const tall = width < height;
+  const h = Math.min(height * (tall ? 0.5 : 0.615), (width * 0.88 * TH) / TW);
   const w = (h * TW) / TH;
-  view = { width, height, w, h, x: (width - w) / 2, water: Math.round(height * 0.695) };
+  view = { width, height, w, h, x: (width - w) / 2, water: Math.round(height * (tall ? 0.695 : 0.73)) };
   $('cue').style.top = `${view.water + Math.max(16, height * 0.028)}px`;
 }
 
@@ -143,22 +148,30 @@ function look(dt) {
   sinceLook += dt;
   if (sinceLook < 0.25) return;
   sinceLook = 0;
-  let one = 0;
-  let two = 0;
-  for (let i = 0; i < GW * GH; i++) {
-    if (!liquid.inside[i] || ((i / GW) | 0) > liquid.cut[i % GW]) continue;
-    if (liquid.rot[i] > 1.6) one++;
-    if (liquid.rot[i] > 4) two++;
+  // how far up the slice has the soaking reached? older words live higher
+  let reach = 1;
+  for (let y = GH - 1; y > 0; y--) {
+    let n = 0;
+    for (let x = 0; x < GW; x++) {
+      const i = y * GW + x;
+      if (liquid.inside[i] && y <= liquid.cut[x] && liquid.rot[i] > 1.3) n++;
+    }
+    if (n > 30) reach = y / GH;
   }
-  if (level < 1 && one > 220) {
+  if (level < 1 && reach < 0.93) {
     level = 1;
     gloss('soper');
-    say('Where it is wet, older words are showing: soper, soupe.');
+    say('Where it is wet, older words are showing: soper, souper.');
   }
-  if (level < 2 && two > 220) {
+  if (level < 2 && reach < 0.43) {
     level = 2;
+    gloss('sop');
+    say('Higher up: soupe, and sop.');
+  }
+  if (level < 3 && reach < 0.24) {
+    level = 3;
     gloss('sup');
-    say('Deeper still: sūpan.');
+    say('The oldest: sūpan.');
   }
   if (simTime > 0 && !piece && liquid.heavy() > 2.4) tear();
 }
@@ -168,17 +181,28 @@ function draw() {
   const under = Math.max(0, Math.min(1, depth * 8));
   const ease = Math.min(1, awake / 6);
   const sway = still.matches ? 0 : ease * (Math.sin(time * 1.15) * 0.008 * (1 - under * 0.85) + speed * 0.012 * Math.sin(time * 6));
+  const span = liquid.span(waterRow());
+  const live = !still.matches && awake > 0;
+  // judge the device by how long its own frames take
+  const now = performance.now();
+  if (live && paintedAt) slow = slow * 0.6 + Math.min(100, now - paintedAt) * 0.4;
+  paintedAt = live ? now : 0;
+  if (slow > 45 && scale > 0.55) {
+    scale *= 0.75;
+    slow = 0;
+  }
   renderer.draw({
     width: view.width,
     height: view.height,
-    dpr: Math.min(devicePixelRatio || 1, 2),
+    dpr: Math.min(devicePixelRatio || 1, 2) * (live ? scale : 1),
     time: still.matches ? 0 : time,
     water: view.water,
     wave: still.matches ? 0 : wave,
     sway,
     bread: { x: view.x, y: top, w: view.w, h: view.h },
     piece,
-    live: !still.matches && awake > 0,
+    edges: span ? [view.x + (span[0] / GW) * view.w, view.x + (span[1] / GW) * view.w] : [1, 0],
+    live,
   });
   drawFork(top, sway);
   Object.assign(hold.style, {
@@ -189,16 +213,38 @@ function draw() {
   });
 }
 
+// A toasting fork: wooden grip, iron shank, three tines into the crust.
 function drawFork(top, sway) {
   const cx = view.x + view.w / 2;
   const w = view.w;
-  const gap = w * 0.13;
-  const neck = top - view.h * 0.085;
-  const tip = top + view.h * 0.045;
-  $('handle').setAttribute('d', `M ${cx} ${-80} L ${cx} ${neck}`);
-  $('handle').style.strokeWidth = `${Math.max(6, w * 0.022)}px`;
-  $('tines').setAttribute('d', `M ${cx - gap} ${tip} L ${cx - gap} ${neck + gap * 0.7} Q ${cx - gap} ${neck} ${cx} ${neck} Q ${cx + gap} ${neck} ${cx + gap} ${neck + gap * 0.7} L ${cx + gap} ${tip}`);
-  $('tines').style.strokeWidth = `${Math.max(4, w * 0.014)}px`;
+  const h = view.h;
+  const shoulder = top - h * 0.1;
+  const grip = shoulder - h * 0.2;
+  const thick = Math.max(5, w * 0.018);
+  const reach = w * 0.15;
+  const tip = top + h * 0.04;
+  const tine = (x) => {
+    const bend = shoulder + h * 0.045;
+    return `M ${x - thick * 0.55} ${bend} L ${x + thick * 0.55} ${bend} L ${x + thick * 0.38} ${tip - thick} L ${x} ${tip + thick * 0.6} L ${x - thick * 0.38} ${tip - thick} Z`;
+  };
+  // wound the same way as the shank and tines, so the overlaps stay solid
+  const yoke = `M ${cx + thick * 0.6} ${shoulder - h * 0.03}
+    C ${cx + thick} ${shoulder + h * 0.02} ${cx + reach + thick * 0.6} ${shoulder} ${cx + reach + thick * 0.55} ${shoulder + h * 0.055}
+    L ${cx + reach - thick * 0.55} ${shoulder + h * 0.055}
+    C ${cx + reach - thick} ${shoulder + h * 0.018} ${cx - reach + thick} ${shoulder + h * 0.018} ${cx - reach + thick * 0.55} ${shoulder + h * 0.055}
+    L ${cx - reach - thick * 0.55} ${shoulder + h * 0.055}
+    C ${cx - reach - thick * 0.6} ${shoulder} ${cx - thick} ${shoulder + h * 0.02} ${cx - thick * 0.6} ${shoulder - h * 0.03} Z`;
+  const shank = `M ${cx - thick * 0.5} ${grip} L ${cx + thick * 0.5} ${grip} L ${cx + thick * 0.6} ${shoulder - h * 0.02} L ${cx - thick * 0.6} ${shoulder - h * 0.02} Z`;
+  $('tines').setAttribute('d', [shank, yoke, tine(cx - reach), tine(cx), tine(cx + reach)].join(' '));
+  const g = thick * 1.7;
+  $('handle').setAttribute('d', `M ${cx - g * 0.7} ${grip + h * 0.012} Q ${cx - g * 1.15} ${grip - h * 0.12} ${cx - g} ${-200} L ${cx + g} ${-200} Q ${cx + g * 1.15} ${grip - h * 0.12} ${cx + g * 0.7} ${grip + h * 0.012} Z`);
+  [-reach, 0, reach].forEach((dx, i) => {
+    const hole = $(`hole${i}`);
+    hole.setAttribute('cx', cx + dx);
+    hole.setAttribute('cy', tip);
+    hole.setAttribute('rx', thick * 1.05);
+    hole.setAttribute('ry', thick * 0.5);
+  });
   $('forkg').setAttribute('transform', `rotate(${(sway * 180) / Math.PI} ${cx} ${top})`);
 }
 
@@ -211,7 +257,7 @@ function describe() {
 // Without motion, each action is one finished step: move, then let time pass at once.
 function settle() {
   depth = target;
-  const seconds = target > 0 ? 1.6 : 5;
+  const seconds = target > 0 ? 1.1 : 5;
   const row = waterRow();
   for (let t = 0; t < seconds; t += STEP) {
     liquid.step(STEP, row);
@@ -336,6 +382,13 @@ async function start() {
   arriving = 0;
   input();
   describe();
+  renderer.restored = () => {
+    renderer.setSlice(slice);
+    renderer.setCut(liquid.cut, liquid.cut);
+    piece = null;
+    fieldStale = true;
+    dirty = true;
+  };
   renderer.stage = () => $('loading')?.remove();
   requestAnimationFrame(frame);
   // read by the screenshot scenario

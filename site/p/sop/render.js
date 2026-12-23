@@ -18,6 +18,7 @@ uniform float uDpr, uTime, uWater, uWave, uSway, uFlip;
 uniform vec4 uBread;    // left, top, width, height in css px
 uniform vec4 uPiece;    // active, angle, dx, dy
 uniform vec2 uHinge;    // px, at rest
+uniform vec2 uEdges;    // where the held bread breaks the surface, px
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
 vec4 fib(vec2 p) { return texture(uFiber, p); }
@@ -41,8 +42,8 @@ vec4 bread(vec2 uv, int piece) {
   vec4 f = texture(uField, uv + jag * 0.026 + fine * 0.016);
   float w = f.r, pig = f.g, tide = f.b, rot = f.a * ${ROT_SCALE.toFixed(1)};
 
-  vec2 tear = texture(uCut, vec2(uv.x, 0.5)).rg;
-  float ragged = jag.y * 0.030 + fine.y * 0.009;
+  vec2 tear = texture(uCut, vec2(uv.x + jag.x * 0.04 + fine.x * 0.012, 0.5)).rg;
+  float ragged = jag.y * 0.042 + fine.y * 0.010;
   float yy = uv.y + ragged;
   if (piece == 0 && yy > tear.r) return vec4(0.0);
   if (piece == 1 && (yy <= tear.r || yy > tear.g)) return vec4(0.0);
@@ -67,49 +68,52 @@ vec4 bread(vec2 uv, int piece) {
   col = mix(col, vec3(0.43, 0.215, 0.07), smoothstep(0.55, 1.0, crust + (n1.a - 0.5) * 0.5));
   col = mix(col, vec3(0.99, 0.85, 0.56), look.a * smoothstep(0.35, 0.7, crust) * 0.85 * (1.0 - smoothstep(1.0, 2.5, rot)));
 
-  // wet: the wine goes in and the sheet darkens and stains
-  float wet = smoothstep(0.10, 0.55, w + (n2.b - 0.45) * 0.28);
-  vec3 stain = col * mix(vec3(0.80, 0.49, 0.47), vec3(0.62, 0.27, 0.33), smoothstep(0.55, 1.0, w));
-  col = mix(col, stain, wet);
-  col *= 1.0 - (n1.b - 0.4) * 0.34 * wet;          // fibers show when soaked
-  // once it has been in, it stays claret even dry
-  col *= mix(vec3(1.0), vec3(0.90, 0.66, 0.64), smoothstep(0.02, 0.6, rot) * (1.0 - wet));
+  // wet: pale pink at the reaching edge, rose where it has sat
+  float wet = smoothstep(0.10, 0.55, w + (n2.b - 0.45) * 0.28 + hole * 0.25);
+  float steeped = smoothstep(0.1, 3.2, rot);
+  vec3 tint = mix(vec3(0.93, 0.70, 0.70), vec3(0.76, 0.43, 0.46), steeped);
+  col = mix(col, col * tint, wet);
+  col *= 1.0 - (n1.b - 0.4) * 0.30 * wet;          // fibers show when soaked
+  // once it has been in, it stays blushed even dry
+  col *= mix(vec3(1.0), vec3(0.95, 0.82, 0.80), smoothstep(0.02, 0.6, rot) * (1.0 - wet));
   float front = smoothstep(0.08, 0.3, w) * (1.0 - smoothstep(0.3, 0.75, w));
-  col = mix(col, col * vec3(0.72, 0.42, 0.50), front * 0.65);
-  float line = smoothstep(0.18, 0.75, tide + (fine.x) * 0.35);
-  col = mix(col, col * vec3(0.62, 0.34, 0.36), line * 0.85);
+  col = mix(col, col * vec3(0.94, 0.66, 0.72), front * 0.7);
+  float line = smoothstep(0.16, 0.7, tide + fine.x * 0.45);
+  col = mix(col, col * vec3(0.66, 0.34, 0.40), line * 0.9);
+
+  float older = smoothstep(0.7, 1.9, rot + (n1.a - 0.5) * 0.8);
+  float gone = older * 0.8;
 
   // printed words: the true edge moves outward, so strokes swell and counters shut
-  vec2 bleed = (jag * 0.010 + fine * 0.012) * wet * (0.35 + soft);
+  vec2 bleed = (jag * 0.012 + fine * 0.016) * wet * (0.35 + soft);
   float d = (texture(uInk, uv + bleed).r * 255.0 - 128.0) / 8.0;
-  float swell = wet * 1.0 + min(rot, 3.0) * 1.35;
-  float body = smoothstep(-aa - wet * 1.2, aa, d + swell);
-  // hairs of ink running out along the fibers, mostly upward
-  float dh = (texture(uInk, uv + vec2(fine.x * 0.02, 0.012 + 0.02 * n1.b) * wet).r * 255.0 - 128.0) / 8.0;
-  float hairs = smoothstep(-5.0, 1.0, dh + swell * 0.5) * smoothstep(0.46, 0.72, n2.b) * wet;
+  float swell = wet * 1.7 + min(rot, 3.0) * 0.95;
+  float body = smoothstep(-aa - wet * 1.4, aa, d + swell);
+  // a thinner violet creeps off every stroke, and runs up the fibers
+  float fringe = smoothstep(-6.0, -0.5, d + swell) * wet * smoothstep(0.34, 0.68, n2.b + fine.x * 0.3);
+  float climb = 0.0;
+  for (int i = 1; i <= 3; i++) {
+    float reach = float(i) * (0.008 + 0.012 * n1.b);
+    float dh = (texture(uInk, uv + vec2(fine.x * 0.016, reach)).r * 255.0 - 128.0) / 8.0;
+    climb = max(climb, smoothstep(-3.0, 1.0, dh + swell * 0.4) * (1.0 - float(i) * 0.24));
+  }
+  climb *= wet * smoothstep(0.42, 0.70, n2.b);
 
-  float older = smoothstep(0.9, 1.9, rot + (n1.a - 0.5) * 1.2);
-  float oldest = smoothstep(3.5, 4.5, rot + (n1.a - 0.5) * 1.4);
-  float gone = older * 0.62 + oldest * 0.22;
-
-  vec3 ink = mix(vec3(0.105, 0.070, 0.062), vec3(0.17, 0.055, 0.17), wet);
-  col = mix(col, vec3(0.23, 0.09, 0.27), hairs * 0.62 * (1.0 - gone));
-  float a1 = body * (1.0 - gone);
-  col = mix(col, ink, a1 * (0.96 - 0.08 * n2.b));
+  vec3 violet = vec3(0.25, 0.10, 0.34);
+  vec3 ink = mix(vec3(0.105, 0.070, 0.062), vec3(0.14, 0.045, 0.17), wet);
+  col = mix(col, violet, max(fringe * 0.4, climb * 0.7) * (1.0 - older * 0.7));
+  col = mix(col, mix(ink, violet * 1.5, older), body * (1.0 - gone) * (0.96 - 0.08 * n2.b));
   // what dissolved, dried where it stopped
   float p = smoothstep(0.03, 0.55, pig * (0.55 + n2.b * 1.1));
-  col = mix(col, vec3(0.175, 0.105, 0.36), p * 0.62 * (1.0 - older * 0.6));
+  col = mix(col, vec3(0.22, 0.12, 0.42), p * 0.52 * (1.0 - older * 0.8));
 
-  // older words show through the wet, pale, like a watermark
-  vec2 ow = bleed * 0.45;
+  // older words come up as ink of their own, thin first, then full
+  vec2 ow = bleed * 0.4;
   float o1 = (texture(uInk, uv + ow).g * 255.0 - 128.0) / 8.0;
-  float o2 = (texture(uInk, uv + ow).b * 255.0 - 128.0) / 8.0;
-  float m1 = older * (1.0 - oldest);
-  float halo1 = smoothstep(-5.0, -1.0, o1) * m1;
-  float halo2 = smoothstep(-7.0, -1.0, o2) * oldest;
-  col = mix(col, vec3(0.20, 0.035, 0.07), max(halo1, halo2) * 0.85);
-  col = mix(col, vec3(0.99, 0.88, 0.66), smoothstep(-aa, aa, o1 + 0.3) * m1);
-  col = mix(col, vec3(1.0, 0.91, 0.72), smoothstep(-aa, aa, o2 + 0.8) * oldest);
+  float lift = smoothstep(-9.0, -2.0, o1) * older;
+  col = mix(col, vec3(0.93, 0.72, 0.56), lift * 0.85);
+  float g1 = smoothstep(-aa - 0.6, aa + 0.6, o1 + mix(-4.0, 1.2, older)) * smoothstep(0.02, 0.35, older);
+  col = mix(col, vec3(0.17, 0.035, 0.030), g1 * (0.97 - 0.14 * n2.b));
 
   // wet surface catches the light
   float glint = smoothstep(0.72, 0.9, n2.b) * smoothstep(0.75, 1.0, w);
@@ -118,7 +122,7 @@ vec4 bread(vec2 uv, int piece) {
   float torn = 0.0;
   if (tear.r < 0.999 && piece == 0) torn = 1.0 - smoothstep(0.0, 0.016, tear.r - yy);
   if (piece == 1) torn = 1.0 - smoothstep(0.0, 0.016, yy - tear.r);
-  col = mix(col, vec3(0.62, 0.30, 0.27), torn * 0.8);
+  col = mix(col, vec3(0.86, 0.56, 0.45) * (0.8 + n2.b * 0.5), torn * 0.75);
   // thickness
   float rim = 1.0 - smoothstep(0.0, 9.0, shape);
   col *= 1.0 - rim * 0.22;
@@ -155,11 +159,12 @@ float surface(float x) {
 void main() {
   vec2 px = vec2(gl_FragCoord.x, mix(gl_FragCoord.y, uRes.y * uDpr - gl_FragCoord.y, uFlip)) / uDpr;
   float sy = surface(px.x);
-  // meniscus: the wine climbs a little where the bread breaks it
-  float touch = texture(uInk, clamp(sliceUV(vec2(px.x, uWater)), 0.0, 1.0)).a;
-  float low = texture(uCut, vec2(clamp(sliceUV(vec2(px.x, uWater)).x, 0.0, 1.0), 0.5)).r;
-  float crossing = smoothstep(0.45, 0.55, touch) * step(sliceUV(vec2(px.x, uWater)).y, min(low, 1.0));
-  sy -= crossing * 3.5;
+  // meniscus: the wine climbs a little up each side of the bread
+  float crossing = step(uEdges.x, uEdges.y);
+  float climbL = exp(-abs(px.x - uEdges.x) / 13.0);
+  float climbR = exp(-abs(px.x - uEdges.y) / 13.0);
+  float between = smoothstep(uEdges.x - 4.0, uEdges.x + 10.0, px.x) * (1.0 - smoothstep(uEdges.y - 10.0, uEdges.y + 4.0, px.x));
+  sy -= crossing * (max(climbL, climbR) * 9.0 + between * (2.5 + sin(px.x * 0.09 + uTime * 1.3) * 0.8));
   float depth = px.y - sy;
 
   vec3 col;
@@ -186,15 +191,19 @@ void main() {
     vec2 mir = vec2(px.x + wob.x * 2.5, sy - depth * 1.35) ;
     vec4 rb = bread(sliceUV(mir), 0);
     col = mix(col, rb.rgb * vec3(0.55, 0.20, 0.22), rb.a * 0.24 * exp(-k * 4.5));
-    // what is under, seen through wine
-    vec4 b = bread(sliceUV(px + wob), 0);
+    // what is under, seen through wine: a touch wider and displaced, as liquid does
+    float cx = uBread.x + uBread.z * 0.5;
+    vec2 bent = vec2(cx + (px.x - cx) * 0.962, px.y + 5.0 * crossing) + wob * 1.6;
+    vec4 b = bread(sliceUV(bent), 0);
     vec4 q = piece(px + wob);
     b = b * (1.0 - q.a) + q;
     float clear = exp(-k / 0.23) * 0.93;
     vec3 through = b.rgb / max(b.a, 0.001) * mix(vec3(0.97, 0.66, 0.62), vec3(0.58, 0.14, 0.21), smoothstep(0.02, 0.36, k));
     col = mix(col, through, b.a * clear);
     // the surface itself
-    col += vec3(0.55, 0.46, 0.44) * (1.0 - smoothstep(0.0, 1.7, depth)) * (0.55 + 0.45 * crossing);
+    float broken = smoothstep(0.38, 0.62, fib(vec2(px.x * 0.0045 + uTime * 0.02, 0.31)).r);
+    float lip = max(climbL, climbR) * crossing;
+    col = mix(col, vec3(0.80, 0.62, 0.62), (1.0 - smoothstep(0.0, 2.6, depth)) * max(lip, broken * 0.45));
   }
   col += (hash(px * uDpr) - 0.5) * 0.022;
   frag = vec4(col, 1.0);
@@ -271,6 +280,20 @@ export class Renderer {
     this.gl = gl;
     this.canvas = surface;
     this.shown = canvas.getContext('2d', { alpha: false });
+    // a busy or sleeping GPU can drop the context; build it all again when it returns
+    surface.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this.fence = null;
+    });
+    surface.addEventListener('webglcontextrestored', () => {
+      this.build();
+      this.restored?.();
+    });
+    this.build();
+  }
+
+  build() {
+    const { gl } = this;
     this.pack = gl.createBuffer();
     this.fence = null;
     const sh = (type, src) => {
@@ -288,7 +311,7 @@ export class Renderer {
     gl.useProgram(prog);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     this.u = {};
-    for (const n of ['uInk', 'uLook', 'uField', 'uFiber', 'uCut', 'uRes', 'uDpr', 'uTime', 'uWater', 'uWave', 'uSway', 'uFlip', 'uBread', 'uPiece', 'uHinge']) {
+    for (const n of ['uInk', 'uLook', 'uField', 'uFiber', 'uCut', 'uRes', 'uDpr', 'uTime', 'uWater', 'uWave', 'uSway', 'uFlip', 'uBread', 'uPiece', 'uHinge', 'uEdges']) {
       this.u[n] = gl.getUniformLocation(prog, n);
     }
     const tex = (unit, w, h, data, { repeat = false, mips = false, internal = gl.RGBA8, format = gl.RGBA } = {}) => {
@@ -350,6 +373,7 @@ export class Renderer {
 
   draw(s) {
     const { gl, u, canvas } = this;
+    if (gl.isContextLost()) return; // keep the last picture up until it returns
     const w = Math.round(s.width * s.dpr);
     const h = Math.round(s.height * s.dpr);
     if (canvas.width !== w || canvas.height !== h) {
@@ -367,12 +391,14 @@ export class Renderer {
     gl.uniform4f(u.uBread, s.bread.x, s.bread.y, s.bread.w, s.bread.h);
     gl.uniform4f(u.uPiece, s.piece ? 1 : 0, s.piece?.angle ?? 0, s.piece?.dx ?? 0, s.piece?.dy ?? 0);
     gl.uniform2f(u.uHinge, s.piece?.hx ?? 0, s.piece?.hy ?? 0);
+    gl.uniform2f(u.uEdges, s.edges[0], s.edges[1]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     const out = this.shown.canvas;
     if (s.live) {
-      // in motion: a straight copy
+      // in motion: a straight copy, stretched by the canvas if drawn small
       this.size(out, w, h);
       this.shown.drawImage(canvas, 0, 0);
+      this.stage?.();
       return;
     }
     // at rest: read the picture back without making anything wait for it
