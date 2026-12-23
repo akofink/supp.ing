@@ -443,10 +443,12 @@ function frame(time) {
     // the letters give way when the mouth grows into them
     // beside the lips they step out, and on a small screen shrink, to stay clear
     const lipEdge = halfWidth(now.spread) * box.k + 8;
-    const give = box.narrow ? clamp((box.cx - lipEdge) / (box.size * .9), .5, 1) : 1;
+    const give = box.narrow ? clamp((box.cx - lipEdge) / (box.size * .9), .34, 1) : 1;
     const room = lipEdge + box.size * .42 * give + (box.narrow ? 0 : 104 * box.k);
-    const sx = box.narrow ? Math.min(box.sx, box.cx - room) : box.cx - room;
-    const px = box.narrow ? Math.max(box.px, box.cx + room) : box.cx + room;
+    // on a small screen they would sooner touch the lips than leave the page
+    const edge = box.size * .42 * give;
+    const sx = box.narrow ? Math.max(edge, Math.min(box.sx, box.cx - room)) : box.cx - room;
+    const px = box.narrow ? Math.min(box.w - edge, Math.max(box.px, box.cx + room)) : box.cx + room;
     const ly = box.ly;
     bigS.setAttribute('transform', `translate(${sx + jitter} ${ly}) rotate(-7) scale(${stretch * give} ${give / Math.sqrt(stretch)})`);
     const slam = moving && since < .9 ? Math.exp(-since * 4) : 0;
