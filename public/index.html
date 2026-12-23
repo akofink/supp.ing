@@ -24,11 +24,11 @@
   .defs { position: absolute; }
 
   /* Each piece's colors, for as long as its letter is pointed at. */
-  body:has(.g-light:is(:hover, :focus-visible, :active)) { --ground: #f4d49a; --ink: #1c2468; --shade: #4350d8; --wine: #b23a48; }
-  body.night:has(.g-light:is(:hover, :focus-visible, :active)) { --ground: #161b4d; --ink: #f3e9c8; --shade: #0a0d2b; --dot: #ffd23e; }
-  body:has(.g-sop:is(:hover, :focus-visible, :active)) { --ground: #b4c3b8; --ink: #3b0a17; --shade: #9fb0a4; --wine: #6b1230; --bread: #f1dcc0; --dot: #8a4a16; }
-  body:has(.g-mouth:is(:hover, :focus-visible, :active)) { --ground: #2435bd; --ink: #ffe14d; --shade: #1a2794; --lips: #ff6f86; --wine: #ff8a1f; --dot: #ff8a1f; }
-  body:has(.g-full:is(:hover, :focus-visible, :active)) { --ground: #a82c1c; --ink: #fff3d6; --shade: #8a2115; --rim: #24408f; --wine: #5a0f1c; --dot: #ffd76a; }
+  body:has(.g-light:is(:hover, :focus-visible, :active, .held)) { --ground: #f4d49a; --ink: #1c2468; --shade: #4350d8; --wine: #b23a48; }
+  body.night:has(.g-light:is(:hover, :focus-visible, :active, .held)) { --ground: #161b4d; --ink: #f3e9c8; --shade: #0a0d2b; --dot: #ffd23e; }
+  body:has(.g-sop:is(:hover, :focus-visible, :active, .held)) { --ground: #b4c3b8; --ink: #3b0a17; --shade: #9fb0a4; --wine: #6b1230; --bread: #f1dcc0; --dot: #8a4a16; }
+  body:has(.g-mouth:is(:hover, :focus-visible, :active, .held)) { --ground: #2435bd; --ink: #ffe14d; --shade: #1a2794; --lips: #ff6f86; --wine: #ff8a1f; --dot: #ff8a1f; }
+  body:has(.g-full:is(:hover, :focus-visible, :active, .held)) { --ground: #a82c1c; --ink: #fff3d6; --shade: #8a2115; --rim: #24408f; --wine: #5a0f1c; --dot: #ffd76a; }
 
   main { padding: calc(40 * var(--u)) 0 calc(20 * var(--u)); }
   .word { position: relative; z-index: 0; display: flex; flex-wrap: wrap; column-gap: calc(12 * var(--u)); width: calc(722 * var(--u)); margin: 0 auto; }
@@ -50,22 +50,23 @@
 
   /* i: Last Light. Its shadow follows the clock. After dark the dot is a flame. */
   .g-light .shd { opacity: 1; }
-  body:has(.g-light:is(:hover, :focus-visible, :active)) .shd { opacity: 1; }
-  body:has(.g-light:is(:hover, :focus-visible, :active)) .cap { background: var(--ground); box-shadow: 0 0 0 .3em var(--ground); }
+  body:has(.g-light:is(:hover, :focus-visible, :active, .held)) .shd { opacity: 1; }
+  body:has(.g-light:is(:hover, :focus-visible, :active, .held)) .cap { background: var(--ground); box-shadow: 0 0 0 .3em var(--ground); }
   .flame { display: none; fill: var(--dot); transform-origin: 14px -13px; animation: flick 1.3s ease-in-out infinite alternate; }
   .night .flame { display: block; }
   .night .g-light .spot { display: none; }
+  .night .shd { opacity: 1; }
   .night .sh { transform: skewX(var(--nskew, 0deg)) scaleY(calc(-1 * var(--nlen, 0))); }
   @keyframes flick { 0% { transform: scale(1, 1) skewX(0deg); } 35% { transform: scale(.93, 1.07) skewX(-4deg); } 70% { transform: scale(1.04, .95) skewX(3deg); } 100% { transform: scale(.97, 1.03) skewX(-1deg); } }
 
   /* u: One Mouth. It tries the other vowels. */
-  .mouth { transform-origin: 48px 100px; animation: chew-rest 28s linear infinite; }
+  .mouth { transform-origin: 48px 100px; animation: chew-rest 28s linear -2.4s infinite; }
   .mouth .body, .mouth .tit { fill: var(--lips, var(--ink)); }
   .v { opacity: 0; }
-  .vu { opacity: 1; animation: u-rest 28s linear infinite; }
-  .vi { animation: i-rest 28s linear infinite; }
-  .vo { animation: o-rest 28s linear infinite; }
-  .va { animation: a-rest 28s linear infinite; }
+  .vu { opacity: 1; animation: u-rest 28s linear -2.4s infinite; }
+  .vi { animation: i-rest 28s linear -2.4s infinite; }
+  .vo { animation: o-rest 28s linear -2.4s infinite; }
+  .va { animation: a-rest 28s linear -2.4s infinite; }
   @keyframes u-rest { 0%, 18% { opacity: 1; } 18.01%, 23% { opacity: 0; } 23.01%, 50% { opacity: 1; } 50.01%, 55% { opacity: 0; } 55.01%, 82% { opacity: 1; } 82.01%, 87% { opacity: 0; } 87.01%, 100% { opacity: 1; } }
   @keyframes i-rest { 0%, 18% { opacity: 0; } 18.01%, 23% { opacity: 1; } 23.01%, 100% { opacity: 0; } }
   @keyframes o-rest { 0%, 50% { opacity: 0; } 50.01%, 55% { opacity: 1; } 55.01%, 100% { opacity: 0; } }
@@ -75,11 +76,11 @@
     50% { transform: scale(1.07, .6); } 50.5% { transform: scale(.97, 1.05); } 51%, 54.6% { transform: none; } 55% { transform: scale(1.07, .6); } 55.5% { transform: scale(.97, 1.05); } 56%, 81.6% { transform: none; }
     82% { transform: scale(1.07, .6); } 82.5% { transform: scale(.97, 1.05); } 83%, 86.6% { transform: none; } 87% { transform: scale(1.07, .6); } 87.5% { transform: scale(.97, 1.05); } 88%, 100% { transform: none; }
   }
-  .g-mouth:is(:hover, :focus-visible, :active) .mouth { animation: chew-act 3.2s linear infinite; }
-  .g-mouth:is(:hover, :focus-visible, :active) .vu { animation: u-act 3.2s linear infinite; }
-  .g-mouth:is(:hover, :focus-visible, :active) .vi { animation: i-act 3.2s linear infinite; }
-  .g-mouth:is(:hover, :focus-visible, :active) .vo { animation: o-act 3.2s linear infinite; }
-  .g-mouth:is(:hover, :focus-visible, :active) .va { animation: a-act 3.2s linear infinite; }
+  .g-mouth:is(:hover, :focus-visible, :active, .held) .mouth { animation: chew-act 3.2s linear infinite; }
+  .g-mouth:is(:hover, :focus-visible, :active, .held) .vu { animation: u-act 3.2s linear infinite; }
+  .g-mouth:is(:hover, :focus-visible, :active, .held) .vi { animation: i-act 3.2s linear infinite; }
+  .g-mouth:is(:hover, :focus-visible, :active, .held) .vo { animation: o-act 3.2s linear infinite; }
+  .g-mouth:is(:hover, :focus-visible, :active, .held) .va { animation: a-act 3.2s linear infinite; }
   @keyframes u-act { 0%, 25% { opacity: 1; } 25.01%, 100% { opacity: 0; } }
   @keyframes i-act { 0%, 25% { opacity: 0; } 25.01%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
   @keyframes o-act { 0%, 50% { opacity: 0; } 50.01%, 75% { opacity: 1; } 75.01%, 100% { opacity: 0; } }
@@ -97,21 +98,21 @@
   .stain { transform: translateY(128px); animation: wick-rest 22s ease-in-out infinite; }
   @keyframes dip-rest { 0%, 60% { transform: none; } 63%, 69% { transform: translateY(38px); } 72%, 100% { transform: none; } }
   @keyframes wick-rest { 0%, 62% { transform: translateY(128px); } 69%, 88% { transform: translateY(72px); } 100% { transform: translateY(128px); } }
-  .g-sop:is(:hover, :focus-visible, :active) .dip { animation: dip-act 3.8s ease-in-out infinite; }
-  .g-sop:is(:hover, :focus-visible, :active) .stain { animation: wick-act 3.8s ease-in-out infinite; }
+  .g-sop:is(:hover, :focus-visible, :active, .held) .dip { animation: dip-act 3.8s ease-in-out infinite; }
+  .g-sop:is(:hover, :focus-visible, :active, .held) .stain { animation: wick-act 3.8s ease-in-out infinite; }
   @keyframes dip-act { 0% { transform: none; } 15%, 52% { transform: translateY(38px); } 66%, 100% { transform: none; } }
   @keyframes wick-act { 0%, 13% { transform: translateY(128px); } 52%, 86% { transform: translateY(56px); } 100% { transform: translateY(128px); } }
 
   /* p: Supp'd Full. One more than the word needs, and then more. */
   .g-full .body { stroke: var(--rim, var(--ground)); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
   .lay { opacity: 0; transition: transform .4s cubic-bezier(.3, 1.5, .5, 1), opacity .01s; }
-  .lay.kept, .g-full:is(:hover, :focus-visible, :active) .lay { opacity: 1; transform: translate(calc(var(--j) * 1px), calc(var(--n) * -12px)); }
-  .g-full:is(:hover, :focus-visible, :active) .lay { transition-delay: calc(var(--n) * 55ms); }
+  .lay.kept, .g-full:is(:hover, :focus-visible, :active, .held) .lay { opacity: 1; transform: translate(calc(var(--j) * 1px), calc(var(--n) * -12px)); }
+  .g-full:is(:hover, :focus-visible, :active, .held) .lay { transition-delay: calc(var(--n) * 55ms); }
   .lay.more { animation: more 19s ease-in-out infinite; }
-  .g-full:is(:hover, :focus-visible, :active) .lay.more { animation: none; }
+  .g-full:is(:hover, :focus-visible, :active, .held) .lay.more { animation: none; }
   @keyframes more { 0%, 78% { opacity: 0; transform: none; } 78.01% { opacity: 1; transform: none; } 81%, 93% { opacity: 1; transform: translate(-2px, -36px); } 96% { opacity: 1; transform: none; } 96.01%, 100% { opacity: 0; transform: none; } }
   .lays { transform-origin: 50px 160px; }
-  .g-full:is(:hover, :focus-visible, :active) .lays { animation: sway 2.6s ease-in-out .7s infinite alternate; }
+  .g-full:is(:hover, :focus-visible, :active, .held) .lays { animation: sway 2.6s ease-in-out .7s infinite alternate; }
   @keyframes sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
 
   /* The ones still in the kitchen shake their heads. */
@@ -125,14 +126,14 @@
   .l b { font-weight: normal; }
   .l i { opacity: .8; }
   .l-rest { visibility: visible; }
-  body:has(.g:is(:hover, :focus-visible, :active)) .l-rest { visibility: hidden; }
-  body:has(.no:is(:hover, :focus-visible, :active)) .l-no,
-  body:has(.g-dot:is(:hover, :focus-visible, :active)) .l-dot,
-  body:has(.g-light:is(:hover, :focus-visible, :active)) .l-light,
-  body:has(.g-sop:is(:hover, :focus-visible, :active)) .l-sop,
-  body:has(.g-mouth:is(:hover, :focus-visible, :active)) .l-mouth,
-  body:has(.g-full:is(:hover, :focus-visible, :active)) .l-full { visibility: visible; }
-  body:has(.g-dot:is(:hover, :focus-visible, :active)) .l-no { visibility: hidden; }
+  body:has(.g:is(:hover, :focus-visible, :active, .held)) .l-rest { visibility: hidden; }
+  body:has(.no:is(:hover, :focus-visible, :active, .held)) .l-no,
+  body:has(.g-dot:is(:hover, :focus-visible, :active, .held)) .l-dot,
+  body:has(.g-light:is(:hover, :focus-visible, :active, .held)) .l-light,
+  body:has(.g-sop:is(:hover, :focus-visible, :active, .held)) .l-sop,
+  body:has(.g-mouth:is(:hover, :focus-visible, :active, .held)) .l-mouth,
+  body:has(.g-full:is(:hover, :focus-visible, :active, .held)) .l-full { visibility: visible; }
+  body:has(.g-dot:is(:hover, :focus-visible, :active, .held)) .l-no { visibility: hidden; }
 
   @media (max-aspect-ratio: 1/1) {
     .word, .line { width: calc(416 * var(--u)); }
@@ -147,10 +148,10 @@
   @media (prefers-reduced-motion: reduce) {
     .mouth, .v, .dip, .stain, .flame, .lays, .lay.more, .nope .ink, .g-dot.nope .ink { animation: none !important; }
     .lay { transition: none; }
-    .g-mouth:is(:hover, :focus-visible, :active) .vu { opacity: 0; }
-    .g-mouth:is(:hover, :focus-visible, :active) .vo { opacity: 1; }
-    .g-sop:is(:hover, :focus-visible, :active) .dip { transform: translateY(38px); }
-    .g-sop:is(:hover, :focus-visible, :active) .stain { transform: translateY(56px); }
+    .g-mouth:is(:hover, :focus-visible, :active, .held) .vu { opacity: 0; }
+    .g-mouth:is(:hover, :focus-visible, :active, .held) .vo { opacity: 1; }
+    .g-sop:is(:hover, :focus-visible, :active, .held) .dip { transform: translateY(38px); }
+    .g-sop:is(:hover, :focus-visible, :active, .held) .stain { transform: translateY(56px); }
   }
 </style>
 </head>
@@ -315,6 +316,13 @@
       el.classList.add('nope');
     });
   }
+
+  // A finger held on a letter does what a pointer resting on it does.
+  for (const el of cells) {
+    el.addEventListener('pointerdown', () => el.classList.add('held'));
+    for (const end of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(end, () => el.classList.remove('held'));
+  }
+  addEventListener('pageshow', () => cells.forEach((el) => el.classList.remove('held')));
 
   // Left and right walk along the word.
   document.querySelector('.word').addEventListener('keydown', (e) => {
