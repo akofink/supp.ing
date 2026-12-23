@@ -17,12 +17,12 @@
     { dish: 'mash', name: 'mashed potatoes and peas', line: 'Something green. For me.', d: [.53, .83, .46], p: [.2, .69, .55], cloth: '#a4271e' },
     { dish: 'roast', name: 'a roast chicken', line: 'I was up at five for this one.', d: [.83, .24, .68], p: [.64, .37, .82], cloth: '#99231f' },
     { dish: 'casserole', name: 'a casserole', line: 'You’ve hardly touched it. Have it while it’s hot.', d: [.55, .5, .58], p: [.27, .54, .7], cloth: '#8d1f20' },
-    { dish: 'sausages', name: 'sausages', line: 'Don’t be polite. Polite is for strangers.', d: [.4, .9, .5], p: [.82, .51, .58], cloth: '#801b21' },
+    { dish: 'sausages', name: 'sausages', line: 'Don’t be polite. You’re not company.', d: [.4, .9, .5], p: [.82, .51, .58], cloth: '#801b21' },
     { dish: 'pie', name: 'a cherry pie', line: 'You’re not going to make me throw it out, are you?', d: [.4, .2, .54], p: [.23, .2, .62], cloth: '#731823' },
-    { dish: 'jelly', name: 'a jelly ring', line: 'I only do this because I love you.', d: [.65, .7, .56], p: [.77, .22, .62], cloth: '#671525', ask: 'Had enough already?' },
-    { dish: 'cake', name: 'a cake that says “for you”', line: 'It says “for you.” Who else would it be for?', d: [.72, .47, .76], p: [.53, .66, .82], cloth: '#5a1226', ask: 'Had enough already?' },
+    { dish: 'jelly', name: 'a jelly ring', line: 'My mother fed me like this. I never said a word.', d: [.65, .7, .56], p: [.77, .22, .62], cloth: '#671525', ask: 'Had enough already?' },
+    { dish: 'cake', name: 'a cake that says “for you”', line: 'I did the lettering myself. My hand shook.', d: [.72, .47, .76], p: [.53, .66, .82], cloth: '#5a1226', ask: 'Had enough already?' },
     { dish: 'trifle', name: 'a trifle', line: 'After all I made.', d: [.42, .48, .68], p: [.42, .76, .76], cloth: '#4e1026', ask: 'Had enough of me?' },
-    { dish: 'ownPlate', name: 'the host’s own plate, empty', line: 'That’s everything. There’s nothing left in the house.', d: [.73, .55, .56], p: [.5, .62, .72], cloth: '#400d22', ask: 'If you stop eating, what am I for?' },
+    { dish: 'ownPlate', name: 'the host’s own plate, empty', line: 'That’s everything. There’s nothing left in the house.', d: [.73, .55, .56], p: [.5, .62, .72], cloth: '#400d22', ask: 'Now what do I do with my hands?' },
   ];
   // Second helpings and clutter that arrive with each course.
   const extras = [0, 0, 0, 0, 1, 2, 3, 4, 6, 8, 11, 0];
@@ -79,12 +79,26 @@
     root.style.removeProperty('--cloth');
     host.classList.remove('last');
     host.classList.add('first');
-    lineEl.textContent = 'There you are. Sit, sit. You’ve had a long day.';
+    lineEl.textContent = 'There you are. Give me your coat. Sit, sit.';
     ask.textContent = 'Hungry?';
     more.textContent = 'A little';
     enoughLabel.textContent = 'No, thank you';
     note.hidden = false;
     count.textContent = '';
+    more.style.removeProperty('--shove');
+    fitLine();
+  }
+
+  // Shrink the host's label to its longest line, so no empty tail hangs off it.
+  function fitLine() {
+    lineEl.style.width = '';
+    lineEl.style.transform = 'none';
+    const range = document.createRange();
+    range.selectNodeContents(lineEl);
+    const widest = Math.max(0, ...[...range.getClientRects()].map((r) => r.width));
+    const pad = parseFloat(getComputedStyle(lineEl).paddingLeft) * 2;
+    if (widest) lineEl.style.width = `${Math.ceil(widest + pad) + 1}px`;
+    lineEl.style.transform = '';
   }
 
   function scale(k) {
@@ -145,6 +159,16 @@
     }
     const main = { name: c.dish, d: c.d, p: c.p, r: i === 0 ? 0 : Math.round(rand() * 24 - 12), from, steam: ['soup', 'roast', 'casserole'].includes(c.dish) };
     fresh.push(main);
+    // Later on the table closes in from the left, behind the words.
+    if (i >= 5 && !last) add(helping(0), .01 + rand() * .06, from + [.5, .74, .28, .9, .6, .4][i - 5], .34);
+    // The host's own place is besieged at its corners.
+    if (last) {
+      const [ox, oy, os] = c[tall() ? 'p' : 'd'];
+      const reach = os * Math.min(innerWidth, h) * .56;
+      [[-1, -1], [1, -.9], [1, 1.05]].forEach(([sx, sy], k) => {
+        add(again[k * 3 + 1], ox + (sx * reach) / innerWidth, from + oy + (sy * reach) / h, .27);
+      });
+    }
     // Steam belongs to the latest hot thing only.
     table.querySelectorAll('.steam').forEach((el) => el.remove());
     fresh.forEach((thing, n) => {
@@ -153,10 +177,10 @@
     });
 
     // The food goes cold. When there is nothing left, only the host's own place stays bright.
-    fresh.forEach((thing) => { thing.course = served; });
+    fresh.forEach((thing) => { thing.course = last && thing !== main ? served - 1 : served; });
     things.forEach((thing) => {
       const age = served - (thing.course || 0);
-      thing.el.style.filter = !age ? '' : last ? 'brightness(.46) saturate(.5)' : `brightness(${Math.max(.7, 1 - age * .05)}) saturate(${Math.max(.6, 1 - age * .07)})`;
+      thing.el.style.filter = !age ? '' : last ? 'brightness(.56) sepia(.6) hue-rotate(-32deg) saturate(1.7)' : `brightness(${Math.max(.7, 1 - age * .05)}) saturate(${Math.max(.6, 1 - age * .07)})`;
     });
 
     scale(Math.min(1, i / 10));
@@ -164,10 +188,13 @@
     host.classList.remove('first');
     host.classList.toggle('last', last);
     more.style.setProperty('--tilt', last ? 0 : ((rand() - .5) * Math.min(i, 8)).toFixed(1));
-    more.style.setProperty('--nudge', Math.round(rand() * i * 1.6));
+    more.style.setProperty('--nudge', Math.round(rand() * i * 3));
+    // Shoved along, always away from Enough.
+    more.style.setProperty('--shove', last ? 0 : Math.round((i % 2 ? .35 + rand() * .25 : .75 + rand() * .25) * Math.min(i, 9) * (tall() ? 4 : 17)));
 
     lineEl.textContent = c.line;
     ask.textContent = c.ask || 'Had enough?';
+    fitLine();
     more.textContent = 'More';
     enoughLabel.textContent = 'Enough';
     note.hidden = true;
@@ -190,10 +217,10 @@
     cleared.hidden = false;
     $('setting').innerHTML = svg('finished');
     verdict.textContent = had === 0
-      ? 'You’re allowed to say no. Nothing was served, and you never needed a reason.'
+      ? 'Nothing was served. You never needed a reason.'
       : had === courses.length
-        ? 'You’re allowed to stop. It was never you who was hungry.'
-        : 'You’re allowed to stop. The table is clear, and nothing is owed.';
+        ? 'It was never you who was hungry.'
+        : 'You can stop. The table is clear, and nothing is owed.';
     scrollTo(0, 0);
     $('cleared-title').focus({ preventScroll: true });
   }
@@ -219,6 +246,7 @@
     delete table.dataset.h;
     if (served && !still.matches) table.style.height = `${leaves[served - 1] * screenH()}px`;
     things.forEach(position);
+    fitLine();
   });
   const step = () => root.classList.toggle('stepped', still.matches);
   still.addEventListener('change', () => { step(); if (still.matches) table.style.height = ''; });
@@ -226,4 +254,5 @@
   root.classList.add('js');
   step();
   setTable();
+  document.fonts.ready.then(fitLine);
 })();

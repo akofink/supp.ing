@@ -86,6 +86,7 @@ html:not(.js) :is(#table, #host, .back, #cleared) { display: none; }
   font-variation-settings: 'SOFT' calc(var(--k) * 100), 'WONK' 1;
   line-height: 1.22;
   text-wrap: balance;
+  box-sizing: border-box;
   transform: rotate(calc(var(--k) * -1.6deg));
   box-shadow: 5px 7px 0 rgb(29 5 3 / .3);
 }
@@ -136,6 +137,7 @@ button {
   font-weight: calc(650 + var(--k) * 250);
   font-variation-settings: 'SOFT' calc(var(--k) * 100), 'WONK' 1;
   box-shadow: 6px 8px 0 rgb(29 5 3 / .4);
+  margin-left: calc(var(--shove, 0) * 1px);
   transform: rotate(calc(var(--tilt, 0) * 1deg)) translateY(calc(var(--nudge, 0) * -1px));
 }
 #enough {
@@ -237,3 +239,4 @@ html.is-cleared { transition: none; }
 /* reduced motion: stepped pages */
 .stepped, .stepped * { transition: none !important; animation: none !important; }
 .stepped #more, .stepped .line, .stepped .ask { transform: none; }
+.stepped #more { margin-left: 0; }

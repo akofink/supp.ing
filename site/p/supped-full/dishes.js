@@ -215,11 +215,11 @@
       for (let d = 18; d > 0; d -= 2) s += path(body, d > 16 ? INK : d > 10 ? '#f6d28a' : d > 6 ? '#c2162e' : '#f6d28a', `transform="translate(0 ${d})"`);
       s += path(body, '#f29ab0', ink(2.4));
       s += around(22, 60, (x, y) => (x > 12 && y > 2 ? '' : circle(x, y, 9, CHINA, ink(1.3)) + line(`M${n(x - 4)} ${n(y + 1)}q1 -6 6 -4q4 3 0 6`, '#d9b9a0', 2)), 0.05);
-      [[-30, -30], [2, -42], [32, -30], [-42, 2], [-30, 32]].forEach(([x, y]) => {
+      [[-30, -30], [2, -42], [32, -30], [-18, 50]].forEach(([x, y]) => {
         s += line(`M${x} ${y}l0 -18`, INK, 9) + line(`M${x} ${y}l0 -18`, '#6f86d6', 6) + line(`M${x - 2} ${y - 5}l4 -3M${x - 2} ${y - 12}l4 -3`, CHINA, 2) +
           path(`M${x} ${y - 36}Q${x + 9} ${y - 25} ${x} ${y - 20}Q${x - 9} ${y - 25} ${x} ${y - 36}Z`, '#ffc229', ink(1.5)) + circle(x, y - 25, 2.4, '#fff6cf');
       });
-      s += `<text x="-2" y="19" text-anchor="middle" font-family="Fraunces, serif" font-style="italic" font-size="29" font-weight="800" fill="${CHINA}" stroke="#8c1c40" stroke-width="4" paint-order="stroke" transform="rotate(-7)">for you</text>`;
+      s += `<text x="-4" y="5" text-anchor="middle" font-family="Fraunces, serif" font-style="italic" font-size="27" font-weight="800" fill="${CHINA}" stroke="#8c1c40" stroke-width="4" paint-order="stroke" transform="rotate(-7)">for you</text>`;
       return s;
     },
 

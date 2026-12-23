@@ -1,6 +1,6 @@
 # Supp’d Full
 
-One mild question, “Had enough?”, and a host who keeps serving until you answer it. Each **More** puts another course on the page: dishes bury the cloth and one another, the table grows leaf by leaf, the type swells, and the welcome curdles. Earlier courses go cold and dull. When there is nothing left in the house, everything goes cold except the host’s own place, laid and never used, and the host asks what they are for.
+One mild question, “Had enough?”, and a host who keeps serving until you answer it. Each **More** puts another course on the page: dishes bury the cloth and one another, the table grows leaf by leaf, the type swells, and the welcome curdles. Earlier courses go cold and dull. When there is nothing left in the house, everything goes cold except the host’s own place, laid and never used, and the host asks what to do with their hands now.
 
 It is the deliberately unsafe one. Page: `site/p/supped-full/`.
 
