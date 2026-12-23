@@ -5,17 +5,89 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#173b35">
 <title>supp.ing</title>
+<meta name="description" content="Four courses on one word.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23173b35'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23f0a43a'/%3E%3C/svg%3E">
 <style>
-  html, body { height: 100%; margin: 0; }
-  body { display: grid; place-items: center; background: #173b35; color: #f4ecd8; font-family: Georgia, "Times New Roman", serif; }
-  h1 { margin: 0; font-size: 17vw; font-weight: normal; letter-spacing: -0.02em; white-space: nowrap; }
+  html, body { margin: 0; }
+  body { background: #173b35; color: #f4ecd8; font-family: Georgia, "Times New Roman", serif; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible, button:focus-visible { outline: 4px solid #f0a43a; outline-offset: -6px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  header { min-height: 82vh; min-height: 82svh; display: grid; place-content: center; text-align: center; }
+  h1 { margin: 0; font-size: 17vw; font-weight: normal; letter-spacing: -0.02em; white-space: nowrap; line-height: 1.1; }
   .dot { color: #f0a43a; }
-  main { text-align: center; }
-  p { margin: 1.5em 0 0; font-size: 1.25rem; }
+  .line { margin: 1.2em 0 0; font-size: clamp(1.4rem, 3.4vw, 2.8rem); }
+  s { text-decoration: none; position: relative; display: inline-block; opacity: .4; transition: opacity .7s .5s; }
+  s::after { content: ""; position: absolute; left: -.12em; right: -.12em; top: 56%; height: .13em; border-radius: 1em; background: #f0a43a; transform: rotate(-4deg); transform-origin: left; transition: scale .45s cubic-bezier(.6, 0, .2, 1); }
+  s + s::after, .second::after { transition-delay: .35s; }
+  .waiting s { opacity: 1; }
+  .waiting s::after { scale: 0 1; }
+
+  ol { list-style: none; margin: 0; padding: 0; }
+  li a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4vw; min-height: 46vh; padding: 5vh 7vw; overflow: hidden; }
+  h2 { margin: 0; font-size: clamp(2.6rem, 10vw, 9rem); font-weight: normal; letter-spacing: -0.03em; line-height: .95; transition: letter-spacing .5s; }
+  li p { margin: .6em 0 0; font-size: clamp(1.1rem, 2.2vw, 1.7rem); font-style: italic; }
+  li a:hover h2, li a:focus-visible h2 { letter-spacing: 0; }
+  .art { width: clamp(84px, 22vw, 260px); aspect-ratio: 1; position: relative; }
+  .art i { position: absolute; display: block; }
+
+  .light { background: #f6d8a0; color: #232c8f; }
+  .light .art i { inset: 30%; border-radius: 50%; }
+  .light .shadow { background: #232c8f; transform-origin: 50% 50%; transform: rotate(var(--sun, 0deg)) translateX(52%) scaleX(2.1); opacity: .9; }
+  .light .cup { background: #2f7040; border: .45em solid #fbf0d4; box-sizing: border-box; }
+
+  .sop { background: #b7c9bb; color: #3d0a17; }
+  .sop .bread { left: 20%; right: 20%; top: 2%; height: 66%; border-radius: 45% 45% 10% 10% / 34% 34% 8% 8%; background: linear-gradient(to top, #6b1230 var(--wet, 16%), #f0d79c var(--wet, 16%)); border: .4em solid #8a4a16; transition: translate .9s, --wet .9s; }
+  .sop .wine { left: 0; right: 0; bottom: 0; height: 24%; background: #4a0a1c; border-radius: 4px 4px 40% 40%; }
+  .sop:hover .bread, .sop:focus-visible .bread { translate: 0 22%; --wet: 62%; }
+  @property --wet { syntax: "<percentage>"; inherits: false; initial-value: 16%; }
+
+  .mouth { background: #2435bd; color: #ffe14d; }
+  .mouth .lip { left: 4%; right: 4%; height: 17%; background: #ff5c6c; transition: translate .25s cubic-bezier(.3, 1.6, .5, 1); }
+  .mouth .up { top: 33%; border-radius: 50% 50% 8% 8% / 100% 100% 20% 20%; }
+  .mouth .down { top: 50%; border-radius: 8% 8% 50% 50% / 20% 20% 100% 100%; }
+  .mouth:hover .up, .mouth:focus-visible .up { translate: 0 -90%; }
+  .mouth:hover .down, .mouth:focus-visible .down { translate: 0 90%; }
+
+  .full { background: #8f2320; color: #ffe9b0; }
+  .full .plate { inset: 16%; border-radius: 50%; background: #fbf6e8; border: .7em solid #24408f; box-sizing: border-box; box-shadow: 0 0 0 0 #fbf6e8; transition: translate .35s cubic-bezier(.3, 1.6, .5, 1), rotate .35s; }
+  .full:hover .plate:nth-child(2), .full:focus-visible .plate:nth-child(2) { translate: -34% -22%; rotate: -20deg; }
+  .full:hover .plate:nth-child(3), .full:focus-visible .plate:nth-child(3) { translate: 30% 26%; rotate: 16deg; }
+
+  footer { min-height: 56vh; display: grid; place-content: center; justify-items: center; }
+  button { font: inherit; font-size: clamp(1.6rem, 4vw, 3rem); background: none; color: inherit; border: 0; padding: .6em 1em; cursor: pointer; }
+
+  @media (max-width: 600px) { li a { min-height: 34vh; } .art { width: 92px; } h2 { font-size: 15vw; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
-<main><h1>supp<span class="dot">.</span>ing</h1><p>Not served yet.</p></main>
+<header>
+  <h1>supp<span class="dot">.</span>ing</h1>
+  <p class="line" aria-hidden="true"><s>Not</s> served <s class="second">yet</s>.</p>
+  <p class="sr">Served. Four courses follow.</p>
+</header>
+<main>
+  <ol>
+    <li><a class="light" href="last-light/"><div><h2>Last Light</h2><p>Legible at six.</p></div><div class="art" aria-hidden="true"><i class="shadow"></i><i class="cup"></i></div></a></li>
+    <li><a class="sop" href="sop/"><div><h2>Sop</h2><p>Do not leave it in too long.</p></div><div class="art" aria-hidden="true"><i class="bread"></i><i class="wine"></i></div></a></li>
+    <li><a class="mouth" href="one-mouth/"><div><h2>One Mouth</h2><p>Say it with your mouth open.</p></div><div class="art" aria-hidden="true"><i class="lip up"></i><i class="lip down"></i></div></a></li>
+    <li><a class="full" href="supped-full/"><div><h2>Supp’d Full</h2><p>Had enough?</p></div><div class="art" aria-hidden="true"><i class="plate"></i><i class="plate"></i><i class="plate"></i></div></a></li>
+  </ol>
+</main>
+<footer><button type="button" aria-live="polite">Not served yet.</button></footer>
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const head = document.querySelector('header');
+  if (!still) { head.classList.add('waiting'); setTimeout(() => head.classList.remove('waiting'), 1800); }
+
+  // The shadow falls where the visitor's own clock puts the sun.
+  const d = new Date();
+  document.documentElement.style.setProperty('--sun', `${(d.getHours() + d.getMinutes() / 60 - 12) * 15 - 90}deg`);
+
+  const lines = ['Still not.', 'It is on the stove.', 'Blow on it.', 'Nearly.', 'Sit down, then.', 'Not served yet.'];
+  let n = 0;
+  document.querySelector('button').addEventListener('click', (e) => { e.currentTarget.textContent = lines[n++ % lines.length]; });
+</script>
 </body>
 </html>

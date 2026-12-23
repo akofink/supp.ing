@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A supper that will not end until you say so. A piece about overeating and being pressured to eat.">
+<title>Supp’d Full · supp.ing</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- The reading route: what you get without scripts. -->
+<article id="reading">
+  <p class="plain">A plain note first: this piece is about overeating, and about being pressured to eat by someone who loves you.</p>
+  <h1>Supp’d Full</h1>
+  <p>A host takes your coat, sits you down and asks whether you are hungry. There is soup, then bread to sop it up, then dumplings, something green, a roast they were up at five to make. The dishes pile over one another and the table grows. The voice goes from warm to wounded: “After all I made.” When there is nothing left in the house, the host asks what to do with their hands now.</p>
+  <p>You were allowed to say “enough” at any point, and nothing was owed.</p>
+  <h2>The word</h2>
+  <p>To <em>sup</em> can mean to sip, from the Old English verb <em>sūpan</em>. <em>Supper</em> came into English from Old French <em>soper</em>, a verb, “to have the evening meal”, which grew from <em>soupe</em>: a piece of bread soaked in broth. English <em>sop</em> is a relative.</p>
+  <h2>The title</h2>
+  <blockquote><p>I have supp’d full with horrors.</p></blockquote>
+  <p>Macbeth, Act 5, Scene 5. He has had so much dread that nothing startles him any more.</p>
+  <p><a href="../../">Back to supp.ing</a></p>
+</article>
+
+<!-- The table. -->
+<div id="table" aria-hidden="true"></div>
+
+<main id="host">
+  <div class="speech">
+    <p class="note plain" id="note">Before you sit down: this is about <b>overeating</b>, and about being pressured to eat by someone who loves you. <b>Enough</b> stops it at once<span class="has-keys">, and so does <kbd>Esc</kbd></span>.</p>
+    <p class="line" id="line">There you are. Give me your coat. Sit, sit.</p>
+    <h1 class="ask" id="ask" tabindex="-1">Hungry?</h1>
+  </div>
+  <div class="bottom">
+    <div class="choices">
+      <button type="button" id="enough"><span id="enough-label">No, thank you</span><kbd class="has-keys">Esc</kbd></button>
+      <button type="button" id="more">A little</button>
+    </div>
+    <p class="count" id="count"></p>
+  </div>
+</main>
+
+<a class="back" href="../../">supp.ing</a>
+
+<section id="cleared" hidden aria-labelledby="cleared-title">
+  <div class="words">
+    <h2 id="cleared-title" tabindex="-1">Enough.</h2>
+    <p class="said" id="said"></p>
+    <p class="lead" id="verdict"></p>
+  </div>
+  <div class="setting" id="setting" role="img"></div>
+  <div class="quiet">
+    <p class="after"><a class="leave" href="../../">Leave the table</a> <button type="button" id="again">Set the table again</button></p>
+    <p class="care">If eating is hard right now, talk to someone you trust, or a doctor.</p>
+    <p class="title-note">The title is Macbeth’s: “I have supp’d full with horrors” (Act 5, Scene 5).</p>
+  </div>
+</section>
+
+<p class="sr" role="status" id="status"></p>
+
+<script src="dishes.js"></script>
+<script src="table.js"></script>
+</body>
+</html>

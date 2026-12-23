@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Last light · supp.ing</title>
+<meta name="description" content="A supper table set in type by the sun. The shadows are the right length to read once a day.">
+<meta name="theme-color" content="#f6f3ea">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='14' y='13' width='18' height='8' fill='%232c3ec8'/%3E%3Ccircle cx='11' cy='17' r='9' fill='%23fbfaf5' stroke='%231f2a7a' stroke-width='2'/%3E%3Ccircle cx='11' cy='17' r='5.5' fill='%23eeb33b'/%3E%3C/svg%3E">
+<link rel="preload" href="league-gothic.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+<noscript><style>
+  html, body { height: auto; overflow: auto; }
+  #table, #dial { display: none; }
+  #plain { position: static; max-width: 34rem; margin: 0 auto; padding: 3.5rem 1.4rem 4rem; }
+  #plain > summary { display: none; }
+  #plain .sheet { position: static; max-height: none; box-shadow: none; border: 0; padding: 0; background: none; }
+  .js-only { display: none; }
+</style></noscript>
+</head>
+<body>
+
+<svg id="table" role="img" aria-labelledby="alt"><title id="alt">A supper table seen from above: a bowl of soup and a spoon, bread on a board, a jug, a glass, salt, pepper and a candle. Each thing casts a shadow made of words. The shadows turn and lengthen with the hour.</title></svg>
+
+<a id="back" href="../../" aria-label="Back to all the starting points">← all</a>
+
+<details id="plain" open>
+  <summary>in plain light</summary>
+  <div class="sheet">
+    <h1>Last light</h1>
+    <p class="js-only">This table is set in type by the sun. Its shadows are the right length to read once a day, at about six in the evening. After dark a candle takes over, and its lines come true one at a time as it burns down. Here is all of it with the lights on.</p>
+    <noscript><p>With scripts on, this page is a supper table seen from above. Each thing on it casts a shadow made of words, and the shadows turn and stretch with the hour on your own clock. They are the right length to read once a day, at about six in the evening. Here is what they say.</p></noscript>
+
+    <h2>By the sun, at six</h2>
+    <ul id="plain-day">
+      <li><i>the jug</i> Dinner started out as breakfast.</li>
+      <li><i>the glass</i> Supper never left the evening.</li>
+      <li><i>the spoon</i> Some hear the drinking in it: sip, sop, sup.</li>
+      <li><i>the bowl</i> sup</li>
+      <li><i>the candle</i> In Old English you would sūpan: sip, taste.</li>
+      <li><i>the pepper</i> Old French made a meal of it: soper.</li>
+      <li><i>the salt</i> Sup while it is legible.</li>
+      <li><i>the bread</i> sop</li>
+      <li><i>the knife</i> Soup was the bread first: Late Latin suppa.</li>
+    </ul>
+
+    <h2>By the candle, one at a time</h2>
+    <ul id="plain-night">
+      <li><i>half past eight, the pepper</i> “The dinner of fashionable people would be the supper of rustics.” <small>Noah Webster’s dictionary, 1828, under “supper”</small></li>
+      <li><i>ten, the glass</i> Ten. Louis XIV sups.</li>
+      <li><i>eleven, the spoon</i> “He must have a long spoon that must eat with the devil.” <small>Shakespeare, The Comedy of Errors, 4.3</small></li>
+      <li><i>one, the salt</i> One in the morning, 1791. A ball stops for supper.</li>
+    </ul>
+    <p>Then the candle is out, and by the moon the empty bowl says one word, supperless, until first light. In the morning the same shadows fall the other way: the right length again at eight, but upside down, for whoever sits across from you.</p>
+  </div>
+</details>
+
+<footer id="dial">
+  <div id="says"><p aria-live="polite"><span id="clock"></span> <span id="motto"></span></p><button id="now" type="button" hidden>now</button></div>
+  <div id="strip">
+    <input id="sun" type="range" min="240" max="1679" step="1" value="1080" aria-label="The hour on this table">
+    <div id="hours" aria-hidden="true"><span style="left:8.33%">6 am</span><span style="left:33.33%">noon</span><span style="left:58.33%">6 pm</span><span style="left:83.33%">midnight</span></div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Copy the chosen prototypes into public/, which is what the live site serves.
+set -eu
+cd "$(dirname "$0")/.."
+for pair in wildcard:last-light sop:sop one-mouth:one-mouth supped-full:supped-full; do
+  from=site/p/${pair%:*}
+  to=public/${pair#*:}
+  rm -rf "$to"
+  cp -R "$from" "$to"
+done

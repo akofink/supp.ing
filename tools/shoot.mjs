@@ -22,7 +22,7 @@ const reduced = args.includes('--reduced') && args.splice(args.indexOf('--reduce
 const [pagePath, outDir] = args;
 if (pagePath === undefined || !outDir) { console.error('usage: shoot.mjs <path> <out-dir>'); process.exit(2); }
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'site');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', process.env.SHOOT_ROOT ?? 'site');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav' };
 const server = http.createServer((req, res) => {
   let file = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname));

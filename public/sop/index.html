@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sop · supp.ing</title>
+<meta name="description" content="A slice of bread made of words, and a bowl's worth of wine.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="sop.css">
+</head>
+<body>
+<main id="stage" hidden>
+  <canvas id="view" aria-hidden="true"></canvas>
+  <svg id="fork" aria-hidden="true"><g id="forkg"><path id="handle"></path><ellipse id="hole0"></ellipse><ellipse id="hole1"></ellipse><ellipse id="hole2"></ellipse><path id="tines"></path></g></svg>
+  <div id="hold" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+       aria-label="A slice of bread on a fork, over wine. Arrow down lowers it, arrow up lifts it, space dips or lifts."
+       aria-valuetext="dry, above the wine"></div>
+
+  <p id="cue">lower it <span aria-hidden="true">↓</span></p>
+  <div id="gloss">
+    <p id="line">Wel loved he by the morwe a sop in wyn.</p>
+    <p id="by">Chaucer, about the Franklin</p>
+  </div>
+  <p id="say" class="sr" aria-live="polite"></p>
+  <p id="loading">setting the type</p>
+</main>
+
+<header>
+  <a href="../../" aria-label="All supp.ing prototypes">← supp.ing</a>
+  <div id="acts">
+    <button type="button" id="wait" hidden>leave it in</button>
+    <button type="button" id="fresh" hidden>fresh slice</button>
+  </div>
+</header>
+
+<article id="read">
+  <h1>Sop</h1>
+  <p>A slice of bread, set tight with words: supper, the last meal of the day. Pull up a chair. Bread, salt, a little wine. The lamp is lit. Something warm in a bowl. Sup, sip, soup. Who is that across from you? Tear it, do not cut it. Eat it while it is hot. Stay a little. It is getting dark out. Supping.</p>
+  <p>Lower it into the wine and the older words come up through it.</p>
+  <p><i>Soupe</i> was Old French for a slice of bread with broth poured over it. From it came <i>soper</i>, to take the evening meal, and from that, in the 1200s, English <i>supper</i>.</p>
+  <p>Further down is Old English <i>sūpan</i>: to sup, to take liquid into the mouth.</p>
+  <p>A sop is bread dipped or soaked in liquid. Chaucer says of the Franklin: “Wel loved he by the morwe a sop in wyn.”</p>
+</article>
+
+<noscript><style>#read { display: block; }</style></noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>
