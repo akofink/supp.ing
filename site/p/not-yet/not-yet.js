@@ -21,6 +21,7 @@
   const NEW_EVENING = 8 * 3600; // after this long it is a fresh bowl
   const RISE = 4;               // seconds a word spends coming up
   const KEY = 'supping.not-yet.v1';
+  const SIPPED_LEVEL = 0.875;  // what is left after one spoonful
 
   const $ = (id) => document.getElementById(id);
   const sign = $('sign'), bowl = $('bowl'), soup = $('soup'), steam = $('steam'), spoon = $('spoon');
@@ -182,7 +183,7 @@ varying vec2 v;
 uniform sampler2D uText;
 uniform float uBubbles, uTime, uPhase, uSkin, uWind, uFlash, uNumb, uLevel, uPx;
 uniform vec2 uWindDir, uDrift;
-uniform vec3 uRipple;
+uniform vec3 uRipple, uScoop;
 uniform vec3 uDark, uBase, uCloud, uCrest;
 
 float hash(vec2 p){ p = fract(p*vec2(123.34, 345.45)); p += dot(p, p+34.345); return fract(p.x*p.y); }
@@ -265,9 +266,9 @@ void main(){
     float ridge = abs(noise(s*1.35) - 0.5) + abs(noise(s*3.1+4.0) - 0.5)*0.25;
     float crease = 1.0 - smoothstep(0.012, 0.034, ridge);
     float lit = 1.0 - smoothstep(0.05, 0.075, ridge);
-    vec3 film = mix(vec3(0.66,0.40,0.31), vec3(0.72,0.47,0.36), band(fbm(v*1.7+2.0), 0.52));
-    film = mix(film, vec3(0.77,0.53,0.41), lit*(1.0-crease));
-    film = mix(film, vec3(0.54,0.31,0.24), crease);
+    vec3 film = mix(vec3(0.74,0.51,0.41), vec3(0.79,0.57,0.46), band(fbm(v*1.7+2.0), 0.52));
+    film = mix(film, vec3(0.85,0.64,0.52), lit*(1.0-crease));
+    film = mix(film, vec3(0.62,0.39,0.31), crease);
     col = mix(col, film, skin*mix(0.72, 1.0, smoothstep(0.7, 1.0, uSkin)));
   }
 
@@ -292,9 +293,9 @@ void main(){
     vec3 ink = vec3(0.16, 0.02, 0.01);
     vec3 ghost = mix(vec3(1.0,0.86,0.62), vec3(0.25,0.08,0.05), skin);
     col = mix(col, ghost, clamp(a*smoothstep(0.0, 0.7, up)*0.8, 0.0, 1.0)*(1.0-surf));
-    col = mix(col, ink, max(halo*0.7, shade)*surf*0.85*(1.0 - skin*0.8));
-    vec3 face = mix(vec3(0.99,0.97,0.92), vec3(0.22,0.07,0.04), skin);
-    col = mix(col, vec3(0.93,0.75,0.63), shade*surf*skin*0.8);
+    col = mix(col, ink, max(halo*0.7, shade)*surf*0.85*(1.0 - skin));
+    vec3 face = mix(vec3(0.99,0.97,0.92), vec3(0.13,0.02,0.01), skin);
+    col = mix(col, vec3(0.98,0.88,0.80), halo*surf*skin*0.92);
     col = mix(col, face, a*surf);
   }
 
@@ -307,9 +308,21 @@ void main(){
 
   col = mix(col, vec3(1.0, 0.93, 0.72), uFlash);
 
-  // below the old level: bare enamel and a tide mark
+  // where the spoon went in: through the skin, if there is one
+  if (uScoop.z > 0.0 && uSkin > 0.0){
+    float d = length(v - uScoop.xy*0.745) + (noise(v*11.0) - 0.5)*0.05;
+    float hole = (1.0 - smoothstep(0.115-uPx*2.0, 0.115+uPx*2.0, d))*uScoop.z;
+    float lip = (1.0 - smoothstep(0.015, 0.022, abs(d - 0.128)))*uScoop.z;
+    col = mix(col, uBase*0.85, hole);
+    col = mix(col, vec3(0.93,0.76,0.65), lip);
+  }
+
+  // below the old level: bare enamel, the old tide mark, and the smear of one spoonful
   float dry = smoothstep(uLevel-uPx, uLevel+uPx, r);
-  vec3 wall = mix(vec3(0.89,0.91,0.90), uBase, (1.0-smoothstep(0.006, 0.012, abs(r-0.992)))*0.8);
+  float tide = 1.0 - smoothstep(0.014, 0.022, abs(r - 0.978 - (noise(v*14.0)-0.5)*0.008));
+  float aim = dot(v/max(r, 0.001), uScoop.xy) + (noise(v*9.0)-0.5)*0.05;
+  float smear = smoothstep(0.958, 0.966, aim) * (1.0 - smoothstep(0.95-uPx, 0.95+uPx, r));
+  vec3 wall = mix(vec3(0.89,0.91,0.90), uBase, max(tide, smear*0.9));
   col = mix(col, wall, dry);
   gl_FragColor = vec4(col, 1.0);
 }`;
@@ -338,7 +351,7 @@ void main(){
     const loc = gl.getAttribLocation(prog, 'a');
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    ['uText', 'uBubbles', 'uTime', 'uPhase', 'uSkin', 'uWind', 'uFlash', 'uNumb', 'uLevel', 'uPx', 'uWindDir', 'uDrift', 'uRipple', 'uDark', 'uBase', 'uCloud', 'uCrest']
+    ['uScoop', 'uText', 'uBubbles', 'uTime', 'uPhase', 'uSkin', 'uWind', 'uFlash', 'uNumb', 'uLevel', 'uPx', 'uWindDir', 'uDrift', 'uRipple', 'uDark', 'uBase', 'uCloud', 'uCrest']
       .forEach((n) => { uniforms[n] = gl.getUniformLocation(prog, n); });
     texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -358,14 +371,16 @@ void main(){
   function advanceWords(now, dt) {
     const p = patience(), m = mode();
     const rate = reduced ? 1e3 : dt / 1.4;
+    const quick = reduced ? 1e3 : dt / 0.6;
     const next = WORDS.findIndex((w) => w[0] > p);
     WORDS.forEach((w, i) => {
       let target = smooth(w[0] - RISE, w[0], p);
+      if (i === 0) target = p >= w[0] ? 1 : 0; // the first word arrives cleanly, never as a smudge
       if (i === next && blowing && breath > 0) target = Math.max(target, 0.5); // blowing parts the broth for a peek
       if (reduced) target = target >= 1 ? 1 : target > 0 ? 0.55 : 0;
       // after an absence the words come up one behind another, not all at once
       if (target > shown[i] && !reduced && i > 0 && target - shown[i] > 0.4 && shown[i - 1] < 0.16) return;
-      shown[i] += Math.max(-rate * 1.6, Math.min(rate, target - shown[i]));
+      shown[i] += Math.max(-rate * 1.6, Math.min(i === 0 ? quick : rate, target - shown[i]));
     });
     // much later the last line changes, in front of you
     const turning = coolTime() >= COLD && (!st.sipped || st.sippedCold);
@@ -428,6 +443,7 @@ void main(){
     sipBtn.setAttribute('aria-disabled', String(burnt));
     if (m === 'sipped' && document.activeElement === sipBtn) blowBtn.focus();
     sign.classList.toggle('done', m === 'sipped');
+    $('drops').style.display = m === 'sipped' ? '' : 'none';
     // the SIP plate glows as hot as the soup until it is safe
     const glow = m === 'hot' ? css(colours(coolTime())[1]) : '';
     if (sipBtn.dataset.glow !== glow) { sipBtn.dataset.glow = glow; sipBtn.style.setProperty('--glow', glow || 'var(--white)'); }
@@ -539,8 +555,9 @@ void main(){
     const len = spoonLen, h = len * 160 / 600;
     const tip = 0.445 * S;
     place(spoon, cx + Math.cos(a) * tip - len * 0.146, cy + Math.sin(a) * tip - h / 2, len, h);
-    spoon.style.transform = `rotate(${spoonAngle}deg)`;
     geo.spoon = { a: spoonAngle, tip };
+    spoon.style.transform = spoonRest();
+    drawDrops();
 
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const px = Math.min(1000, Math.round(S * 0.82 * dpr));
@@ -553,28 +570,45 @@ void main(){
     fitHead();
   }
 
+  // after the sip the spoon is not put back quite where it was
+  const spoonRest = () => (st.sipped ? `translate(${geo.S * 0.012}px, ${-geo.S * 0.045}px) rotate(${geo.spoon.a - 11}deg)` : `rotate(${geo.spoon.a}deg)`);
+  function drawDrops() {
+    const g = $('drops');
+    g.textContent = '';
+    [[-4, 436, 13], [1, 458, 8], [3.5, 470, 5], [-9, 452, 6]].forEach(([turn, r, size]) => {
+      const a = (geo.spoon.a + turn) * Math.PI / 180;
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      el.setAttribute('cx', 500 + Math.cos(a) * r);
+      el.setAttribute('cy', 500 + Math.sin(a) * r);
+      el.setAttribute('r', size);
+      g.append(el);
+    });
+  }
+
   function drawChips() {
     const NS = 'http://www.w3.org/2000/svg';
     const g = $('chips');
     g.textContent = '';
+    const add = (name, attrs) => {
+      const el = document.createElementNS(NS, name);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      g.append(el);
+    };
     st.chips.forEach(([angle, seed]) => {
       let s = seed;
       const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-      const cx = 500 + Math.cos(angle) * 463, cy = 500 + Math.sin(angle) * 463;
-      const size = 26 + rnd() * 5;
-      const pts = Array.from({ length: 11 }, (_, i) => {
-        const a = i / 11 * Math.PI * 2, k = size * (0.6 + rnd() * 0.65);
-        const along = Math.cos(a) * k * 1.6, across = Math.max(-31, Math.min(31, Math.sin(a) * k * 0.95));
-        return [cx - Math.sin(angle) * along + Math.cos(angle) * across, cy + Math.cos(angle) * along + Math.sin(angle) * across];
-      });
-      const poly = (scale, fill) => {
-        const el = document.createElementNS(NS, 'polygon');
-        el.setAttribute('points', pts.map(([x, y]) => `${cx + (x - cx) * scale},${cy + (y - cy) * scale}`).join(' '));
-        el.setAttribute('fill', fill);
-        g.append(el);
-      };
-      poly(1.1, '#b9622a');
-      poly(0.94, '#100c14');
+      // a bite out of the lip, where enamel really gives way; nothing stands proud of the bowl
+      const at = (turn, r) => [500 + Math.cos(angle + turn) * r, 500 + Math.sin(angle + turn) * r];
+      const half = 0.075 + rnd() * 0.025;
+      const depth = [0, 20, 29, 23, 47, 38, 41, 22, 30, 0].map((d) => d && d * (0.8 + rnd() * 0.45));
+      const bite = (grow) => [
+        ...depth.map((d, i) => at(half * grow * (i / (depth.length - 1) * 2 - 1), 498 - (d ? d + (grow - 1) * 34 : 0))),
+        at(half * grow * 0.6, 504), at(0, 506), at(-half * grow * 0.6, 504),
+      ].map((p) => p.join(',')).join(' ');
+      add('polyline', { points: [at(half * 0.1, 456), at(half * 0.5, 444), at(half * 0.42, 436), at(half * 0.85, 429)].map((p) => p.join(',')).join(' '), fill: 'none', stroke: '#59636c', 'stroke-width': 2.6, 'clip-path': 'url(#lip)' });
+      add('polygon', { points: bite(1.16), fill: '#b9c3c9', 'clip-path': 'url(#lip)' });
+      add('polygon', { points: bite(1), fill: '#8a461f', 'clip-path': 'url(#lip)' });
+      add('polygon', { points: bite(0.84), fill: '#15121c', 'clip-path': 'url(#lip)' });
     });
   }
 
@@ -630,7 +664,7 @@ void main(){
       sc.lineJoin = 'round';
       sc.lineWidth = layout.size * 0.2;
       WORDS.forEach((w, i) => {
-        if (shown[i] < 0.6) return;
+        if (shown[i] < (i === 0 ? 0.05 : 0.6)) return;
         const box = layout.boxes[i];
         sc.strokeText(w[1], box.x, box.y);
         sc.fillText(w[1], box.x, box.y);
@@ -663,6 +697,8 @@ void main(){
     const skin = st.sipped && st.sippedCold ? 1 : smooth(SKIN_FROM, COLD, t);
     const changed = drawText(finalText());
     spoon.querySelector('#spoonful').setAttribute('fill', sipAt && now - sipAt < 1500 ? css(base) : '#c9d2d6');
+    spoon.querySelector('#residue').setAttribute('fill', css(base));
+    $('drops').setAttribute('fill', css(base));
     if (gl) {
       gl.viewport(0, 0, soup.width, soup.height);
       if (changed) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, textCanvas);
@@ -675,6 +711,8 @@ void main(){
       gl.uniform1f(uniforms.uFlash, flash);
       gl.uniform1f(uniforms.uNumb, reduced ? 0 : Math.min(1, Math.max(0, (numbUntil - now) / 2500)));
       gl.uniform1f(uniforms.uLevel, level);
+      const toSpoon = geo.spoon.a * Math.PI / 180;
+      gl.uniform3f(uniforms.uScoop, Math.cos(toSpoon), -Math.sin(toSpoon), Math.min(1, (1 - level) / (1 - SIPPED_LEVEL)));
       gl.uniform1f(uniforms.uPx, 1.5 / soup.width);
       gl.uniform2f(uniforms.uWindDir, windDir[0], windDir[1]);
       gl.uniform2f(uniforms.uDrift, drift[0], drift[1]);
@@ -727,7 +765,7 @@ void main(){
     }
     flash = Math.max(0, flash - dt * 2.2);
     ripple[2] += dt;
-    const low = st.sipped ? 0.935 : 1;
+    const low = st.sipped ? SIPPED_LEVEL : 1;
     level += (low - level) * (reduced || now - sipAt > 700 ? Math.min(1, dt * 3 + (reduced ? 1 : 0)) : 0);
     advanceWords(now, dt);
     updateChrome(now);
@@ -748,14 +786,13 @@ void main(){
     const rest = `rotate(${s.a}deg)`;
     const into = `translate(${-Math.cos(a) * S * 0.2}px, ${-Math.sin(a) * S * 0.2}px) rotate(${s.a - 6}deg) scale(.94)`;
     const away = `translate(${Math.cos(a) * S * 0.04}px, ${Math.sin(a) * S * 0.04 - S * 0.06}px) rotate(${s.a + 8}deg) scale(1.1)`;
-    spoon.animate([{ transform: rest }, { transform: into, offset: 0.32 }, { transform: into, offset: 0.46 }, { transform: away, offset: 0.74 }, { transform: rest }], { duration: 1500, easing: 'ease-in-out' });
+    spoon.animate([{ transform: rest }, { transform: into, offset: 0.32 }, { transform: into, offset: 0.46 }, { transform: away, offset: 0.74 }, { transform: spoonRest() }], { duration: 1500, easing: 'ease-in-out' });
   }
 
   function sip() {
     const now = performance.now();
     const m = mode();
     if (!started || m === 'sipped' || now < burnUntil) return;
-    moveSpoon();
     const a = geo.spoon.a * Math.PI / 180;
     ripple = [Math.cos(a) * 0.55, -Math.sin(a) * 0.55, -0.35];
     sipAt = now;
@@ -779,6 +816,8 @@ void main(){
       st.sipped = Date.now();
       st.sippedCold = m === 'cold';
     }
+    spoon.style.transform = spoonRest();
+    moveSpoon();
     save();
     updateChrome(now);
     redraw();
@@ -789,6 +828,7 @@ void main(){
     st = Object.assign(fresh(), { chips });
     shown.fill(0); coldShown.fill(0);
     finalShown = 0; coldSince = 0; level = 1; breath = 1; returnedAfter = 0; burnUntil = numbUntil = 0;
+    spoon.style.transform = spoonRest();
     save();
     redraw();
   }
@@ -874,7 +914,7 @@ void main(){
     relayout();
     drawChips();
     started = true;
-    if (st.sipped) { finalShown = 1; level = 0.935; }
+    if (st.sipped) { finalShown = 1; level = SIPPED_LEVEL; }
     updateMeta();
     run();
   }
