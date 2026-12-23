@@ -8,7 +8,7 @@ Browser tooling setup: `npm i --prefix tmp/tooling playwright@1.66.1`.
 
 - `site/` is what `./serve` serves at `http://127.0.0.1:8737/`. `site/index.html` lists the prototypes.
 - `site/p/<slug>/` is one prototype, self-contained. Only its owner edits it.
-- `site/review/` holds review screenshots. `GUIDE.md` (and `site/guide.html`) help the reader react.
+- `site/review/` holds review screenshots. `site/guide.html` helps the reader react.
 - `tools/shoot.mjs` screenshots a page at desktop and phone size; `tools/slot` limits how many browsers run at once. `tmp/` is ignored.
 
 ## Hosting
