@@ -6,7 +6,7 @@ Path: `site/p/wildcard/`. Add `?t=18:00` (any hour) to open the table at that ti
 
 ## What to try
 
-- Open it and look: the page shows the hour on your clock. At midday the shadows are short crushed stubs; in the late afternoon they lean and lengthen into sentences.
+- Open it and look: the page shows the hour on your clock. At midday the shadows are short and wordless; from mid-afternoon the words appear, lean and lengthen into sentences.
 - Drag the sun along the strip at the bottom, or pull sideways anywhere on the cloth, toward six in the evening. Everything levels out and reads as one text.
 - Keep going. Past six the words stretch off the table, the light goes, and at a quarter past seven the candle is lit. Its lines radiate from the flame and come true one at a time: half past eight, ten, eleven, one. Then it goes out, and by the moon the empty bowl says one faint word until first light.
 - Go round to the morning. At eight the same sentences are the right length again, but upside down: they read from the other chair.
@@ -15,7 +15,7 @@ Path: `site/p/wildcard/`. Add `?t=18:00` (any hour) to open the table at that ti
 
 ## How it works
 
-- The table keeps an idealised day: an equinox at 45 degrees north, shifted an hour (sunrise at seven, sunset at seven, solar noon at one). Shadow direction and length are real solar geometry for that day. Each line of type is laid along its shadow and scaled only in length, so it is squashed at noon, true at six and stretched at sunset. The table is turned so the six o'clock shadows lie level with the stripes of the cloth.
+- The table keeps an idealised day: an equinox at 45 degrees north, shifted an hour (sunrise at seven, sunset at seven, solar noon at one). Shadow direction and length are real solar geometry for that day. Each line of type is laid along its shadow and scaled only in length, so it is squashed at noon, true at six and stretched at sunset. A line too crushed to read is not drawn (the thing keeps a plain short shadow), and a morning or candle line that would run off the table fades out instead. The table is turned so the six o'clock shadows lie level with the stripes of the cloth.
 - At night each thing that carries a line has a height chosen so that its shadow from the falling flame equals the written length of its line at its hour. Each night line is shrunk, if need be, to fit between its thing and the edge of the table.
 - The soup is in the bowl only from five to seven.
 - Reduced motion: the flame does not tremble, "back to now" jumps instead of sweeping, and the clock is redrawn less often. Nothing else moves unless the visitor moves it.
@@ -30,7 +30,7 @@ Path: `site/p/wildcard/`. Add `?t=18:00` (any hour) to open the table at that ti
 
 ## Unfinished
 
-- Not tried on a real phone or with a screen reader. On a phone the morning reading runs off the left edge, and the night lines fan steeply.
+- Not tried on a real phone or with a screen reader. On a phone the morning lines only show for the hour or so in which they fit, and the night lines fan steeply.
 - At night the type is stretched along its length only; a real candle shadow would also widen.
 - Overlapping shadows do not darken where they cross. At night only four things carry a line; the rest cast a plain dark foot.
 - There is no line for nine o'clock or midnight. Revelation 3:20 and Macbeth 5.5 were checked and then left out: the first had no ray long enough to hold it, the second is another prototype's title.

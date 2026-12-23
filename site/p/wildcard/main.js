@@ -164,7 +164,12 @@ for (const o of THINGS) {
 }
 const soups = [...svg.querySelectorAll('.soup')];
 
-let W = 0, H = 0, S = 1, phone = false, candle = null, moon = null;
+let W = 0, H = 0, S = 1, phone = false, candle = null, moon = null, floor = 0;
+// how far a line can run from (x0, y0) along (c, n) before it leaves the table
+function roomAlong(x0, y0, c, n) {
+  const m = 12 * S;
+  return Math.min(c > 0 ? (W - m - x0) / c : c < 0 ? (m - x0) / c : 1e6, n > 0 ? (floor - m - y0) / n : n < 0 ? (m - y0) / n : 1e6);
+}
 function layout() {
   W = innerWidth; H = innerHeight;
   phone = W / H < 0.82;
@@ -172,7 +177,7 @@ function layout() {
   S = Math.min(W / D.w, H / D.h);
   const ox = phone ? (W - D.w * S) / 2 : Math.max(0, (W - D.w * S) * 0.3), oy = (H - D.h * S) / 2;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const floor = H - $('#dial').offsetHeight;
+  floor = H - $('#dial').offsetHeight;
   for (const r of [cloth, sunTint]) { r.setAttribute('width', W); r.setAttribute('height', H); }
   let lines = '';
   const gap = (phone ? 104 : 132) * S, w = Math.max(1.2, 2.2 * S);
@@ -194,10 +199,10 @@ function layout() {
     if (o.nightText) {
       // shrink the line until it fits between the thing and the edge of the table
       o.npad = o.art.long ? o.r : o.r * 1.28 + Math.max(3, o.nfs * 0.1);
-      const c = Math.cos(o.away * RAD), n = Math.sin(o.away * RAD), x0 = o.x + c * o.npad, y0 = o.y + n * o.npad, m = 12 * S;
-      const room = Math.min(c > 0 ? (W - m - x0) / c : c < 0 ? (m - x0) / c : 1e6, n > 0 ? (floor - m - y0) / n : n < 0 ? (m - y0) / n : 1e6);
+      const c = Math.cos(o.away * RAD), n = Math.sin(o.away * RAD);
+      o.room = Math.max(roomAlong(o.x + c * o.npad, o.y + n * o.npad, c, n), 40);
       o.nightText.setAttribute('font-size', o.nfs);
-      const full = o.nightText.getComputedTextLength(), size = o.nfs * Math.min(1, Math.max(room, 40) / full);
+      const full = o.nightText.getComputedTextLength(), size = o.nfs * Math.min(1, o.room * 0.9 / full);
       o.nightText.setAttribute('font-size', size); o.nightText.setAttribute('dy', size * 0.35);
       o.nightLen = o.nightText.getComputedTextLength();
       // the height that makes this thing's night line its written length at its hour
@@ -234,7 +239,11 @@ function render(t) {
     const a = day.up * 0.88 * (0.35 + 0.65 * far), hug = clamp(day.len * 1.6);
     if (o.dayText) {
       o.dayText.setAttribute('fill', ink);
-      o.dayText.setAttribute('opacity', a);
+      // a line too crushed to read is left out, and so is a morning line that would leave the table
+      let shown = smooth(0.26, 0.42, day.len);
+      const c = Math.cos(day.deg * RAD), n = -Math.sin(day.deg * RAD);
+      if (c < 0) shown *= 1 - smooth(1, 1.08, day.len * o.dayLen / Math.max(roomAlong(o.x + c * (o.r + o.gap), o.y + n * (o.r + o.gap), c, n), 1));
+      o.dayText.setAttribute('opacity', a * shown);
       o.dayText.setAttribute('transform', `translate(${o.x} ${o.y}) rotate(${-day.deg}) translate(${o.r + o.gap * hug} 0) scale(${Math.max(day.len, 0.001)} 1)`);
     }
     // by the candle
@@ -248,7 +257,7 @@ function render(t) {
     if (o.nightText) {
       const k = reach / o.nightLen;
       o.nightText.setAttribute('fill', '#0b0e36');
-      o.nightText.setAttribute('opacity', na * clamp(1 - (k - 4) / 9));
+      o.nightText.setAttribute('opacity', na * smooth(0.26, 0.42, k) * (1 - smooth(1.04, 1.14, reach / o.room)));
       o.nightText.setAttribute('transform', `translate(${o.x} ${o.y}) rotate(${nd}) translate(${o.npad} 0) scale(${Math.max(Math.min(k, 60), 0.001)} 1)`);
     }
     if (o.root) {
