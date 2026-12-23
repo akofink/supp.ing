@@ -91,12 +91,11 @@ vec4 bread(vec2 uv, int piece) {
   float body = smoothstep(-aa - wet * 1.4, aa, d + swell);
   // a thinner violet creeps off every stroke, and runs up the fibers
   float fringe = smoothstep(-6.0, -0.5, d + swell) * wet * smoothstep(0.34, 0.68, n2.b + fine.x * 0.3);
-  float climb = 0.0;
-  for (int i = 1; i <= 3; i++) {
-    float reach = float(i) * (0.008 + 0.012 * n1.b);
-    float dh = (texture(uInk, uv + vec2(fine.x * 0.016, reach)).r * 255.0 - 128.0) / 8.0;
-    climb = max(climb, smoothstep(-3.0, 1.0, dh + swell * 0.4) * (1.0 - float(i) * 0.24));
-  }
+  // sample a little way below: what is inked there has crept up to here
+  vec2 up = vec2(fine.x * 0.016, 0.008 + 0.012 * n1.b);
+  float c1 = smoothstep(-3.0, 1.0, (texture(uInk, uv + up).r * 255.0 - 128.0) / 8.0 + swell * 0.4) * 0.76;
+  float c2 = smoothstep(-3.0, 1.0, (texture(uInk, uv + up * 2.3).r * 255.0 - 128.0) / 8.0 + swell * 0.4) * 0.45;
+  float climb = max(c1, c2);
   climb *= wet * smoothstep(0.42, 0.70, n2.b);
 
   vec3 violet = vec3(0.25, 0.10, 0.34);
@@ -174,7 +173,7 @@ void main() {
     vec2 suv = sliceUV(px - vec2(uBread.z * 0.06, uBread.z * 0.05));
     float sh = 0.0;
     if (suv.x > 0.0 && suv.x < 1.0 && suv.y > 0.0 && suv.y < texture(uCut, vec2(suv.x, 0.5)).r) {
-      sh = smoothstep(58.0, 190.0, textureLod(uInk, suv, 3.0).a * 255.0);
+      sh = smoothstep(0.0, 1.0, texture(uInk, suv).a * 2.6 - 0.8);
     }
     col *= 1.0 - sh * 0.17;
     vec4 b = bread(sliceUV(px), 0);
@@ -314,7 +313,7 @@ export class Renderer {
     for (const n of ['uInk', 'uLook', 'uField', 'uFiber', 'uCut', 'uRes', 'uDpr', 'uTime', 'uWater', 'uWave', 'uSway', 'uFlip', 'uBread', 'uPiece', 'uHinge', 'uEdges']) {
       this.u[n] = gl.getUniformLocation(prog, n);
     }
-    const tex = (unit, w, h, data, { repeat = false, mips = false, internal = gl.RGBA8, format = gl.RGBA } = {}) => {
+    const tex = (unit, w, h, data, { repeat = false, internal = gl.RGBA8, format = gl.RGBA } = {}) => {
       const t = gl.createTexture();
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, t);
@@ -322,9 +321,8 @@ export class Renderer {
       const wrap = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      if (mips) gl.generateMipmap(gl.TEXTURE_2D);
       return t;
     };
     this.ink = tex(0, TW, TH, null);
@@ -344,9 +342,6 @@ export class Renderer {
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, TW, TH, gl.RGBA, gl.UNSIGNED_BYTE, data);
     };
     put(0, this.ink, slice.ink);
-    // shadow sampling reads a coarser level
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST);
-    gl.generateMipmap(gl.TEXTURE_2D);
     put(1, this.look, slice.look);
   }
 
