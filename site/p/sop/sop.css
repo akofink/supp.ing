@@ -15,7 +15,7 @@ body { min-height: 100vh; min-height: 100dvh; }
 #fork ellipse { fill: rgba(60, 24, 8, .55); }
 #hold { position: absolute; cursor: grab; border-radius: 40% 40% 8% 8%; }
 #hold:focus { outline: none; }
-#hold:focus-visible { outline: 1px dotted rgba(32, 20, 26, .5); outline-offset: 16px; }
+.tabbing #hold:focus-visible { outline: 1px dotted rgba(32, 20, 26, .5); outline-offset: 16px; }
 
 #cue { position: absolute; left: 0; right: 0; margin: 0; text-align: center; color: var(--pale); font-size: 1.25rem; pointer-events: none; transition: opacity .8s; }
 #cue span { display: inline-block; font-style: normal; animation: nudge 2.2s ease-in-out infinite; }

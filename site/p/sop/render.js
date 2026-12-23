@@ -71,7 +71,7 @@ vec4 bread(vec2 uv, int piece) {
   // wet: pale pink at the reaching edge, rose where it has sat
   float wet = smoothstep(0.10, 0.55, w + (n2.b - 0.45) * 0.28 + hole * 0.25);
   float steeped = smoothstep(0.1, 3.2, rot);
-  vec3 tint = mix(vec3(0.93, 0.70, 0.70), vec3(0.76, 0.43, 0.46), steeped);
+  vec3 tint = mix(vec3(0.93, 0.70, 0.70), vec3(0.83, 0.54, 0.53), steeped);
   col = mix(col, col * tint, wet);
   col *= 1.0 - (n1.b - 0.4) * 0.30 * wet;          // fibers show when soaked
   // once it has been in, it stays blushed even dry
@@ -87,7 +87,7 @@ vec4 bread(vec2 uv, int piece) {
   // printed words: the true edge moves outward, so strokes swell and counters shut
   vec2 bleed = (jag * 0.012 + fine * 0.016) * wet * (0.35 + soft);
   float d = (texture(uInk, uv + bleed).r * 255.0 - 128.0) / 8.0;
-  float swell = wet * 1.7 + min(rot, 3.0) * 0.95;
+  float swell = wet * 1.3 + min(rot, 3.0) * 0.65;
   float body = smoothstep(-aa - wet * 1.4, aa, d + swell);
   // a thinner violet creeps off every stroke, and runs up the fibers
   float fringe = smoothstep(-6.0, -0.5, d + swell) * wet * smoothstep(0.34, 0.68, n2.b + fine.x * 0.3);
@@ -98,13 +98,13 @@ vec4 bread(vec2 uv, int piece) {
   float climb = max(c1, c2);
   climb *= wet * smoothstep(0.42, 0.70, n2.b);
 
-  vec3 violet = vec3(0.25, 0.10, 0.34);
-  vec3 ink = mix(vec3(0.105, 0.070, 0.062), vec3(0.14, 0.045, 0.17), wet);
-  col = mix(col, violet, max(fringe * 0.4, climb * 0.7) * (1.0 - older * 0.7));
-  col = mix(col, mix(ink, violet * 1.5, older), body * (1.0 - gone) * (0.96 - 0.08 * n2.b));
+  vec3 violet = vec3(0.27, 0.07, 0.17);
+  vec3 ink = mix(vec3(0.105, 0.070, 0.062), vec3(0.15, 0.040, 0.085), wet);
+  col = mix(col, violet, max(fringe * 0.24, climb * 0.48) * (1.0 - older * 0.7));
+  col = mix(col, mix(ink, violet * 1.25, older), body * (1.0 - gone) * (0.96 - 0.08 * n2.b));
   // what dissolved, dried where it stopped
   float p = smoothstep(0.03, 0.55, pig * (0.55 + n2.b * 1.1));
-  col = mix(col, vec3(0.22, 0.12, 0.42), p * 0.52 * (1.0 - older * 0.8));
+  col = mix(col, vec3(0.34, 0.09, 0.22), p * 0.36 * (1.0 - older * 0.8));
 
   // older words come up as ink of their own, thin first, then full
   vec2 ow = bleed * 0.4;

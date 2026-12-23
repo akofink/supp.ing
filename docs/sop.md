@@ -1,6 +1,6 @@
 # Sop
 
-A slice of bread set entirely in words hangs on a toasting fork over dark wine. Lower it and it soaks like paper: strokes swell, counters close, ink climbs the fibers and dries in ragged violet, and older words come up where it is wet. Leave it in too long and the soaked end tears off and sinks. Every slice is set, soaked and torn differently.
+A slice of bread set entirely in words hangs on a toasting fork over dark wine. Lower it and it soaks like paper: strokes swell, counters close, ink climbs the fibers and dries in ragged wine-dark stains, and older words come up where it is wet. Leave it in too long and the soaked end tears off and sinks. Every slice is set, soaked and torn differently.
 
 Page: `site/p/sop/` (run `./serve`, open `http://127.0.0.1:8737/p/sop/`).
 
@@ -29,7 +29,7 @@ Page: `site/p/sop/` (run `./serve`, open `http://127.0.0.1:8737/p/sop/`).
 
 - Tuned by eye on a software renderer only. Frame rate and feel on a real GPU and a real phone are untested.
 - The torn edge still reads a little digital, and the fallen piece is flat (no curl).
-- A soaked slice gets very violet; the modern words are hard to read by the end.
+- The last lines of a long-soaked slice are still hard to read.
 - The waterline is a flat band with a meniscus, not a bowl or a surface with depth.
 - At rest the page draws one still frame (no idle sway or shimmer). This keeps it quiet and cheap.
 - Needs WebGL 2; without it, or without script, the page shows a reading version.

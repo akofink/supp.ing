@@ -309,6 +309,9 @@ function input() {
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);
 
+  addEventListener('keydown', (e) => { if (e.key === 'Tab') document.body.classList.add('tabbing'); });
+  addEventListener('pointerdown', () => document.body.classList.remove('tabbing'), true);
+
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('a, button')) return;
     const act = {
