@@ -78,48 +78,32 @@ export function ink(parent, d, h, color, weight = 1) {
   return g;
 }
 
-// Lay out a run of letters {ch, h, spread, dy, rot}, breaking onto new lines past maxWidth.
-export function place(letters, maxWidth = Infinity) {
-  const lines = [[]];
-  let x = 0;
+// Lay out a run of letters {ch, h, spread, dy, rot} on one line, however long they held it.
+export function place(letters) {
+  const items = [];
+  let x = 0, top = 0, bottom = 0, width = 0;
   for (const l of letters) {
     const { d, w } = glyph(l.ch, l.h, l.spread);
-    const pad = l.h * .15, adv = w + pad * 2 + l.h * .02;
-    if (x + adv > maxWidth && x > 0) { lines.push([]); x = 0; }
-    lines[lines.length - 1].push({ l, d, w, x: x + pad });
-    x += adv;
+    const pad = l.h * .15, y = l.dy || 0;
+    const rise = l.ch === 'l' ? 1.55 : l.ch === 'i' ? 1.42 : 1;
+    items.push({ l, d, w, x: x + pad, y });
+    top = Math.min(top, y - l.h * (rise + .2));
+    bottom = Math.max(bottom, y + l.h * (l.ch === 'p' ? .76 : .18));
+    width = Math.max(width, x + pad + w + l.h * .17);
+    x += w + pad * 2 + l.h * .02;
   }
-  const items = [];
-  let y = 0, width = 0, top = 0, bottom = 0;
-  lines.forEach((line, n) => {
-    let up = 0, low = 0;
-    for (const { l } of line) {
-      const rise = l.ch === 'l' ? 1.55 : l.ch === 'i' ? 1.42 : 1;
-      up = Math.min(up, (l.dy || 0) - l.h * (rise + .2));
-      low = Math.max(low, (l.dy || 0) + l.h * (l.ch === 'p' ? .76 : .18));
-    }
-    if (n) y += -up; else top = up;
-    for (const item of line) {
-      items.push({ ...item, y: y + (item.l.dy || 0) });
-      width = Math.max(width, item.x + item.w + item.l.h * .17);
-    }
-    bottom = y + low;
-    y += low;
-  });
   return { items, width, top, bottom };
 }
 
-// Where to break so that a long word falls into even lines, never more than two, and no p is left alone.
-export function measureBreak(letters, avail) {
-  const whole = place(letters).width;
-  if (whole <= avail) return Infinity;
-  const lines = Math.min(2, Math.ceil(whole / avail));
-  return whole / lines * 1.07;
+// A word too long for its line is squeezed sideways, and only a little shorter.
+export function squeeze(width, height, avail) {
+  if (width <= avail) return { w: width, h: height };
+  return { w: avail, h: height * (avail / width) ** .35 };
 }
 
-export function setWord(parent, letters, color, maxWidth) {
+export function setWord(parent, letters, color) {
   const root = el('g', {}, parent);
-  const laid = place(letters, maxWidth);
+  const laid = place(letters);
   for (const { l, d, w, x, y } of laid.items) {
     const g = el('g', { transform: `translate(${f(x)} ${f(y)}) rotate(${l.rot || 0} ${f(w / 2)} ${f(-l.h / 2)})` }, root);
     ink(g, d, l.h, color);

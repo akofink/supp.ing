@@ -6,7 +6,7 @@ body {
   background: #2334bd; color: #fff3c4;
   font-family: Sniglet, ui-rounded, sans-serif; font-weight: 800;
   height: 100vh; height: 100dvh; overflow: hidden;
-  display: grid; grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1.5fr);
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1.25fr);
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
 }
 header { display: flex; align-items: center; gap: .4rem; padding: max(.6rem, env(safe-area-inset-top)) 1rem 0; }
@@ -21,9 +21,13 @@ a:focus-visible, button:focus-visible, svg#stage:focus-visible, #score:focus-vis
 
 #score { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem clamp(1rem, 4vw, 3.5rem) 0; min-height: 0;
   -webkit-mask-image: linear-gradient(transparent, #000 1.1rem); mask-image: linear-gradient(transparent, #000 1.1rem); }
-#words { display: flex; flex-wrap: wrap; align-items: flex-end; align-content: flex-start; gap: .4rem 2.6rem; }
+#words { display: flex; flex-wrap: wrap; align-items: flex-end; align-content: flex-start; gap: .5rem 2.2rem; }
 figure { max-width: 100%; }
-figure svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+figure svg { display: block; overflow: visible; }
+figure.latest { flex-basis: 100%; }
+figure:not(.latest) figcaption { display: none; }
+figure.latest figcaption span { display: block; font: 800 clamp(1.3rem, 2.4vw, 2.1rem)/1.15 Sniglet, ui-rounded, sans-serif; color: #fff3c4; padding-top: .15rem; }
+.how { fill: #ffe14d; font: 800 1.15rem Sniglet, ui-rounded, sans-serif; }
 figcaption { font: 600 1rem/1.35 system-ui, sans-serif; color: #d5dbff; padding: .1rem 0 .5rem; }
 figcaption b { color: #fff3c4; }
 
@@ -44,7 +48,7 @@ figcaption b { color: #fff3c4; }
 [data-stage='s'] #stage, [data-stage='vowel'] #stage { cursor: grabbing; }
 
 .chin, .cues { fill: none; stroke: #ffe14d; stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
-.lick { fill: none; stroke: #ff8aa3; stroke-width: 62; stroke-linecap: round; }
+.lick { fill: #ff8aa3; }
 .lick-line { fill: none; stroke: #d9567a; stroke-width: 7; stroke-linecap: round; }
 .drip { fill: #ff8a1f; }
 .lips { fill: #ff5a67; }
@@ -67,17 +71,13 @@ figcaption b { color: #fff3c4; }
 .fleck { fill: #ffe14d; }
 .stream { fill: #ff8a1f; }
 
-.presenting #score { visibility: hidden; }
-.presenting #hint { visibility: hidden; }
-.card { position: fixed; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; pointer-events: none; }
-.card p { font-size: clamp(1.5rem, 3.4vw, 3rem); line-height: 1.1; text-align: center; padding: 0 1rem; }
-
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 699px) {
-  body { grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1.2fr); }
+  body { grid-template-rows: auto minmax(0, 1fr) auto clamp(270px, 40dvh, 360px); }
   #words { gap: .2rem 1.4rem; }
   figcaption { font-size: .9rem; }
+  .how { font-size: 1rem; }
   button { font-size: .85rem; padding: 0 .75rem; }
   .opening h1 { font-size: 16vw; }
   .opening p { font-size: 1.2rem; }

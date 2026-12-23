@@ -11,7 +11,7 @@
 <script type="module" src="main.js"></script>
 <noscript><style>
   body { display: block; height: auto; overflow: auto; -webkit-user-select: text; user-select: text; }
-  #stage, #hint, #score, #card-space, header button { display: none; }
+  #stage, #hint, #score, header button { display: none; }
   .story { max-width: 32em; margin: 0 auto; padding: 1.5rem; font-size: 1.25rem; line-height: 1.45; }
   .story h1 { font-size: 3rem; line-height: 1; }
   .story p { margin-top: 1rem; }
@@ -28,7 +28,7 @@
 <main id="score" tabindex="0" aria-label="Your score of mouthfuls">
   <div class="opening">
     <h1>One mouth.</h1>
-    <p>Hold the lips. Pull down or sideways. Let go.</p>
+    <p>Press and hold the lips, drag down, let go.</p>
     <details><summary>keys</summary>Hold S, add I, A, O or U (O and U together for soup), then let go. Arrows bend the shape. R slurps.</details>
     <p class="touch">Two thumbs, one on each corner.</p>
   </div>
@@ -38,8 +38,6 @@
 <p id="hint" aria-hidden="true"></p>
 
 <svg id="stage" tabindex="0" role="application" aria-label="A closed mouth with a spoonful of soup. Hold S or Space to draw in, press I, A, O or U or the down arrow to open, and release to close the lips."></svg>
-
-<div id="card-space" aria-hidden="true"></div>
 
 <p id="say" class="sr" aria-live="polite"></p>
 

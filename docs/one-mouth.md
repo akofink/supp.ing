@@ -6,7 +6,8 @@ Path: `site/p/one-mouth/`.
 
 ## What to try
 
-- Press the lips and wait: the soup is drawn in, one s for each moment.
+- Press the lips and wait: the spoon comes in and the soup is drawn up, one s for each moment.
+- Past mouthfuls pile up on the page; the newest one is set large with what the table thought.
 - Pull down to open, sideways to shape. Narrow and barely open is soup, wide is sip, wider still is sap, far down is sop, in between is sup.
 - Shake it while open for a slurp.
 - On a phone, put a thumb on each corner of the lips.
@@ -27,7 +28,7 @@ Path: `site/p/one-mouth/`.
 - Sound has only been checked for errors, not listened to; it may still sound like an appliance.
 - Not tried on a real touch screen or with a screen reader. Two-thumb input is tested with synthetic touch only.
 - The vowel is read from two numbers (jaw and spread), so it is a cartoon of phonetics, not a model of it.
-- The score lives only until the page is closed. A very long score scrolls, and a very long word breaks into two lines and shrinks to fit.
+- The score lives only until the page is closed. A very long score scrolls. A very long word stays on one line and is squeezed to fit.
 
 ## Sources checked
 

@@ -48,7 +48,7 @@ export function createMouth(parent) {
   el('circle', { class: 'fleck', cx: -28, cy: 14, r: 5 }, broth);
 
   // s: {spread, open, hiss (0..1), broth (0..1 full), phase (dash offset)}
-  function draw({ spread, open, hiss, broth: level, phase, licking = 0, dripping = 0, sides = true, pucker: bunch = 0 }) {
+  function draw({ spread, open, hiss, broth: level, phase, licking = 0, dripping = 0, sides = true, pucker: bunch = 0, feed = 0, gone = 0 }) {
     const W = halfWidth(spread) * (1 - bunch * .12);
     const pucker = Math.min(1, 1 - spread + bunch * .5);
     const jaw = open * 190;
@@ -118,18 +118,19 @@ export function createMouth(parent) {
     shineUp.setAttribute('d', `M${f(-W * .4)} ${f(-hu - tu * .6)}Q${f(-W * .3)} ${f(-hu - tu * .76)} ${f(-W * .18)} ${f(-hu - tu * .74)}`);
     // little arrows say which way the lips will go
     const e = W + 30;
-    cues.setAttribute('d', sides && open < .1 ? `M${f(-e)} ${f(cy - 24)}l-22 24 22 24M${f(e)} ${f(cy - 24)}l22 24 -22 24` : '');
+    cues.setAttribute('d', sides && hiss > 0 && open < .1 ? `M${f(-e)} ${f(cy - 24)}l-22 24 22 24M${f(e)} ${f(cy - 24)}l22 24 -22 24` : '');
     chin.setAttribute('d', open < .1 ? `M-34 ${f(low + 42)}l34 24 34-24M-34 ${f(low + 76)}l34 24 34-24` : '');
 
-    // the spoon tips in at the corner of the lips, and backs off as the jaw drops
-    const angle = 55 - hiss * 8 + open * 6;
-    const sx = W * .5 + 30 + open * 150, sy = hl + 62 + open * 120;
-    spoon.setAttribute('transform', `translate(${f(sx)} ${f(sy)}) rotate(${f(angle)}) scale(.86)`);
+    // the spoon waits clear of the lips, comes in to the teeth to feed, and goes away again
+    const away = Math.max(open * 1.2, gone);
+    const restX = sides ? W * .8 + 40 : W * .74 + 34, restY = hl + tl + (sides ? 52 : 78);
+    const sx = lerp(restX + away * 170, 74, feed), sy = lerp(restY + away * 130, hl + 92, feed);
+    spoon.setAttribute('transform', `translate(${f(sx)} ${f(sy)}) rotate(${f(52 - feed * 6)}) scale(.86)`);
     broth.setAttribute('transform', `scale(${f(Math.max(.001, level) * 100) / 100})`);
 
     // one strand of soup, thick at the spoon and thin at the teeth
-    if (hiss > .05 && level > .04) {
-      const p = [[sx - 30, sy - 8], [sx - 90, sy - 30], [20, hl + 80], [0, -2]];
+    if (hiss > .05 && level > .04 && feed > .6) {
+      const p = [[sx - 30, sy - 44], [sx - 50, sy - 70], [6, hl + 34], [0, -2]];
       const left = [], right = [];
       for (let i = 0; i <= 14; i++) {
         const t = i / 14, u = 1 - t;
@@ -148,8 +149,9 @@ export function createMouth(parent) {
     // afterwards: a lick along the top lip, or a drop that got away
     if (licking > 0 && licking < 1) {
       const x = lerp(-W * .62, W * .62, licking), y = -hu - tu * .3;
-      const d = `M${f(x * .5)} 8Q${f(x * .7)} ${f(y * .7)} ${f(x)} ${f(y)}`;
-      lick.setAttribute('d', d); lickLine.setAttribute('d', d);
+      const reach = y * .9 * Math.sin(Math.PI * licking) ** .3, lean = x * .12;
+      lick.setAttribute('d', `M${f(x - 56)} 4C${f(x - 50)} ${f(reach * .6)} ${f(x + lean - 40)} ${f(reach)} ${f(x + lean)} ${f(reach)}C${f(x + lean + 40)} ${f(reach)} ${f(x + 50)} ${f(reach * .6)} ${f(x + 56)} 4Q${f(x)} 26 ${f(x - 56)} 4Z`);
+      lickLine.setAttribute('d', `M${f(x)} 2Q${f(x + lean * .5)} ${f(reach * .3)} ${f(x + lean)} ${f(reach * .65)}`);
     } else { lick.setAttribute('d', ''); lickLine.setAttribute('d', ''); }
     if (dripping > 0 && dripping < 1) {
       const x = -W * .72, y = hl + tl * .2 + dripping * 190, r = 17;
