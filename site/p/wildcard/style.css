@@ -1,7 +1,7 @@
 @font-face { font-family: 'League Gothic'; src: url(league-gothic.ttf) format('truetype'); font-stretch: 75% 100%; font-display: block; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-:root { --ink: #1c2468; --paper: #f6f3ea; --orb: #ffd23e; --orb-ring: #1c2468; }
+:root { --ink: #1c2468; --paper: #f6f3ea; --orb: #ffd23e; --edge: #161b4d; --chalk: #f3e9c8; }
 html, body { height: 100%; }
 body {
   background: var(--paper); color: var(--ink);
@@ -43,7 +43,7 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px soli
 #dial {
   position: fixed; z-index: 1; left: 0; right: 0; bottom: 0;
   padding: 0 clamp(1rem, 3vw, 2.6rem) max(.5rem, env(safe-area-inset-bottom));
-  color: var(--ink); background: var(--paper); border-top: 2px solid var(--ink);
+  color: var(--chalk); background: var(--edge);
 }
 #says { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 46px; padding-top: 6px; }
 #says p { font-size: clamp(1.5rem, 2.3vw, 2.1rem); line-height: 1.05; letter-spacing: .01em; }
@@ -55,28 +55,31 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px soli
   background: transparent; cursor: grab; touch-action: none;
 }
 #sun:active { cursor: grabbing; }
-#sun::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: var(--strip); box-shadow: 0 0 0 1.5px var(--ink); }
-#sun::-moz-range-track { height: 10px; border-radius: 5px; background: var(--strip); box-shadow: 0 0 0 1.5px var(--ink); }
+#sun::-webkit-slider-runnable-track { height: 12px; border-radius: 2px; background: var(--strip); box-shadow: 0 0 0 1.5px var(--chalk); }
+#sun::-moz-range-track { height: 12px; border-radius: 2px; background: var(--strip); box-shadow: 0 0 0 1.5px var(--chalk); }
 #sun::-webkit-slider-thumb {
-  -webkit-appearance: none; appearance: none; width: 38px; height: 38px; margin-top: -14px; border-radius: 50%;
-  background: var(--orb); border: 3px solid var(--orb-ring); box-shadow: 0 0 0 3px var(--paper-now, transparent);
+  -webkit-appearance: none; appearance: none; width: 38px; height: 38px; margin-top: -13px; border-radius: 50%;
+  background: var(--orb); border: 3px solid var(--edge); box-shadow: 0 0 0 2px var(--chalk);
 }
-#sun::-moz-range-thumb { width: 32px; height: 32px; border-radius: 50%; background: var(--orb); border: 3px solid var(--orb-ring); }
+#sun::-moz-range-thumb { width: 32px; height: 32px; border-radius: 50%; background: var(--orb); border: 3px solid var(--edge); box-shadow: 0 0 0 2px var(--chalk); }
 #sun:focus-visible { outline: none; }
-#sun:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink); }
-#sun:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink); }
+#sun:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--chalk), 0 0 0 5px var(--edge), 0 0 0 8px var(--chalk); }
+#sun:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--chalk), 0 0 0 5px var(--edge), 0 0 0 8px var(--chalk); }
 #hours { position: absolute; left: 19px; right: 19px; top: 38px; height: 0; font-size: 1.02rem; letter-spacing: .06em; opacity: .7; }
 #hours span { position: absolute; transform: translateX(-50%); white-space: nowrap; padding-top: 7px; }
 #hours span::before { content: ''; position: absolute; left: 50%; top: -6px; width: 1.5px; height: 9px; background: currentColor; }
 #now {
-  position: relative; flex: none; font: inherit; font-size: 1.1rem; letter-spacing: .05em; color: var(--paper); background: var(--ink);
-  border: 0; border-radius: 99px; height: 32px; padding: 0 .9rem; cursor: pointer; white-space: nowrap;
+  position: relative; flex: none; font: inherit; font-size: 1.1rem; letter-spacing: .05em; color: var(--chalk); background: none;
+  border: 0; height: 32px; padding: 0 .1rem; cursor: pointer; white-space: nowrap; opacity: .8;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
 }
-#now::before { content: ''; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }
+#now:hover { opacity: 1; }
+#now::before { content: ''; position: absolute; left: -8px; right: -8px; top: -7px; bottom: -7px; }
+#now:focus-visible { outline-color: var(--chalk); }
 #now[hidden] { display: none; }
 
 @media (max-width: 560px) {
   #says p { font-size: 1.3rem; }
-  #now { font-size: .98rem; padding: 0 .7rem; }
+  #now { font-size: .98rem; }
   #hours { font-size: .92rem; }
 }

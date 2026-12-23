@@ -12,7 +12,7 @@ const RAD = Math.PI / 180;
 
 // ---------- the table's day (an equinox at 45 degrees north, on summer time) ----------
 const LAT = 45 * RAD, NOON = 13, TRUE_AT = 18, SUNRISE = 7, SUNSET = 19;
-const LIT = 19.5, OUT = 25.1, WICK = 0.08;       // candle lit 7:30 pm, out just after 1 am
+const LIT = 19.25, OUT = 25.1, WICK = 0.08;      // candle lit 7:15 pm, out just after 1 am
 
 function sunAt(t) {
   const H = (t - NOON) * 15 * RAD;
@@ -38,7 +38,7 @@ const flameHeight = (hour) => lerp(1, WICK, (hour - LIT) / (OUT - LIT));
 // colour of the light, multiplied over everything
 const TINT = [[0, '#ffffff'], [6.6, '#ffffff'], [7.05, '#f8b9ad'], [7.6, '#ffe3cf'], [8.6, '#fff3e6'], [10.5, '#ffffff'],
   [15.5, '#ffffff'], [17, '#fff3d6'], [18, '#ffe2ae'], [18.6, '#ffc59a'], [18.95, '#f2a59c'], [19.3, '#d9b3c9'], [19.8, '#ffffff'], [24, '#ffffff']];
-const NIGHT = '#1a2052', SOFT = '#8f8cff';
+const NIGHT = '#1a2052';
 const INK = [[0, '#0b0e36'], [6.9, '#3a2c9a'], [8, '#3440c4'], [10, '#2c3ec8'], [15.5, '#2c3ec8'], [17.2, '#2c3ee0'], [18, '#2836e0'], [19, '#3a2ad0'], [19.5, '#0b0e36'], [24, '#0b0e36']];
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 function ramp(stops, t) {
@@ -52,34 +52,33 @@ function ramp(stops, t) {
 // d: desktop design (1440 x 900), p: phone design (390 x 844). x, y where the shadow leaves the thing;
 // r its radius; fs the height of its day shadow; nfs of its night shadow. at: the hour its night line is true.
 const THINGS = [
-  { id: 'napkin', kind: 'napkin', d: { x: 200, y: 356, r: 78 }, p: { x: 58, y: 318, r: 40 } },
-  { id: 'board', kind: 'board', d: { x: 345, y: 672, r: 112 }, p: { x: 96, y: 618, r: 62 } },
-  { id: 'jug', kind: 'jug', d: { x: 318, y: 118, r: 62, fs: 78, nfs: 42 }, p: { x: 76, y: 112, r: 34, fs: 27, nfs: 17 },
-    day: 'Dinner started out as breakfast.', night: 'The dinner of fashionable people would be the supper of rustics.', at: 20 },
-  { id: 'glass', kind: 'glass', d: { x: 590, y: 222, r: 36, fs: 56, nfs: 40 }, p: { x: 150, y: 190, r: 19, fs: 23, nfs: 16 },
-    day: 'Supper is only ever the evening.', night: 'I will come in to him, and will sup with him, and he with me.', at: 21 },
-  { id: 'bowl', kind: 'bowl', d: { x: 420, y: 392, r: 122, fs: 400, nfs: 40 }, p: { x: 112, y: 348, r: 62, fs: 168, nfs: 18 },
-    day: 'sup', soft: 0.34, night: 'One in the morning, 1791. A ball stops for supper.', at: 25 },
-  { id: 'spoon', kind: 'spoon', d: { x: 512, y: 300, r: 8, fs: 38, nfs: 38, rot: 138, len: 150 }, p: { x: 160, y: 300, r: 4, fs: 17, nfs: 16, rot: 138, len: 78 },
-    day: 'It may have begun as the noise: sip, sop, sup.', night: 'He must have a long spoon that must eat with the devil.', at: 23 },
-  { id: 'candle', kind: 'candle', d: { x: 118, y: 548, r: 46, fs: 40 }, p: { x: 40, y: 470, r: 24, fs: 18 },
-    day: 'Old English had sūpan, to sip, to taste.' },
-  { id: 'bread', kind: 'bread', d: { x: 410, y: 660, r: 76, fs: 200 }, p: { x: 90, y: 608, r: 41, fs: 88 }, day: 'sop', soft: 0.46 },
-  { id: 'knife', kind: 'knife', d: { x: 548, y: 744, r: 6, fs: 36, nfs: 42, rot: 196, len: 190 }, p: { x: 160, y: 668, r: 3, fs: 17, nfs: 17, rot: 196, len: 100 },
-    day: 'Late Latin had suppa, sopped bread.', night: 'I have supp’d full with horrors.', at: 24 },
-  { id: 'pepper', kind: 'pepper', d: { x: 700, y: 545, r: 23, fs: 46, nfs: 42 }, p: { x: 176, y: 500, r: 13, fs: 17, nfs: 16 },
-    day: 'Old French made a meal of it: soper.', night: 'Ten o’clock. The supper of Louis XIV is served.', at: 22 },
-  { id: 'salt', kind: 'salt', d: { x: 780, y: 612, r: 23, fs: 56 }, p: { x: 214, y: 548, r: 13, fs: 22 }, day: 'Sup while it is legible.' },
-  { id: 'crumb1', kind: 'crumb', d: { x: 592, y: 640, r: 5, fs: 22 }, p: { x: 190, y: 600, r: 3, fs: 12 }, day: 'sip' },
-  { id: 'crumb2', kind: 'crumb', d: { x: 664, y: 702, r: 4, fs: 20 }, p: { x: 226, y: 632, r: 2.5, fs: 11 }, day: 'soup' },
-  { id: 'crumb3', kind: 'crumb', d: { x: 262, y: 760, r: 4, fs: 16 }, p: { x: 40, y: 700, r: 2.5, fs: 11 } },
+  { id: 'napkin', kind: 'napkin', d: { x: 236, y: 404, r: 78 }, p: { x: 60, y: 332, r: 40 } },
+  { id: 'board', kind: 'board', d: { x: 345, y: 676, r: 108 }, p: { x: 84, y: 474, r: 56 } },
+  { id: 'jug', kind: 'jug', d: { x: 318, y: 118, r: 62, fs: 96 }, p: { x: 70, y: 100, r: 34, fs: 27 }, day: 'Dinner started out as breakfast.' },
+  { id: 'glass', kind: 'glass', d: { x: 590, y: 205, r: 36, fs: 56, nfs: 46 }, p: { x: 140, y: 180, r: 19, fs: 20, nfs: 24 },
+    day: 'Supper never left the evening.', night: 'Ten. Louis XIV sups.', at: 22 },
+  { id: 'bowl', kind: 'bowl', d: { x: 420, y: 392, r: 122, fs: 280 }, p: { x: 112, y: 340, r: 62, fs: 150 }, day: 'sup' },
+  { id: 'spoon', kind: 'spoon', d: { x: 535, y: 305, r: 8, fs: 34, nfs: 34, rot: 143, len: 165 }, p: { x: 158, y: 262, r: 4, fs: 15, nfs: 17, rot: 143, len: 80 },
+    day: 'Some hear the drinking in it: sip, sop, sup.', night: 'He must have a long spoon that must eat with the devil.', at: 23 },
+  { id: 'candle', kind: 'candle', d: { x: 130, y: 560, r: 46, fs: 34 }, p: { x: 44, y: 632, r: 24, fs: 17 },
+    day: 'In Old English you would sūpan: sip, taste.' },
+  { id: 'bread', kind: 'bread', d: { x: 408, y: 668, r: 74, fs: 150 }, p: { x: 92, y: 470, r: 38, fs: 80 }, day: 'sop' },
+  { id: 'knife', kind: 'knife', d: { x: 600, y: 756, r: 6, fs: 34, rot: 184, len: 190 }, p: { x: 150, y: 684, r: 3, fs: 15, rot: 184, len: 100 },
+    day: 'Soup was the bread first: Late Latin suppa.' },
+  { id: 'pepper', kind: 'pepper', d: { x: 740, y: 580, r: 23, fs: 50, nfs: 38 }, p: { x: 112, y: 566, r: 13, fs: 17, nfs: 18 },
+    day: 'Old French made a meal of it: soper.', night: 'The dinner of fashionable people would be the supper of rustics.', at: 20.5 },
+  { id: 'salt', kind: 'salt', d: { x: 860, y: 668, r: 23, fs: 64, nfs: 40 }, p: { x: 176, y: 530, r: 13, fs: 22, nfs: 18 },
+    day: 'Sup while it is legible.', night: 'One in the morning, 1791. A ball stops for supper.', at: 25 },
+  { id: 'crumb1', kind: 'crumb', d: { x: 735, y: 716, r: 5, fs: 20 }, p: { x: 262, y: 458, r: 3, fs: 12 }, day: 'sip' },
+  { id: 'crumb2', kind: 'crumb', d: { x: 1175, y: 722, r: 4, fs: 18 }, p: { x: 300, y: 486, r: 2.5, fs: 11 }, day: 'soup' },
+  { id: 'crumb3', kind: 'crumb', d: { x: 262, y: 770, r: 4 }, p: { x: 250, y: 612, r: 2.5 } },
 ];
 
 // Each drawing is made at radius 1 (or length 1) and scaled. `lit` parts are turned to face the light (+x).
 const DRAW = {
-  napkin: () => ({ fixed: `<g transform="rotate(-7)"><rect x="-.62" y="-1" width="1.24" height="2" fill="#f7f5ee" stroke="#c9cde6" stroke-width=".012"/>
+  napkin: () => ({ fixed: `<g transform="rotate(-7)"><rect x="-.57" y="-.95" width="1.24" height="2" fill="#aeb4d6" opacity=".55"/><rect x="-.62" y="-1" width="1.24" height="2" fill="#fbfaf6" stroke="#b9bfdd" stroke-width=".014"/>
     ${[-.46, -.38, .38, .46].map((x) => `<rect x="${x - .022}" y="-1" width=".044" height="2" fill="#d8432e" opacity=".8"/>`).join('')}
-    <path d="M-.62 .52H.62" stroke="#c9cde6" stroke-width=".014"/></g>` }),
+    <path d="M-.62 .52H.62" stroke="#aeb4d6" stroke-width=".03"/><path d="M-.62 .55H.62" stroke="#fff" stroke-width=".02"/></g>` }),
   board: () => ({ fixed: `<g transform="rotate(8)"><rect x="-1" y="-.7" width="2.18" height="1.4" rx=".12" fill="#d3a465"/>
     <path d="M-.9-.42H1.1M-.9-.1H1.1M-.9.22H1.1M-.9.5H1.1" stroke="#bf8d4d" stroke-width=".022" stroke-dasharray=".5 .08 .9 .12"/>
     <circle cx="1" cy="0" r=".07" fill="#f6f3ea"/></g>` }),
@@ -96,14 +95,13 @@ const DRAW = {
   bowl: () => ({
     fixed: `<circle r="1" fill="#fbfaf5"/><circle r=".965" fill="none" stroke="#1f2a7a" stroke-width=".07"/>
       <circle r=".86" fill="#fbfaf5"/><circle r=".52" fill="none" stroke="#dfdccf" stroke-width=".012"/>
-      <path d="M.905-.3l.06.02.03.07-.05.04-.06-.05Z" fill="#161a3a"/>
 `,
     top: `<g class="soup"><circle r=".7" fill="#eeb33b"/><circle r=".7" fill="none" stroke="#d8962a" stroke-width=".03"/>
       ${[[-.3, -.2, 20], [.1, .34, -50], [-.42, .22, 70], [.3, -.36, 10], [-.05, -.48, -30], [.44, .1, 60], [-.2, .5, 0]].map(([x, y, a]) => `<rect x="${x}" y="${y}" width=".1" height=".035" rx=".017" fill="#3f8a3a" transform="rotate(${a} ${x} ${y})"/>`).join('')}
       ${[[-.12, .1], [.22, -.08], [-.38, -.42], [.05, -.28], [.36, .38]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".075" fill="#e5702a"/><circle cx="${x}" cy="${y}" r=".035" fill="#f08c45"/>`).join('')}</g>`,
     lit: `<circle class="shade" r=".86" fill="#bfc3dc" opacity=".8"/>`, shade: 0.86, over: `<g class="soup"><path d="M-.5-.3A.6.6 0 0 1-.1-.58" fill="none" stroke="#fff3c9" stroke-width=".04" stroke-linecap="round" opacity=".8"/></g>` }),
-  spoon: (o) => ({ fixed: `<g transform="rotate(${o.rot})"><path d="M0-.035L.62-.05L.66.05L0 .035Z" fill="#c3cad1"/><ellipse cx=".82" cy="0" rx=".2" ry=".125" fill="#aeb7c0"/>
-      <ellipse cx=".83" cy="0" rx=".14" ry=".08" fill="#eeb33b" class="soup"/><path d="M.03 0H.6" stroke="#eef1f4" stroke-width=".018"/></g>`, long: true }),
+  spoon: (o) => ({ fixed: `<g transform="rotate(${o.rot})"><path d="M0-.035L.62-.05L.66.05L0 .035Z" fill="#c3cad1"/><ellipse cx=".82" cy="0" rx=".2" ry=".125" fill="#c3cad1"/>
+      <ellipse cx=".835" cy=".01" rx=".15" ry=".085" fill="#9aa5b0"/><path d="M.7-.05Q.8-.1 .92-.06" fill="none" stroke="#f4f6f8" stroke-width=".02" stroke-linecap="round"/><path d="M.03 0H.6" stroke="#eef1f4" stroke-width=".018"/></g>`, long: true }),
   candle: () => ({
     fixed: `<g transform="rotate(140)"><circle cx="1.12" r=".3" fill="none" stroke="#1f2a7a" stroke-width=".16"/></g>
       <circle r="1" fill="#1f2a7a"/><circle r=".9" fill="none" stroke="#fbfaf5" stroke-width=".035"/><circle r=".52" fill="#18205f"/>
@@ -146,6 +144,9 @@ const ring = el('path', { 'fill-rule': 'evenodd', fill: '#dba56a' }, gLight);
 const pool = el('circle', { fill: '#ffe6a6' }, gLight);
 const flame = el('g', { id: 'flame' });
 flame.innerHTML = '<circle r="1" fill="#ff9d2e"/><circle r=".62" fill="#fff4bf"/>';
+const gMoon = el('g', { id: 'moon', fill: '#a9b1ff' });
+const moonText = el('text', {}, gMoon);
+moonText.textContent = 'supperless';
 
 for (const o of THINGS) {
   const art = DRAW[o.kind](o.d);
@@ -154,7 +155,6 @@ for (const o of THINGS) {
     o.root = art.long ? null : el('circle', {}, gShadows);
     if (o.day) { o.dayText = el('text', {}, gShadows); o.dayText.textContent = o.day; }
     if (o.night) { o.nightText = el('text', {}, gShadows); o.nightText.textContent = o.night; }
-    else if (o.kind !== 'candle') o.wedge = el('path', {}, gShadows);
   }
   o.g = el('g', { class: `thing ${o.kind}` }, gThings);
   if (art.shade) el('clipPath', { id: `clip-${o.id}` }, defs).innerHTML = `<circle r="${art.shade}"/>`;
@@ -164,7 +164,7 @@ for (const o of THINGS) {
 }
 const soups = [...svg.querySelectorAll('.soup')];
 
-let W = 0, H = 0, S = 1, phone = false, candle = null;
+let W = 0, H = 0, S = 1, phone = false, candle = null, moon = null;
 function layout() {
   W = innerWidth; H = innerHeight;
   phone = W / H < 0.82;
@@ -172,6 +172,7 @@ function layout() {
   S = Math.min(W / D.w, H / D.h);
   const ox = phone ? (W - D.w * S) / 2 : Math.max(0, (W - D.w * S) * 0.3), oy = (H - D.h * S) / 2;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const floor = H - $('#dial').offsetHeight;
   for (const r of [cloth, sunTint]) { r.setAttribute('width', W); r.setAttribute('height', H); }
   let lines = '';
   const gap = (phone ? 104 : 132) * S, w = Math.max(1.2, 2.2 * S);
@@ -182,19 +183,33 @@ function layout() {
     Object.assign(o, { x: ox + k.x * S, y: oy + k.y * S, r: k.r * S, fs: (k.fs || 0) * S, nfs: (k.nfs || 0) * S });
     const size = o.art.long ? k.len * S : o.r;
     o.g.setAttribute('transform', `translate(${o.x} ${o.y}) scale(${size})`);
-    o.pad = o.art.long ? o.r : o.r * 1.28 + Math.max(3, o.fs * 0.1);
+    o.gap = o.art.long ? 0 : o.r * 0.28 + Math.max(3, o.fs * 0.1);
     if (o.dayText) { o.dayText.setAttribute('font-size', o.fs); o.dayText.setAttribute('dy', o.fs * 0.35); o.dayLen = o.dayText.getComputedTextLength(); }
-    if (o.nightText) { o.nightText.setAttribute('font-size', o.nfs); o.nightText.setAttribute('dy', o.nfs * 0.35); o.nightLen = o.nightText.getComputedTextLength(); }
     if (o.root) o.root.setAttribute('r', o.r);
   }
   candle = THINGS.find((o) => o.kind === 'candle');
   for (const o of THINGS) {
     o.dist = Math.hypot(o.x - candle.x, o.y - candle.y);
     o.away = Math.atan2(o.y - candle.y, o.x - candle.x) / RAD;
-    // the height that makes this thing's night line its written length at its hour
-    if (o.nightText) o.tall = o.nightLen * flameHeight(o.at) / (o.dist + o.pad + o.nightLen);
-    else o.tall = { crumb: 0.03, bread: 0.2, salt: 0.24 }[o.kind] ?? 0.2;
+    if (o.nightText) {
+      // shrink the line until it fits between the thing and the edge of the table
+      o.npad = o.art.long ? o.r : o.r * 1.28 + Math.max(3, o.nfs * 0.1);
+      const c = Math.cos(o.away * RAD), n = Math.sin(o.away * RAD), x0 = o.x + c * o.npad, y0 = o.y + n * o.npad, m = 12 * S;
+      const room = Math.min(c > 0 ? (W - m - x0) / c : c < 0 ? (m - x0) / c : 1e6, n > 0 ? (floor - m - y0) / n : n < 0 ? (m - y0) / n : 1e6);
+      o.nightText.setAttribute('font-size', o.nfs);
+      const full = o.nightText.getComputedTextLength(), size = o.nfs * Math.min(1, Math.max(room, 40) / full);
+      o.nightText.setAttribute('font-size', size); o.nightText.setAttribute('dy', size * 0.35);
+      o.nightLen = o.nightText.getComputedTextLength();
+      // the height that makes this thing's night line its written length at its hour
+      o.tall = o.nightLen * flameHeight(o.at) / (o.dist + o.npad + o.nightLen);
+    }
+    else o.tall = 0.2;
   }
+  const bowl = THINGS.find((o) => o.kind === 'bowl');
+  moonText.setAttribute('font-size', bowl.fs * 0.62);
+  const mfull = moonText.getComputedTextLength(), msize = bowl.fs * 0.62 * Math.min(1, (W - bowl.x - bowl.r * 1.5 - 16 * S) / mfull);
+  moonText.setAttribute('font-size', msize); moonText.setAttribute('dy', msize * 0.35);
+  moon = { x: bowl.x, y: bowl.y, r: bowl.r, pad: bowl.r * 1.28 + msize * 0.1 };
 }
 
 // ---------- draw one moment ----------
@@ -213,20 +228,20 @@ function render(t) {
       o.shade.setAttribute('opacity', day.up > 0.05 || cd.on > 0.5 ? 0.8 : 0);
       o.shade.setAttribute('transform', `translate(${(1.72 - 0.95 * low) * o.art.shade} 0)`);
     }
-    if (!o.dayText && !o.nightText && !o.wedge) continue;
+    if (!o.root && !o.dayText && !o.nightText) continue;
     // by the sun
     const far = clamp(1 - (day.len - 5) / 12);
-    const a = day.up * (o.soft ? 0.6 : 0.88) * (0.35 + 0.65 * far);
+    const a = day.up * 0.88 * (0.35 + 0.65 * far), hug = clamp(day.len * 1.6);
     if (o.dayText) {
-      o.dayText.setAttribute('fill', o.soft ? SOFT : ink);
+      o.dayText.setAttribute('fill', ink);
       o.dayText.setAttribute('opacity', a);
-      o.dayText.setAttribute('transform', `translate(${o.x} ${o.y}) rotate(${-day.deg}) translate(${o.pad} 0) scale(${Math.max(day.len, 0.001)} 1)`);
+      o.dayText.setAttribute('transform', `translate(${o.x} ${o.y}) rotate(${-day.deg}) translate(${o.r + o.gap * hug} 0) scale(${Math.max(day.len, 0.001)} 1)`);
     }
     // by the candle
     let reach = 0, na = 0;
     if (cd.on > 0 && o !== candle) {
       const gapH = cd.h - o.tall;
-      reach = gapH > 0.004 ? (o.dist + o.pad) * o.tall / gapH : 1e5;
+      reach = gapH > 0.004 ? (o.dist + (o.npad ?? o.r)) * o.tall / gapH : 1e5;
       na = cd.on * 0.9;
     }
     const nd = wobble ? Math.atan2(o.y - cy, o.x - cx) / RAD : o.away;
@@ -234,30 +249,28 @@ function render(t) {
       const k = reach / o.nightLen;
       o.nightText.setAttribute('fill', '#0b0e36');
       o.nightText.setAttribute('opacity', na * clamp(1 - (k - 4) / 9));
-      o.nightText.setAttribute('transform', `translate(${o.x} ${o.y}) rotate(${nd}) translate(${o.pad} 0) scale(${Math.max(Math.min(k, 60), 0.001)} 1)`);
-    }
-    if (o.wedge) {
-      const L = Math.min(reach, 4000), f = (o.dist + L) / Math.max(o.dist, 1);
-      o.wedge.setAttribute('fill', '#0b0e36');
-      o.wedge.setAttribute('opacity', na * 0.5);
-      o.wedge.setAttribute('d', `M0 ${-o.r}L${L} ${-o.r * f}L${L} ${o.r * f}L0 ${o.r}Z`);
-      o.wedge.setAttribute('transform', `translate(${o.x} ${o.y}) rotate(${nd})`);
+      o.nightText.setAttribute('transform', `translate(${o.x} ${o.y}) rotate(${nd}) translate(${o.npad} 0) scale(${Math.max(Math.min(k, 60), 0.001)} 1)`);
     }
     if (o.root) {
       // the solid foot of the shadow, where it leaves the thing
-      const byDay = a > 0.01, off = byDay ? Math.min(o.r * 0.28, day.len * o.r) : Math.min(o.r * 0.28, reach);
+      const byDay = a > 0.01, off = byDay ? o.r * 0.28 * hug : Math.min(o.r * 0.28, reach);
       const dir = (byDay ? -day.deg : nd) * RAD;
       o.root.setAttribute('cx', o.x + Math.cos(dir) * off); o.root.setAttribute('cy', o.y + Math.sin(dir) * off);
-      o.root.setAttribute('fill', byDay ? (o.soft ? SOFT : ink) : '#0b0e36');
+      o.root.setAttribute('fill', byDay ? ink : '#0b0e36');
       o.root.setAttribute('opacity', byDay ? a : na);
     }
   }
+  // in the small hours the moon gives the empty bowl one faint word
+  const n = afterNoon(t), moonUp = n >= OUT ? Math.min(smooth(OUT, OUT + 0.5, n), 1 - smooth(29.9, 30.6, n)) : 0;
+  const md = lerp(7, -9, clamp((n - OUT) / (30.6 - OUT)));
+  gMoon.setAttribute('opacity', moonUp * 0.42);
+  moonText.setAttribute('transform', `translate(${moon.x} ${moon.y}) rotate(${md}) translate(${moon.pad} 0)`);
   // soup is served at five and gone by seven
   const soup = Math.min(smooth(16.9, 17, t), 1 - smooth(18.3, 19, t));
   for (const s of soups) s.setAttribute('opacity', soup);
 
   // the light itself
-  const R1 = (phone ? 330 : 700) * S * (0.64 + 0.36 * cd.h) * cd.on * (1 + wobble * 0.01);
+  const R1 = (phone ? 330 : 700) * S * (0.8 + 0.2 * cd.h) * cd.on * (1 + wobble * 0.01);
   const R2 = R1 * 1.5, R3 = R1 * 2.05;
   const circle = (r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
   const sunCol = ramp(TINT, t), dark = Math.max(1 - smooth(6.3, 7.05, t), smooth(18.95, 19.7, t));
@@ -288,19 +301,19 @@ function clockText(t) {
 }
 function mottoText(t) {
   const n = afterNoon(t);
-  if (n >= LIT && n < OUT) return 'By candle, one line at a time.';
+  if (n >= LIT && n < OUT) return n < 20.2 ? 'The candle is lit.' : n < 24.6 ? 'By candle. The lines take turns.' : 'The candle is low.';
   if (t >= SUNSET && n < LIT) return 'Between lights.';
-  if (t < SUNRISE - 0.5) return 'Supperless. First light at seven.';
+  if (t < SUNRISE - 0.5) return 'By the moon. First light at seven.';
   if (t < SUNRISE) return 'First light.';
   if (t < 10.5) return 'Morning. It reads from the other chair.';
   if (t >= 18.4) return 'Last light.';
   if (t >= 17.6) return 'Supper.';
   const left = Math.round((TRUE_AT - t) * 60), h = Math.floor(left / 60), m = left % 60;
   const wait = `Supper in ${h ? `${h} h ` : ''}${m} min.`;
-  return t < 15.5 ? `Dinner’s light. It says very little. ${wait}` : `Long enough to make out. ${wait}`;
+  return t < 14.5 ? `Dinner’s light. It says very little. ${wait}` : t < 16.75 ? `Lengthening. ${wait}` : `Long enough to make out. ${wait}`;
 }
 
-const STRIP = [[4, '#1a2052'], [6.4, '#1a2052'], [7, '#f08a7a'], [8, '#ffd66b'], [13, '#fff3b0'], [17, '#ffd66b'], [18, '#ff9a3d'], [19, '#e0507a'], [19.5, '#5560b0'], [20, '#2a3168'], [25, '#2a3168'], [25.2, '#0e1238'], [28, '#0e1238']];
+const STRIP = [[4, '#0a0d2c'], [6.4, '#0a0d2c'], [7, '#f08a7a'], [8, '#ffd66b'], [13, '#fff3b0'], [17, '#ffd66b'], [18, '#ff9a3d'], [19, '#e0507a'], [19.25, '#5560b0'], [19.6, '#3a4288'], [25, '#3a4288'], [25.2, '#0a0d2c'], [28, '#0a0d2c']];
 document.documentElement.style.setProperty('--strip', `linear-gradient(90deg, ${STRIP.map(([h, c]) => `${c} ${((h - 4) / 24 * 100).toFixed(2)}%`).join(', ')})`);
 
 let lastMotto = '';
@@ -312,12 +325,11 @@ function show() {
   clockEl.textContent = c;
   if (m !== lastMotto) { mottoEl.textContent = m; lastMotto = m; }
   sunInput.setAttribute('aria-valuetext', `${c}. ${m}`);
-  const cd = candleAt(t), dark = t < SUNRISE - 0.4 || t >= SUNSET + 0.3;
+  const cd = candleAt(t), dark = t < SUNRISE - 0.4 || t >= SUNSET + 0.25;
   const root = document.documentElement.style;
   root.setProperty('--ink', dark ? '#f3e9c8' : '#1c2468');
   root.setProperty('--paper', dark ? '#141a45' : '#f6f3ea');
   root.setProperty('--orb', cd.on ? '#ffb53a' : dark ? '#c9d0f2' : t > 17.3 ? '#ff8a2e' : '#ffd23e');
-  root.setProperty('--orb-ring', dark ? '#f3e9c8' : '#1c2468');
   const away = Math.abs(offset) > 1 / 60;
   nowBtn.hidden = !away;
   if (away) nowBtn.textContent = `back to ${clockText(realHours())}`;
@@ -329,6 +341,7 @@ sunInput.addEventListener('pointerdown', () => { dragging = true; });
 addEventListener('pointerup', () => { dragging = false; });
 const nudge = (minutes) => { offset += minutes / 60; show(); };
 addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { $('#plain').open = false; return; }
   if (e.target.closest?.('#plain') || e.metaKey || e.ctrlKey || e.altKey) return;
   const step = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 60, PageDown: -60 }[e.key];
   if (step) { e.preventDefault(); nudge(e.shiftKey ? Math.sign(step) : step); }
