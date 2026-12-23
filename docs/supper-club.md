@@ -1,6 +1,6 @@
 # Supper Club
 
-A 1997 home page for Nadine's Second Saturday Supper Club. The table is still set for ten, every dish on the sign-up sheet is hers, and the guest book, oldest first, empties the chairs as you read it.
+A 1997 home page for Nadine's Second Saturday Supper Club. The table is still set for ten (it opens on the present, not on the full table of 1997), every dish on the sign-up sheet is hers, and the guest book, oldest first, empties the chairs as you read it.
 
 ## What to try
 
@@ -16,6 +16,8 @@ A 1997 home page for Nadine's Second Saturday Supper Club. The table is still se
 - The table is the instrument: it follows the reading position, without hijacking scroll.
 - Dates follow the visitor's calendar, so the last entry is always last month and the next supper is always ahead.
 - You take the chair of whoever used to bring that dish.
+- The caption under the table is in Nadine's voice and says that reading sets the table back.
+- The last thing on the page is the card by the door.
 
 ## What it could grow into
 
@@ -26,9 +28,8 @@ A 1997 home page for Nadine's Second Saturday Supper Club. The table is still se
 
 ## Unfinished
 
-- Pixel art is serviceable, not final; dishes are the weakest.
-- A first-time critique argued for opening on a full 1997 table and holding back the sheet. Not done: it risks the loss arriving too late. Open question for review.
-- On a phone the pinned table takes about a third of the screen.
+- Pixel art is serviceable, not final.
+- On a phone the pinned table is still about a quarter of the screen.
 - Judged from screenshots only; motion (chair arriving, steam) has not been watched by a person. Not tried with a screen reader or on a real phone.
 - Without JavaScript the story and sheet read fine, but there is no drawn table or signup.
 

@@ -13,7 +13,6 @@
   const fmt = (d, o) => d.toLocaleDateString('en-US', o);
   $('#nextdate').textContent = +next === +today ? 'TONIGHT' : fmt(next, { weekday: 'short', month: 'long', day: 'numeric' });
   $('#lastdate').textContent = fmt(last, { month: 'short', day: 'numeric', year: 'numeric' });
-  $('#lastdate').closest('li').dataset.label = fmt(last, { month: 'long', year: 'numeric' });
   // every month between then and last month, one short line each
   const extra = { '2019-12': ' Snow.', '2021-2': ' Ice. Used candles.', '2022-11': ' Made the pie.', '2024-6': ' Window open.' };
   const run = document.createElement('ul');
@@ -64,12 +63,15 @@
     const seat = !row && you ? { seat: DISH[you.dish][0], name: you.name } : null;
     window.supperTable.set({ gone: new Set(goneList.split(',')), you: seat, lit: !!seat }, slide);
     const when = row ? row.dataset.label : '';
-    cap.textContent = row ? `${when[0].toUpperCase()}${when.slice(1)}` : (seat ? `${seat.name === 'You' ? "You're" : `${seat.name} is`} coming ${fmt(next, { month: 'long', day: 'numeric' })}.` : 'Come on in.');
+    cap.textContent = row ? (row === rows[rows.length - 1] ? 'Last month' : row.classList.contains('fold') ? 'All the months since' : `Back in ${when}`) : (seat ? `${seat.name === 'You' ? "You're" : `${seat.name} is`} coming ${fmt(next, { month: 'long', day: 'numeric' })}.` : "Read the book. I'll set it like it was.");
   }
   let queued = false;
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(false); }); } };
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue);
+  // keep jumps and focused fields clear of the pinned table
+  const clear = () => { document.documentElement.style.scrollPaddingTop = innerWidth >= 1000 ? '' : `${Math.ceil(aside.getBoundingClientRect().height) + 8}px`; };
+  addEventListener('resize', clear);
 
   // The sheet and the book
   const form = $('#form');
@@ -157,4 +159,5 @@
 
   paint(false);
   render(false);
+  clear();
 })();

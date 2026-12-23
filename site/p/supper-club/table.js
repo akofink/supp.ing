@@ -4,6 +4,8 @@
   const g = canvas.getContext('2d');
   const cardBox = document.getElementById('cards');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = matchMedia('(max-width: 999px)');
+  const view = () => (narrow.matches ? { top: 20, h: 118, hug: 4 } : { top: 0, h: 160, hug: 0 });
   const R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
   // filled ellipse made of whole pixel rows, so edges stay crisp
   const O = (c, cx, cy, rx, ry) => {
@@ -169,25 +171,41 @@
   }
 
   function dishes() {
-    // lime salad
-    O('#fff', 66, 74, 9, 7); O('#2f9e2f', 66, 73, 6, 5); O('#7ee05c', 65, 71, 3, 2); R('#e8ffd8', 64, 70, 2, 1);
+    // lime gelatin ring: fluted sides, a glossy top, cottage cheese and a cherry in the middle
+    O('#8f96a6', 69, 78, 13, 7); O('#fff', 69, 77, 13, 7);
+    O('#14661c', 69, 76, 11, 6);
+    for (let x = 58; x <= 80; x++) { const d = Math.round(6 * Math.sqrt(Math.max(0, 1 - ((x - 69) / 11.4) ** 2))); R((x % 4) < 2 ? '#2b9a2f' : '#14661c', x, 71, 1, 5 + d); }
+    O('#55d23f', 69, 71, 11, 5); O('#8cf06a', 68, 70, 8, 3); O('#1f7d26', 69, 71, 4, 2); O('#fdfdf6', 69, 70, 3, 2);
+    O('#d5122f', 69, 68, 1, 1); R('#ffb3bd', 68, 67, 1, 1);
+    for (const [x, y, w] of [[60, 70, 3], [62, 68, 4], [75, 73, 3], [60, 74, 1], [78, 71, 1]]) R('#eaffdc', x, y, w, 1);
     // coffee percolator: tall body, knob, spout, handle
     R('#4a5160', 62, 84, 10, 12); R('#c3cbd8', 63, 85, 8, 10); R('#eef2f8', 64, 85, 2, 10); R('#4a5160', 63, 83, 8, 2); R('#111', 66, 80, 2, 3);
     for (const [x, y] of [[61, 90], [60, 89], [59, 88], [58, 87], [57, 86]]) R('#4a5160', x, y, 2, 2);
     R('#111', 72, 86, 4, 2); R('#111', 74, 86, 2, 8); R('#111', 72, 92, 4, 2);
-    // ham
-    O('#cfd3dc', 87, 88, 11, 7); O('#8d3b2a', 87, 86, 8, 6); O('#d9776a', 90, 86, 4, 4); R('#f6e7d8', 77, 85, 3, 3);
+    // glazed ham on the bone, scored and cloved, with two slices off the end
+    O('#8f96a6', 97, 91, 18, 7); O('#eef0f6', 97, 90, 18, 7);
+    R('#fff6e0', 77, 85, 7, 3); O('#fff6e0', 77, 84, 1, 1); O('#fff6e0', 77, 88, 1, 1);
+    O('#7a2c10', 84, 87, 4, 4); O('#7a2c10', 93, 86, 10, 8); O('#c4601f', 84, 86, 3, 3); O('#c4601f', 93, 85, 9, 7); O('#ef9a45', 91, 82, 5, 3);
+    for (let y = -5; y <= 5; y++) for (let x = -7; x <= 7; x++) if ((x * x) / 56 + (y * y) / 30 < 1 && ((x + y + 40) % 6 === 0 || (x - y + 40) % 6 === 0)) R('#9c431a', 93 + x, 85 + y, 1, 1);
+    for (const [x, y] of [[92, 84], [96, 87], [89, 87]]) R('#3a1204', x, y, 1, 1);
+    R('#ffe0b0', 89, 80, 3, 1);
+    for (const x of [106, 110]) { O('#7a2c10', x, 89, 3, 5); O('#f7e3d2', x, 88, 3, 5); O('#ee8f86', x, 88, 2, 4); R('#fff', x, 89, 1, 1); }
     // rolls: six buns on a blue napkin in a basket
     R('#8a5a24', 90, 64, 23, 16); R('#4866bb', 92, 66, 19, 12);
     for (const x of [95, 101, 107]) for (const y of [69, 74]) { O('#b86f24', x, y, 3, 2); O('#eeb560', x, y - 1, 2, 1); R('#ffe0a0', x - 1, y - 2, 2, 1); }
     // chicken and noodles, the big pot
-    R('#1d2c5c', 104, 85, 6, 3); R('#1d2c5c', 130, 85, 6, 3);
-    O('#24387a', 120, 86, 13, 10); O('#4866bb', 120, 84, 12, 8); O('#e9c25a', 120, 84, 9, 6);
-    for (const [x, y] of [[115, 82], [121, 80], [124, 86], [117, 88], [120, 84]]) R('#fbe9a8', x, y, 4, 1);
-    for (const [x, y] of [[118, 83], [124, 81], [114, 86]]) R('#fff6de', x, y, 2, 2);
-    // bean pot with two ears, full of beans
-    R('#4a2512', 129, 70, 4, 4); R('#4a2512', 148, 70, 4, 4); O('#7a4522', 140, 72, 10, 8); O('#3c1d0e', 140, 71, 8, 6);
-    for (let y = 67; y <= 74; y += 3) for (let x = 135; x <= 144; x += 3) { R('#c8692f', x + (y % 2), y, 2, 2); R('#eda36a', x + (y % 2), y, 1, 1); }
+    R('#1d2c5c', 110, 85, 6, 3); R('#1d2c5c', 136, 85, 6, 3);
+    O('#24387a', 126, 86, 13, 10); O('#4866bb', 126, 84, 12, 8); O('#e9c25a', 126, 84, 9, 6);
+    for (const [x, y] of [[121, 82], [127, 80], [130, 86], [123, 88], [126, 84]]) R('#fbe9a8', x, y, 4, 1);
+    for (const [x, y] of [[124, 83], [130, 81], [120, 86]]) R('#fff6de', x, y, 2, 2);
+    // baked beans: a two-eared crock full to the rim, wooden spoon standing in it
+    O('#3a1a0a', 141, 75, 11, 8); O('#7b3f1c', 141, 74, 10, 7); R('#b06a36', 133, 73, 2, 5);
+    R('#4a2512', 127, 71, 5, 4); R('#4a2512', 151, 71, 5, 4);
+    O('#c98a52', 141, 71, 11, 7); O('#3f1605', 141, 71, 9, 5);
+    for (const [x, y] of [[135, 68], [140, 67], [145, 68], [133, 71], [138, 71], [143, 71], [147, 71], [136, 74], [141, 74], [145, 74]]) {
+      R('#c4561f', x, y, 4, 2); R('#c4561f', x + 1, y + 2, 2, 1); R('#f29a5c', x + 1, y, 2, 1);
+    }
+    for (let i = 0; i < 8; i++) R('#e9c48a', 146 + i, 69 - i, 2, 2);
     // scalloped potatoes: overlapping browned slices in an oblong dish
     R('#f4f6fb', 139, 82, 27, 14); R('#2c4a9c', 141, 84, 23, 10);
     for (let y = 85; y <= 90; y += 4) for (let x = 144; x <= 160; x += 4) { O('#c98a2b', x, y + 1, 3, 3); O('#ffe08a', x - 1, y + 1, 2, 2); }
@@ -198,18 +216,27 @@
   function steam() {
     const f = still.matches ? 1 : frame;
     g.fillStyle = 'rgba(255,255,255,.75)';
-    for (const [sx, sy] of [[116, 77], [123, 75], [66, 81]]) {
+    for (const [sx, sy] of [[122, 77], [129, 75], [66, 80]]) {
       for (let i = 0; i < 4; i++) g.fillRect(sx + [0, 1, 0, -1][(i + f) % 4], sy - i * 3, 1, 2);
     }
   }
 
+  const seated = () => {
+    const { hug } = view();
+    return SEATS.map(([n, x, y, side, ...rest]) => [n, x, y + (side === 'n' ? hug : side === 's' ? -hug : 0), side, ...rest]);
+  };
+
   function draw() {
+    const { top, h } = view();
+    if (canvas.height !== h) canvas.height = h;
+    g.setTransform(1, 0, 0, 1, 0, -top);
+    const seats = seated();
     room();
-    SEATS.forEach(chair);
+    seats.forEach(chair);
     cloth();
     SEATS.forEach(place);
     dishes();
-    SEATS.forEach((s) => {
+    seats.forEach((s) => {
       const [name, x, y, side, shirt, hair] = s;
       if (state.you && state.you.seat === name) {
         const [dx, dy] = OUT[side];
@@ -220,17 +247,27 @@
     steam();
   }
 
-  const POS = (side, x) => ({ w: [23, 103], e: [213, 103], n: [x, 15], s: [x, 147] })[side];
-  const cards = SEATS.map(([name, x, , side]) => {
+  const POS = (side, x, compact) => ({
+    w: [23, compact ? 101 : 103], e: [217, compact ? 101 : 103],
+    n: [x, compact ? 25 : 15], s: [x, compact ? 132 : 147],
+  })[side];
+  const cards = SEATS.map(([name]) => {
     const el = document.createElement('span');
     el.className = 'card';
-    const [cx, cy] = POS(side, x);
-    el.style.left = `${(cx / 240) * 100}%`;
-    el.style.top = `${(cy / 160) * 100}%`;
     el.textContent = name;
     cardBox.append(el);
     return el;
   });
+  function placeCards() {
+    const { top, h } = view();
+    SEATS.forEach(([, x, , side], i) => {
+      const [cx, cy] = POS(side, x, narrow.matches);
+      cards[i].style.left = `${(cx / 240) * 100}%`;
+      cards[i].style.top = `${((cy - top) / h) * 100}%`;
+    });
+  }
+  placeCards();
+  narrow.addEventListener('change', () => { placeCards(); draw(); });
 
   let anim = 0;
   window.supperTable = {
