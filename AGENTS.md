@@ -15,6 +15,8 @@ Browser tooling setup: `npm i --prefix tmp/tooling playwright@1.66.1`.
 
 - https://supp.ing is served by GitHub Pages from `public/` only. `site/` and the prototypes are never deployed. `www.supp.ing` redirects to the apex.
 - A push to `main` that changes `public/` (or the workflow) deploys through `.github/workflows/pages.yml`. It can also be run by hand: `gh workflow run pages.yml`.
+- DNS is at Cloudflare, with the web records proxied, SSL/TLS mode Full and Always Use HTTPS on. Keep the mode off Full (strict) unless GitHub's certificate renewal behind the proxy is known to work, and never use Flexible. Cloudflare Web Analytics stays off: the site has no tracker.
+- Cloudflare does not cache the HTML, so a deploy shows within about 10 minutes (GitHub's `max-age=600`). Other assets can stay in a visitor's browser for 4 hours, so give a changed asset a new file name.
 - Roll back with `git revert <commit>` and push.
 - To take the site down, delete the Pages site and its web DNS records together, so that no record is left pointing at GitHub. Do not touch the mail records.
 - A prototype goes live only when the repository owner chooses it. Its files are then copied into `public/` in their own commit.
