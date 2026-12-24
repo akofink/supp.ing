@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>One mouth · supp.ing</title>
-<meta name="description" content="Perform a sip, a sup or a slurp, and take home the score.">
+<meta name="description" content="Perform a sip, a sup or a slurp. Hear it said back, keep the poster, send it to someone.">
 <meta name="theme-color" content="#2334bd">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 16Q9 5 16 11Q23 5 30 16Q23 29 16 27Q9 29 2 16Z' fill='%23ff5a67'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=44b52f56">
-<script type="module" src="main.js?v=44b52f56"></script>
+<link rel="stylesheet" href="page.css?v=d443c574">
+<script type="module" src="play.js?v=d443c574"></script>
 <noscript><style>
   body { display: block; height: auto; overflow: auto; -webkit-user-select: text; user-select: text; }
-  #stage, #hint, #score, header button { display: none; }
+  #stage, #bar, #score, header button { display: none; }
   .story { max-width: 32em; margin: 0 auto; padding: 1.5rem; font-size: 1.25rem; line-height: 1.45; }
   .story h1 { font-size: 3rem; line-height: 1; }
   .story p { margin-top: 1rem; }
@@ -20,8 +20,7 @@
 <body>
 <header>
   <a href="../../" aria-label="Back to all the starting points">← all</a>
-  <button id="rinse" type="button" disabled>rinse</button>
-  <button id="keep" type="button" disabled>keep score</button>
+  <button id="rinse" type="button" disabled>swallow</button>
   <button id="sound" type="button" aria-pressed="false">sound off</button>
 </header>
 
@@ -32,14 +31,41 @@
     <details><summary>keys</summary>Hold S, add I, A, O or U (O and U together for soup), then let go. Arrows bend the shape. R slurps.</details>
     <p class="touch">Two thumbs, one on each corner.</p>
   </div>
+  <div id="gift" hidden>
+    <h2>Someone sent you <span id="gift-count">mouthfuls</span>.</h2>
+    <p><button id="hear" type="button">hear them</button> <button id="watch" type="button">watch without sound</button></p>
+    <p class="after">Then answer with your own, and send those back.</p>
+  </div>
   <div id="words" role="list"></div>
 </main>
 
-<p id="hint" aria-hidden="true"></p>
+<div id="bar">
+  <p id="hint" aria-hidden="true"></p>
+  <div id="tools" hidden>
+    <button id="recite" type="button">say it back</button>
+    <button id="chorus" type="button">all at once</button>
+    <button id="send" type="button">send</button>
+    <button id="keep" type="button">poster</button>
+  </div>
+</div>
 
 <svg id="stage" tabindex="0" role="application" aria-label="A closed mouth with a spoonful of soup. Hold S or Space to draw in, press I, A, O or U or the down arrow to open, and release to close the lips."></svg>
 
 <p id="say" class="sr" aria-live="polite"></p>
+
+<dialog id="sheet" aria-label="Your score as a poster">
+  <img id="picture" alt="">
+  <form method="dialog"><a id="save" download="my-mouthfuls.png">save picture</a> <button>close</button></form>
+</dialog>
+
+<dialog id="post" aria-labelledby="post-title">
+  <h2 id="post-title">Send your mouthfuls.</h2>
+  <div id="cargo" aria-hidden="true"></div>
+  <p>Whoever opens this link gets a mouth that says them. The link holds only the shapes your mouth made.</p>
+  <input id="link" readonly aria-label="The link">
+  <p id="sent" role="status"></p>
+  <form method="dialog"><button id="copy" type="button" autofocus>copy link</button> <button>close</button></form>
+</dialog>
 
 <noscript>
   <article class="story">
@@ -48,7 +74,7 @@
     <p>Sip, sop, sup and soup all have to do with taking in or soaking up liquid. Some of them look like relations, and some writers suspect that the sounds echo drinking.</p>
     <p>Old English had the verb <i>sūpan</i>, to sip, drink or taste. A related Germanic word seems to have travelled through late Latin into French, and English later took its soup and its supper from the French.</p>
     <p>So a supper starts with something you do with your mouth.</p>
-    <p>With scripts switched on, this page lets you perform the word and keep a score of your own mouthfuls.</p>
+    <p>With scripts switched on, this page lets you perform the word, hear your mouthfuls said back, keep them as a poster and send them to someone.</p>
   </article>
 </noscript>
 </body>

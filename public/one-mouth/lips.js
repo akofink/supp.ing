@@ -1,14 +1,51 @@
 // The mouth and its spoon, drawn from a few numbers. Units are its own; centre is 0,0.
-import { el } from './glyphs.js?v=44b52f56';
+import { el } from './glyphs.js?v=d443c574';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const f = (n) => Math.round(n * 10) / 10;
 
 export const halfWidth = (spread) => lerp(120, 320, spread);
 
-export function createMouth(parent) {
+// The lips and the opening between them, as path data.
+export function outline(spread, open, hiss = 0, bunch = 0) {
+  const W = halfWidth(spread) * (1 - bunch * .12);
+  const pucker = Math.min(1, 1 - spread + bunch * .5);
+  const jaw = open * 190;
+  const hu = hiss * 17 + jaw * 0.62;          // aperture above the middle
+  const hl = hiss * 17 + jaw * 1.05;          // and below
+  const tu = lerp(62, 104, pucker) * (1 - open * .28) * (1 + bunch * .35);
+  const tl = lerp(84, 138, pucker) * (1 - open * .24) * (1 + bunch * .3);
+  const a = W * lerp(.86, .7, pucker);
+  const parted = Math.min(1, hu / 22);
+  const ax = parted * a + (1 - parted) * W * .93;
+  const k = lerp(.5, .72, pucker);
+  const cy = -(1 - open) * lerp(0, 16, spread);
+
+  // outer outline, with a bow on top
+  const top = -(hu + tu), low = hl + tl;
+  const bow = `M${f(-W)} ${f(cy)}` +
+    `C${f(-W * .74)} ${f(top * .46)} ${f(-W * .5)} ${f(top)} ${f(-W * .22)} ${f(top)}` +
+    `C${f(-W * .11)} ${f(top)} ${f(-W * .06)} ${f(top + tu * .26)} 0 ${f(top + tu * .26)}` +
+    `C${f(W * .06)} ${f(top + tu * .26)} ${f(W * .11)} ${f(top)} ${f(W * .22)} ${f(top)}` +
+    `C${f(W * .5)} ${f(top)} ${f(W * .74)} ${f(top * .46)} ${f(W)} ${f(cy)}`;
+  const outer = bow +
+    `C${f(W * .8)} ${f(low * .78)} ${f(W * .46)} ${f(low)} 0 ${f(low)}` +
+    `C${f(-W * .46)} ${f(low)} ${f(-W * .8)} ${f(low * .78)} ${f(-W)} ${f(cy)}Z`;
+  const roof = -hu * (hu < 40 ? .8 : 1.05);
+  const hole = `M${f(-ax)} ${f(cy * .5)}` +
+    `C${f(-ax)} ${f(-hu * 1.33 * k * 1.2)} ${f(-ax * k)} ${f(-hu * 1.33)} 0 ${f(roof)}` +
+    `C${f(ax * k)} ${f(-hu * 1.33)} ${f(ax)} ${f(-hu * 1.33 * k * 1.2)} ${f(ax)} ${f(cy * .5)}` +
+    `C${f(ax)} ${f(hl * 1.33 * k)} ${f(ax * k)} ${f(hl)} 0 ${f(hl)}` +
+    `C${f(-ax * k)} ${f(hl)} ${f(-ax)} ${f(hl * 1.33 * k)} ${f(-ax)} ${f(cy * .5)}Z`;
+  const upper = bow + `L${f(ax)} ${f(cy * .5)}` +
+    `C${f(ax)} ${f(-hu * 1.33 * k * 1.2)} ${f(ax * k)} ${f(-hu * 1.33)} 0 ${f(roof + (hu < 2 ? 6 : 0))}` +
+    `C${f(-ax * k)} ${f(-hu * 1.33)} ${f(-ax)} ${f(-hu * 1.33 * k * 1.2)} ${f(-ax)} ${f(cy * .5)}Z`;
+  return { W, hu, hl, tu, tl, ax, k, cy, jaw, low, top, outer, hole, upper };
+}
+
+export function createMouth(parent, { id = 'aperture-clip', spoon: fed = true } = {}) {
   const root = el('g', {}, parent);
-  const clipId = 'aperture-clip';
+  const clipId = id;
   const clip = el('clipPath', { id: clipId }, el('defs', {}, root));
   const clipPath = el('path', {}, clip);
 
@@ -38,6 +75,7 @@ export function createMouth(parent) {
 
   // the spoon lies along its own x axis: bowl at the origin, handle away to the right
   const spoon = el('g', { class: 'spoon' }, root);
+  if (!fed) spoon.style.display = stream.style.display = 'none';
   el('path', { class: 'handle', d: 'M70 -11C150 -5 220 -20 470 -27C506 -27 506 27 470 27C220 20 150 5 70 11Z' }, spoon);
   el('ellipse', { class: 'bowl', cx: 0, cy: 0, rx: 92, ry: 58 }, spoon);
   el('ellipse', { class: 'hollow', cx: -3, cy: 0, rx: 76, ry: 44 }, spoon);
@@ -48,50 +86,16 @@ export function createMouth(parent) {
   el('circle', { class: 'fleck', cx: -28, cy: 14, r: 5 }, broth);
 
   // s: {spread, open, hiss (0..1), broth (0..1 full), phase (dash offset)}
-  function draw({ spread, open, hiss, broth: level, phase, licking = 0, dripping = 0, sides = true, pucker: bunch = 0, feed = 0, gone = 0 }) {
-    const W = halfWidth(spread) * (1 - bunch * .12);
-    const pucker = Math.min(1, 1 - spread + bunch * .5);
-    const jaw = open * 190;
-    const hu = hiss * 17 + jaw * 0.62;          // aperture above the middle
-    const hl = hiss * 17 + jaw * 1.05;          // and below
-    const tu = lerp(62, 104, pucker) * (1 - open * .28) * (1 + bunch * .35);
-    const tl = lerp(84, 138, pucker) * (1 - open * .24) * (1 + bunch * .3);
-    const a = W * lerp(.86, .7, pucker);
-    const parted = Math.min(1, hu / 22);
-    const ax = parted * a + (1 - parted) * W * .93;
-    const k = lerp(.5, .72, pucker);
-    const smile = (1 - open) * lerp(0, 16, spread);
-    const cy = -smile;
-
-    // outer outline, with a bow on top
-    const top = -(hu + tu), low = hl + tl;
-    const outer = `M${f(-W)} ${f(cy)}` +
-      `C${f(-W * .74)} ${f(top * .46)} ${f(-W * .5)} ${f(top)} ${f(-W * .22)} ${f(top)}` +
-      `C${f(-W * .11)} ${f(top)} ${f(-W * .06)} ${f(top + tu * .26)} 0 ${f(top + tu * .26)}` +
-      `C${f(W * .06)} ${f(top + tu * .26)} ${f(W * .11)} ${f(top)} ${f(W * .22)} ${f(top)}` +
-      `C${f(W * .5)} ${f(top)} ${f(W * .74)} ${f(top * .46)} ${f(W)} ${f(cy)}` +
-      `C${f(W * .8)} ${f(low * .78)} ${f(W * .46)} ${f(low)} 0 ${f(low)}` +
-      `C${f(-W * .46)} ${f(low)} ${f(-W * .8)} ${f(low * .78)} ${f(-W)} ${f(cy)}Z`;
+  function draw({ spread, open, hiss, broth: level, phase, licking = 0, dripping = 0, sides = true, pucker: bunch = 0, feed = 0, gone = 0, arrows = true }) {
+    const { W, hu, hl, tu, tl, ax, k, cy, jaw, outer, hole, upper: top_ } = outline(spread, open, hiss, bunch);
     lips.setAttribute('d', outer);
 
-    const hole = `M${f(-ax)} ${f(cy * .5)}` +
-      `C${f(-ax)} ${f(-hu * 1.33 * k * 1.2)} ${f(-ax * k)} ${f(-hu * 1.33)} 0 ${f(-hu * (hu < 40 ? .8 : 1.05))}` +
-      `C${f(ax * k)} ${f(-hu * 1.33)} ${f(ax)} ${f(-hu * 1.33 * k * 1.2)} ${f(ax)} ${f(cy * .5)}` +
-      `C${f(ax)} ${f(hl * 1.33 * k)} ${f(ax * k)} ${f(hl)} 0 ${f(hl)}` +
-      `C${f(-ax * k)} ${f(hl)} ${f(-ax)} ${f(hl * 1.33 * k)} ${f(-ax)} ${f(cy * .5)}Z`;
     cavity.setAttribute('d', hole);
     clipPath.setAttribute('d', hole);
     cavity.style.display = hu > 1 ? '' : 'none';
     inside.style.display = hu > 1 ? '' : 'none';
 
-    upper.setAttribute('d', `M${f(-W)} ${f(cy)}` +
-      `C${f(-W * .74)} ${f(top * .46)} ${f(-W * .5)} ${f(top)} ${f(-W * .22)} ${f(top)}` +
-      `C${f(-W * .11)} ${f(top)} ${f(-W * .06)} ${f(top + tu * .26)} 0 ${f(top + tu * .26)}` +
-      `C${f(W * .06)} ${f(top + tu * .26)} ${f(W * .11)} ${f(top)} ${f(W * .22)} ${f(top)}` +
-      `C${f(W * .5)} ${f(top)} ${f(W * .74)} ${f(top * .46)} ${f(W)} ${f(cy)}` +
-      `L${f(ax)} ${f(cy * .5)}` +
-      `C${f(ax)} ${f(-hu * 1.33 * k * 1.2)} ${f(ax * k)} ${f(-hu * 1.33)} 0 ${f(-hu * (hu < 40 ? .8 : 1.05) + (hu < 2 ? 6 : 0))}` +
-      `C${f(-ax * k)} ${f(-hu * 1.33)} ${f(-ax)} ${f(-hu * 1.33 * k * 1.2)} ${f(-ax)} ${f(cy * .5)}Z`);
+    upper.setAttribute('d', top_);
 
     seam.setAttribute('d', hu > 1 ? '' : `M${f(-W)} ${f(cy)}C${f(-W * .6)} 6 ${f(-W * .24)} -10 0 6C${f(W * .24)} -10 ${f(W * .6)} 6 ${f(W)} ${f(cy)}`);
 
@@ -118,8 +122,8 @@ export function createMouth(parent) {
     shineUp.setAttribute('d', `M${f(-W * .4)} ${f(-hu - tu * .6)}Q${f(-W * .3)} ${f(-hu - tu * .76)} ${f(-W * .18)} ${f(-hu - tu * .74)}`);
     // little arrows say which way the lips will go
     const e = W + 30;
-    cues.setAttribute('d', sides && hiss > 0 && open < .1 ? `M${f(-e)} ${f(cy - 24)}l-22 24 22 24M${f(e)} ${f(cy - 24)}l22 24 -22 24` : '');
-    chin.setAttribute('d', open < .1 ? `M-34 ${f(low + 42)}l34 24 34-24M-34 ${f(low + 76)}l34 24 34-24` : '');
+    cues.setAttribute('d', arrows && sides && hiss > 0 && open < .1 ? `M${f(-e)} ${f(cy - 24)}l-22 24 22 24M${f(e)} ${f(cy - 24)}l22 24 -22 24` : '');
+    chin.setAttribute('d', fed && open < .1 ? `M-34 ${f(hl + tl + 42)}l34 24 34-24M-34 ${f(hl + tl + 76)}l34 24 34-24` : '');
 
     // the spoon waits clear of the lips, comes in to the teeth to feed, and goes away again
     const away = Math.max(open * 1.2, gone);
