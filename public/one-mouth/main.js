@@ -1,7 +1,7 @@
 // One mouth: hold for the s, pull open for the vowel, let go for the p.
-import { el, glyph, ink, place, setWord, squeeze } from './glyphs.js';
-import { createMouth, halfWidth } from './mouth.js';
-import * as sound from './sound.js';
+import { el, glyph, ink, place, setWord, squeeze } from './glyphs.js?v=44b52f56';
+import { createMouth, halfWidth } from './mouth.js?v=44b52f56';
+import * as sound from './sound.js?v=44b52f56';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), score = $('score'), list = $('words'), hint = $('hint'), say = $('say');

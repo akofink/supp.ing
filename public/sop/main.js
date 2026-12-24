@@ -1,6 +1,6 @@
-import { TW, TH, loadFonts, makeSlice } from './type.js';
-import { Liquid, GW, GH } from './liquid.js';
-import { Renderer } from './render.js';
+import { TW, TH, loadFonts, makeSlice } from './type.js?v=2fcff41f';
+import { Liquid, GW, GH } from './liquid.js?v=2fcff41f';
+import { Renderer } from './render.js?v=2fcff41f';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');

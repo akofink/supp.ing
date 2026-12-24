@@ -7,4 +7,13 @@ for pair in wildcard:last-light sop:sop one-mouth:one-mouth supped-full:supped-f
   to=public/${pair#*:}
   rm -rf "$to"
   cp -R "$from" "$to"
+  # Browsers keep assets for hours. Tag every script and style address with a
+  # digest of them all, so a new page never runs with an old file.
+  v=$(find "$from" -type f \( -name '*.js' -o -name '*.css' \) | LC_ALL=C sort | xargs cat | sha256sum | cut -c1-8)
+  find "$to" -type f \( -name '*.html' -o -name '*.js' \) | while read -r file; do
+    sed -i -E \
+      -e "s#((src|href)=\"[^\":?]+\.(js|css))\"#\1?v=$v\"#g" \
+      -e "s#((from|import) ?\(?['\"]\./[^'\"?]+\.js)(['\"])#\1?v=$v\3#g" \
+      "$file"
+  done
 done

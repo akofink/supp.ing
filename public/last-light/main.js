@@ -298,7 +298,7 @@ function render(t) {
 const sunInput = $('#sun'), nowBtn = $('#now'), clockEl = $('#clock'), mottoEl = $('#motto');
 const realHours = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; };
 let offset = 0;                      // table time minus the visitor's clock, in hours
-const asked = new URLSearchParams(location.search).get('t');
+const query = new URLSearchParams(location.search), asked = query.get('t');
 if (asked) { const [h, m] = asked.split(':').map(Number); if (h >= 0 && h < 24) offset = h + (m || 0) / 60 - realHours(); }
 const wrap = (t) => ((t % 24) + 24) % 24;
 const tableHours = () => wrap(realHours() + offset);
@@ -345,29 +345,30 @@ function show() {
 }
 
 let dragging = false;
-sunInput.addEventListener('input', () => { offset = sunInput.value / 60 - realHours(); show(); });
+sunInput.addEventListener('input', () => { setPlaying(false); offset = sunInput.value / 60 - realHours(); show(); });
 sunInput.addEventListener('pointerdown', () => { dragging = true; });
 addEventListener('pointerup', () => { dragging = false; });
-const nudge = (minutes) => { offset += minutes / 60; show(); };
+const nudge = (minutes) => { setPlaying(false); offset += minutes / 60; show(); };
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { $('#plain').open = false; return; }
   if (e.target.closest?.('#plain') || e.metaKey || e.ctrlKey || e.altKey) return;
   const step = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 60, PageDown: -60 }[e.key];
   if (step) { e.preventDefault(); nudge(e.shiftKey ? Math.sign(step) : step); }
   else if (e.key === 'Home' || e.key === 'n') { e.preventDefault(); goNow(); }
+  else if ((e.key === ' ' || e.key === 'p') && !e.target.closest?.('button, summary, input, [role="button"]')) { e.preventDefault(); cancelAnimationFrame(sweep); setPlaying(!playing); }
   else if (e.key === 'Escape') $('#plain').open = false;
 });
 
 // turn the day by pulling anywhere on the cloth
 let pull = null;
-svg.addEventListener('pointerdown', (e) => { pull = { x: e.clientX, offset }; svg.setPointerCapture(e.pointerId); });
+svg.addEventListener('pointerdown', (e) => { setPlaying(false); cancelAnimationFrame(sweep); pull = { x: e.clientX, offset }; svg.setPointerCapture(e.pointerId); });
 svg.addEventListener('pointermove', (e) => { if (!pull) return; offset = pull.offset + (e.clientX - pull.x) / Math.max(W, 600) * 9; show(); });
 const drop = () => { pull = null; };
 svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', drop);
 
 let sweep = 0;
 function goNow() {
-  cancelAnimationFrame(sweep);
+  cancelAnimationFrame(sweep); setPlaying(false);
   if (reduce.matches) { offset = 0; show(); return; }
   // go back the short way round the clock
   const from = ((offset + 12) % 24 + 24) % 24 - 12, start = performance.now();
@@ -376,17 +377,50 @@ function goNow() {
 }
 nowBtn.addEventListener('click', goNow);
 
+// ---------- the day runs by itself ----------
+// Table hours per second, by the hour: quick through the wordless middle of the day and the small hours,
+// and slowing wherever there is something to read (most of all at six) so that it can be read.
+const DWELL = [[18, 0.45, 0.03], [8, 0.3, 0.1], [20.5, 0.2, 0.05], [22, 0.2, 0.05], [23, 0.2, 0.05], [25, 0.2, 0.05]];
+function pace(t) {
+  const n = afterNoon(t);
+  let v = 0.75 + 0.95 * smooth(9.3, 10.3, t) * (1 - smooth(14.3, 15.3, t)) + 1.45 * smooth(25.3, 25.9, n) * (1 - smooth(29.7, 30.4, n));
+  for (const [at, wide, least] of DWELL) { const d = Math.abs(((t - at + 36) % 24) - 12); if (d < wide) v *= lerp(least, 1, smooth(0, 1, d / wide)); }
+  return v;
+}
+const playBtn = $('#play'), live = $('#says p');
+let playing = false, lastFrame = 0;
+function setPlaying(on) {
+  playing = on; lastFrame = 0;
+  playBtn.textContent = on ? 'pause' : 'play';
+  playBtn.setAttribute('aria-label', on ? 'Pause the day' : 'Let the day run');
+  playBtn.classList.toggle('on', on);
+  live.setAttribute('aria-live', on ? 'off' : 'polite');   // a running clock is not read out
+}
+playBtn.addEventListener('click', () => { cancelAnimationFrame(sweep); setPlaying(!playing); });
+
 // ---------- start ----------
 $('#plain').open = false;
 await document.fonts.load('40px "League Gothic"', 'sūpan').catch(() => {});
-layout(); show();
+layout();
+// Unless an hour was asked for, the day starts in mid-afternoon and runs, so that supper comes within seconds.
+// With reduced motion it waits at six instead. ?play=0 keeps the visitor's own hour, still, as before.
+{ const want = query.get('play');
+  if (!asked && want !== '0') offset = (reduce.matches && want !== '1' ? TRUE_AT : 15 + 2 / 3) - realHours();
+  playBtn.hidden = false;
+  setPlaying(want ? want === '1' : !asked && !reduce.matches); }
+show();
 let resizeTimer = 0;
 addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { layout(); show(); }, 60); });
-setInterval(() => { if (!pull && !dragging) show(); }, reduce.matches ? 20000 : 1000);
+setInterval(() => { if (!pull && !dragging && !playing) show(); }, reduce.matches ? 20000 : 1000);
 // the flame trembles
 let nextFlick = 0;
 function tremble(now) {
-  if (!reduce.matches && candleAt(tableHours()).on && now > nextFlick) { flick = Math.random() * 2 - 1; nextFlick = now + 90 + Math.random() * 160; show(); }
+  if (!reduce.matches && candleAt(tableHours()).on && now > nextFlick) { flick = Math.random() * 2 - 1; nextFlick = now + 90 + Math.random() * 160; if (!playing) show(); }
+  if (playing && !document.hidden) {   // a hidden tab stops the clock, and a long gap is not made up
+    const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.1) : 0;
+    lastFrame = now;
+    if (dt) { offset += pace(tableHours()) * dt; show(); }
+  } else lastFrame = 0;
   requestAnimationFrame(tremble);
 }
 requestAnimationFrame(tremble);
