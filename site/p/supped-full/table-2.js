@@ -75,7 +75,7 @@
 
   // What is left on the table, after `had` courses.
   function aftermath(had) {
-    const scene = [[had === courses.length ? 'sitting' : 'ownPlate', .5, .17, .34, 0]];
+    const scene = [[had === courses.length ? 'sitting' : 'across', .5, .17, .34, 0]];
     if (had <= 2) scene.push(['flowers', .15, .4, .19, 0], ['tureen', .68, .48, .36, -14]);
     if (had === 2) scene.push(['bread:half', .3, .55, .3, 10]);
     if (had > 2) {
@@ -330,7 +330,7 @@
     const [mx, my, ms] = spot(main);
     const beside = (name, angle, reach, size) => ({ name, x: mx + (Math.cos(angle) * ms * reach * unit()) / innerWidth, y: my + (Math.sin(angle) * ms * reach * unit()) / h, s: ms * size, r: Math.round(rand() * 360), from });
     const lean = rand() * 6.28;
-    if (c.spill) fresh.push(beside(`spill:${c.spill.slice(1)}:${served * 13}`, lean, .48, .62));
+    if (c.spill && i) fresh.push(beside(`spill:${c.spill.slice(1)}:${served * 13}`, lean, .48, .62));
     if (c.tips) fresh.push({ ...beside(`tipped:${c.tips.slice(1)}:${served * 29}`, lean + 2.4, .66, .5), r: Math.round(rand() * 60 - 30) });
     if (i === 0) main.fills = true;
     fresh.push(main);
@@ -389,7 +389,13 @@
       ladle.innerHTML = svg('ladle');
       Object.assign(ladle.style, { left: main.el.style.left, top: main.el.style.top, width: main.el.style.width, height: main.el.style.height });
       table.append(ladle);
-      ladle.addEventListener('animationend', (e) => { if (e.target === ladle) ladle.remove(); });
+      // Out of the tureen, over the plate, and back again.
+      const tureen = things.find((t) => t.name === 'tureen');
+      tureen.el.classList.add('lent');
+      const home = { left: tureen.el.style.left, top: tureen.el.style.top };
+      const over = { left: main.el.style.left, top: main.el.style.top };
+      ladle.animate?.([home, { ...over, offset: .34 }, { ...over, offset: .66 }, home], { duration: 1700, easing: 'ease-in-out', fill: 'both' });
+      ladle.addEventListener('animationend', (e) => { if (e.target === ladle) { ladle.remove(); tureen.el.classList.remove('lent'); } });
       main.el.querySelector('svg').addEventListener('animationend', () => bowl.el.remove(), { once: true });
     }
 

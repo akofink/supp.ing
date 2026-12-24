@@ -10,7 +10,7 @@ It is the deliberately unsafe one. Page: `site/p/supped-full/`.
 - **Weight.** The soup is ladled into the waiting plate. Dishes drop, rock on their rims and settle, shoulder their neighbors aside, jolt the cloth and spill. Glasses tip and peas roll.
 - **The house.** The late courses no longer repeat. They go from leftovers to the back of the cupboard to the house itself: the clock, the good glasses, the goldfish, the welcome mat, the spare key.
 - **Sound**, off until asked for: china, a ladle, chairs. All synthesized, no recordings. It is gone the instant you say enough.
-- **Washing up.** After stopping you may stay and help: the host washes, you dry, and each press moves a plate from the basin across the towel to the dry stack, and the host slowly finds something to talk about other than food.
+- **Washing up.** After stopping you may stay and help: the host washes, you dry, and each press moves a plate from the basin across the towel to the dry stack (what was wrapped stays wrapped), and the host slowly finds something to talk about other than food.
 - **Something to leave with.** The closing care line now links an international helpline directory, only if the visitor chooses it, and **Words you can borrow** offers a sentence for the one being fed and one for the one feeding.
 - **The bag.** A second visit opens on containers packed for you. Get as far as the house and one of them holds the spare key.
 

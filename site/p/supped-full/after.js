@@ -106,6 +106,11 @@
     const name = spec.split(':')[0];
     if (name === 'sausages') return `<g transform="rotate(38)">${path('M70 -14L150 -10Q162 0 150 10L70 14Z', '#2c2a2b', ink())}</g>${circle(0, 0, 84, '#565253', ink())}${circle(0, 0, 70, '#2a2728')}${line('M-56 -30A64 64 0 0 1 -18 -62', '#a7a1a4', 5)}`;
     if (name === 'casserole') return `<rect x="-86" y="-66" width="172" height="132" rx="30" fill="#2b8a93" ${ink(4)}/><rect x="-68" y="-48" width="136" height="96" rx="20" fill="${CHINA}" ${ink(2)}/>`;
+    if (name === 'bread') return `${circle(0, 0, 78, '#a5621f', ink(4))}${circle(0, 0, 63, '#6e3a12', ink(2))}${circle(0, 0, 71, 'none', 'stroke="#e2a352" stroke-width="4" stroke-dasharray="9 8"')}`;
+    if (name === 'dumplings') return kit.china(98, 70, 'scallop');
+    if (name === 'roast') return kit.china(99, 78, 'flower');
+    if (name === 'pie') return `${circle(0, 0, 90, '#9aa4ab', ink(4))}${circle(0, 0, 70, '#c6ced3', ink(2))}`;
+    if (name === 'trifle') return `${circle(0, 0, 92, '#d7ecef', ink(4))}${circle(0, 0, 66, '#eef7f8', ink(2))}`;
     if (name === 'finished') return svg('emptyBowl').replace(/^<svg[^>]*>|<\/svg>$/g, '');
     return `${circle(0, 0, 94, CHINA, ink(4))}${circle(0, 0, 70, 'none', 'stroke="#21459b" stroke-width="9"')}${circle(0, 0, 54, 'none', `stroke="${INK}" stroke-width="2" opacity=".4"`)}`;
   };
@@ -136,8 +141,9 @@
   function begin(setting) {
     const all = [...setting.querySelectorAll('.dish')];
     // Make room below for the sink.
-    all.forEach((el) => { el.style.top = `${parseFloat(el.style.top) * .74}%`; });
-    const dirty = all.filter((el) => !stays.includes(el.dataset.spec.split(':')[0])).reverse();
+    all.forEach((el) => { el.style.top = `${parseFloat(el.style.top) * .74 + 4}%`; });
+    // What the host wrapped stays wrapped: it keeps.
+    const dirty = all.filter((el) => !stays.includes(el.dataset.spec.split(':')[0]) && el.dataset.spec.split(':')[1] !== 'foil' && el.dataset.spec !== 'across').reverse();
     const share = Math.max(1, Math.ceil(dirty.length / (talk.length - 1)));
     batches = [];
     for (let i = 0; i < dirty.length; i += share) batches.push(dirty.slice(i, i + share));
@@ -147,13 +153,8 @@
     piece(setting, 'sink suds', suds, {});
   }
 
-  // Off the cloth and into the water. A wrapped one is unwrapped first, and the foil is left behind.
+  // Off the cloth and into the water.
   function soak(el, n) {
-    const [name, kind] = el.dataset.spec.split(':');
-    if (kind === 'foil') {
-      piece($('setting'), 'dish came foil', drawn(path('M-52 -8L-30 -46L6 -34L38 -52L56 -10L40 14L52 40L10 52L-22 36L-50 42Z', '#c3cad0', ink(4)) + line('M-30 -20L4 2L30 -26M-24 22L8 16L22 36', '#fff', 5)), { left: el.style.left, top: el.style.top, width: '9%', height: '9%' });
-      el.innerHTML = svg(`${name}:half`);
-    }
     el.style.setProperty('--r', '0deg');
     el.classList.add('wet');
     Object.assign(el.style, box([IN_WATER[0] + n * 6, IN_WATER[1] - n * 2, IN_WATER[2]]));
@@ -197,9 +198,11 @@
     $('wash').textContent = 'Dry the next one';
     step += 1;
     if (done || !batches.length) {
-      piece(setting, 'dish came', svg('flowers'), box([50, 36, 28])).style.setProperty('--r', '0deg');
-      [28, 72].forEach((x, i) => piece(setting, 'dish came', cup(), box([x, 38, 22])).style.setProperty('--r', `${i ? -24 : 204}deg`));
-      setting.querySelectorAll('.foil, [data-spec="flowers"]').forEach((el) => el.remove());
+      piece(setting, 'dish came', svg('flowers'), box([50, 50, 22])).style.setProperty('--r', '0deg');
+      [29, 71].forEach((x, i) => piece(setting, 'dish came', cup(), box([x, 51, 20])).style.setProperty('--r', `${i ? -24 : 204}deg`));
+      // The parcels are put by, down both sides.
+      [...setting.querySelectorAll('.dish')].filter((el) => el.dataset.spec?.split(':')[1] === 'foil').forEach((el, i) => Object.assign(el.style, box([i % 2 ? 94 : 6, 24 + Math.floor(i / 2) * 11, 13])));
+      setting.querySelectorAll('[data-spec="flowers"]').forEach((el) => el.remove());
       setting.setAttribute('aria-label', 'A clean cloth, the dry washing stacked by the sink, the flowers, and two empty cups.');
       $('wash').hidden = true;
       $('again').focus({ preventScroll: true });

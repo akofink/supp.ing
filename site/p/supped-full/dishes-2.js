@@ -233,16 +233,18 @@
     },
 
     // Seen from above, held by its long handle.
-    ladle: () => `${line('M14 -8L92 -86q10 -8 6 8', INK, 15)}${line('M14 -8L92 -86q10 -8 6 8', '#d9dde0', 9)}${circle(0, 4, 34, '#d9dde0', ink())}${circle(0, 4, 25, '#eda92c', ink(1.4))}${line('M-16 -4q8 -10 20 -10', '#fff6cf', 4)}`,
+    ladle: () => `${line('M14 -8L92 -86q10 -8 6 8', INK, 15)}${line('M14 -8L92 -86q10 -8 6 8', '#d9dde0', 9)}${circle(0, 4, 34, '#d9dde0', ink())}${circle(0, 4, 25, '#c3cad0', ink(1.4))}<g class="load">${circle(0, 4, 24, '#eda92c')}${line('M-16 -4q8 -10 20 -10', '#fff6cf', 4)}</g>`,
 
-    ownPlate: (alone) => `${shade(92)}<rect x="-98" y="-90" width="196" height="180" rx="8" fill="#fffdf6" ${ink()}/>${line('M-90 -82H90V82H-90Z', BLUE, 3)}<g transform="scale(.68)">${china(94, 94, 'rings')}${circle(0, 0, 62, '#f3ecdc', ink(1.2))}${line('M-44 -22A50 50 0 0 1 -12 -48', '#fff', 5)}</g><g transform="translate(-78 0) scale(.72)">${fork()}</g>${alone === true ? '' : `<g transform="translate(78 0) scale(.72)">${spoon()}</g>`}`,
+    ownPlate: (alone, across) => `${shade(92)}<rect x="-98" y="-90" width="196" height="180" rx="8" fill="#fffdf6" ${ink()}/>${line('M-90 -82H90V82H-90Z', BLUE, 3)}<g transform="scale(.68)">${china(94, 94, 'rings')}${circle(0, 0, 62, '#f3ecdc', ink(1.2))}${line('M-44 -22A50 50 0 0 1 -12 -48', '#fff', 5)}</g><g transform="translate(${across ? 78 : -78} 0) rotate(${across ? 180 : 0}) scale(.72)">${fork()}</g>${alone === true ? '' : `<g transform="translate(${across ? -78 : 78} 0) rotate(${across ? 180 : 0}) scale(.72)">${spoon()}</g>`}`,
 
     // The same place, once the host has sat down to it.
-    sitting: () => draw.ownPlate(true) + `<g transform="scale(.68)">${circle(0, 0, 60, '#eda92c', ink())}${circle(-20, -12, 9, '#e4641d', ink(1.4))}${circle(18, 16, 9, '#e4641d', ink(1.4))}${line('M-28 22q12 -8 22 2M6 -26q10 8 22 2', '#ffe08a', 4)}${sprig(16, -12, 30, 0.6)}<g transform="translate(-4 22) rotate(34) scale(.8)">${spoon()}</g></g>`,
+    // D: across the table, so the cutlery points the other way; the light does not.
+    across: () => draw.ownPlate(false, true),
+    sitting: () => draw.ownPlate(true, true) + `<g transform="scale(.68)">${circle(0, 0, 60, '#eda92c', ink())}${circle(-20, -12, 9, '#e4641d', ink(1.4))}${circle(18, 16, 9, '#e4641d', ink(1.4))}${line('M-28 22q12 -8 22 2M6 -26q10 8 22 2', '#ffe08a', 4)}${sprig(16, -12, 30, 0.6)}<g transform="translate(-4 22) rotate(34) scale(.8)">${spoon()}</g></g>`,
 
     tureen: () => {
       let s = shade(86, 86, 14, 22) + circle(5, 9, 81, '#c9c0ab', ink());
-      s += line('M-20 26L-84 84q-12 8 -12 -6', INK, 17) + line('M-20 26L-84 84q-12 8 -12 -6', '#d9dde0', 11);
+      s += `<g class="handle">${line('M-20 26L-84 84q-12 8 -12 -6', INK, 17)}${line('M-20 26L-84 84q-12 8 -12 -6', '#d9dde0', 11)}</g>`;
       [-1, 1].forEach((k) => { s += oval(k * 82, 0, 17, 27, CHINA, ink()) + oval(k * 86, 0, 6, 13, BLUE); });
       s += circle(0, 0, 80, CHINA, ink()) + around(20, 70, (x, y, deg, i) => (i % 2 ? circle(x, y, 3.4, BLUE) : petals(x, y, 3.6, BLUE, '#e9a52b')));
       s += circle(0, 0, 58, '#1d0503', 'opacity=".22" transform="translate(5 7)"') + circle(0, 0, 58, CHINA, ink(1.8)) + circle(0, 0, 50, 'none', `stroke="${BLUE}" stroke-width="3"`) + around(6, 33, (x, y, deg) => sprig(x, y, deg + 90, 0.9, BLUE));
