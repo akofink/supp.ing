@@ -41,7 +41,7 @@ const afterNoon = (t) => (t < 12 ? t + 24 : t);
 const flameHeight = (hour) => Math.exp(-BURN * (hour - LIT));
 function candleAt(t) {
   const n = afterNoon(t);
-  if (n < LIT || n >= OUT) return { on: 0, h: 1, burnt: n >= OUT || t < 10.7 ? 1 : 0 };
+  if (n < LIT || n >= OUT) return { on: 0, h: 1, burnt: n >= OUT ? 1 - smooth(27.6, 28.4, n) : 0 };   // a new candle is set out in the dark, about four
   return { on: Math.min(smooth(0, 0.07, n - LIT), smooth(0, 0.05, OUT - n)), h: flameHeight(n), burnt: (n - LIT) / (OUT - LIT) };
 }
 // 1 between two hours (which may straddle midnight), fading in and out
@@ -263,7 +263,7 @@ const byId = Object.fromEntries(THINGS.map((o) => [o.id, o]));
 const candle = byId.candle, bowl = byId.bowl;
 candle.g.setAttribute('tabindex', '0');
 candle.g.setAttribute('role', 'button');
-candle.g.setAttribute('aria-label', 'The candle. Arrow keys carry it across the table; Enter sets it back in its place.');
+candle.g.setAttribute('aria-label', 'The candle. When it is lit, arrow keys carry it across the table; Enter sets it back in its place.');
 const part = (id, s) => byId[id].part(s);
 const P = { soup: part('bowl', '.soup'), wine: part('glass', '.wine'), wineShade: byId.glass.shade, cut: part('bread', '.cut'), face: part('bread', '.face'), slice: part('bread', '.slice'),
   drips: part('candle', '.drips'), wax: part('candle', '.wax'), coffee: part('cup', '.coffee'), egg: [0, 1, 2].map((i) => part('egg', `.egg${i}`)),
@@ -273,6 +273,7 @@ const P = { soup: part('bowl', '.soup'), wine: part('glass', '.wine'), wineShade
 let W = 0, H = 0, S = 1, phone = false, moon = null, floor = 0;
 const C = { x: 0, y: 0 };                      // the middle of the table, which it turns about
 const view = { deg: 0 };                       // 0 from the supper chair, OTHER from the breakfast chair
+const solids = [];
 const carry = { x: 0, y: 0 };                  // how far the candle has been carried from its place, in design units
 const turn = (x, y, deg) => { const a = deg * RAD, dx = x - C.x, dy = y - C.y; return [C.x + dx * Math.cos(a) - dy * Math.sin(a), C.y + dx * Math.sin(a) + dy * Math.cos(a)]; };
 // how far a line can run from (x0, y0) along (c, n) on the table before it leaves the visitor's view
@@ -306,14 +307,21 @@ function layout() {
     if (o.dayText) { o.dayText.setAttribute('font-size', o.fs); o.dayText.setAttribute('dy', o.fs * 0.35); o.dayLen = o.dayText.getComputedTextLength(); }
     if (o.root) o.root.setAttribute('r', o.r);
   }
-  // what stands on the table at night, as circles (a long thing is a row of them)
-  const blocks = [];
+  // what stands on the table, as circles (a long thing is a row of them)
+  solids.length = 0;
   for (const o of THINGS) {
-    if (o.kind === 'crumb' || !['always', 'supper', 'dessert'].includes(o.set)) continue;
-    const b = o.g.getBBox(), w = b.width * o.size, h = b.height * o.size, cx = o.x + (b.x + b.width / 2) * o.size, cy = o.y + (b.y + b.height / 2) * o.size;
+    if (o.kind === 'crumb' || o.kind.startsWith('napkin')) continue;
+    const shown = o.g.style.display; o.g.style.display = '';   // a thing that is put away still has a size
+    const b = o.g.getBBox(), w = b.width * o.size, h = b.height * o.size; o.g.style.display = shown;
     const r = Math.min(w, h) / 2, count = Math.max(1, Math.ceil(Math.max(w, h) / Math.max(2 * r, 1))), span = Math.max(w, h) / 2 - r;
-    for (let j = 0; j < count; j++) { const f = count > 1 ? j / (count - 1) * 2 - 1 : 0; blocks.push({ o, x: cx + (w >= h ? f * span : 0), y: cy + (w >= h ? 0 : f * span), r }); }
+    for (let j = 0; j < count; j++) {
+      const f = count > 1 ? j / (count - 1) * 2 - 1 : 0;
+      const lx = (b.x + b.width / 2) * o.size + (w >= h ? f * span : 0), ly = (b.y + b.height / 2) * o.size + (w >= h ? 0 : f * span);
+      const a = o.turned * RAD;
+      solids.push({ o, x: o.x + lx * Math.cos(a) - ly * Math.sin(a), y: o.y + lx * Math.sin(a) + ly * Math.cos(a), r });
+    }
   }
+  const blocks = solids.filter((b) => ['always', 'supper', 'dessert'].includes(b.o.set));
   for (const o of THINGS) {
     if (!o.nightG) { o.tall = o.cast || 0.2; continue; }
     // the night line, in one row or two, shrunk until it fits between the thing and the edge of the table
@@ -352,9 +360,21 @@ function layout() {
 // put the candle where it has been carried to, keeping it on the part of the table that can be seen
 function place() {
   const m = candle.r * 1.1;
-  let [sx, sy] = turn(candle.hx + carry.x * S, candle.hy + carry.y * S, view.deg);
-  if (carry.x || carry.y) { sx = clamp(sx, m, W - m); sy = clamp(sy, m + 44, floor - m); }
-  [candle.x, candle.y] = turn(sx, sy, -view.deg);
+  let wx = candle.hx + carry.x * S, wy = candle.hy + carry.y * S;
+  if (carry.x || carry.y) {
+    // the candle is a thing among things: it stops at their edges, and at the edge of what can be seen
+    const t = tableHours();
+    for (let pass = 0; pass < 4; pass++) {
+      for (const b of solids) {
+        if (b.o === candle || b.o.here(t) < 0.3) continue;
+        const dx = wx - b.x, dy = wy - b.y, d = Math.hypot(dx, dy), least = b.r + candle.r * 1.02;
+        if (d < least) { wx = b.x + (d > 0.01 ? dx / d : 1) * least; wy = b.y + (d > 0.01 ? dy / d : 0) * least; }
+      }
+      const [sx, sy] = turn(wx, wy, view.deg);
+      [wx, wy] = turn(clamp(sx, m, W - m), clamp(sy, m + 44, floor - m), -view.deg);
+    }
+  }
+  candle.x = wx; candle.y = wy;
   candle.g.setAttribute('transform', `translate(${candle.x} ${candle.y}) scale(${candle.size})`);
   focusRing.setAttribute('transform', `translate(${candle.x} ${candle.y}) scale(${candle.size})`);
 }
@@ -381,11 +401,11 @@ function dress(t, cd) {
   P.wine.setAttribute('transform', level); setOp(P.wine, wine > 0.01 ? 1 : 0);
   P.wineShade.parentNode.setAttribute('transform', level); P.wineShade.parentNode.setAttribute('opacity', wine > 0.01 ? 1 : 0);
   // the loaf is cut for supper and is a heel by midnight
-  const cut = n < 17 ? 1.1 : lerp(1.02, -0.55, smooth(17, 24.5, n) ** 0.8);
+  const cut = t >= 9 && t < 17 ? 1.1 : lerp(1.02, -0.55, smooth(17, 24.5, n) ** 0.8);   // a new loaf comes while the table is laid for breakfast
   P.cut.setAttribute('width', cut + 1.1);
   P.face.setAttribute('cx', cut); P.face.setAttribute('ry', 0.86 * Math.sqrt(Math.max(1 - cut * cut, 0))); setOp(P.face, cut < 1 ? 1 : 0);
   setOp(P.slice, within(t, 17.1, 21.2, 0.1));
-  // wax runs down the candle as it burns; a new one is set out with the supper things
+  // wax runs down the candle as it burns
   setOp(P.drips, smooth(0.12, 0.7, cd.burnt));
   P.wax.setAttribute('r', lerp(0.38, 0.47, cd.burnt));
   // the napkin is used
@@ -413,8 +433,8 @@ function render(t) {
   dress(t, cd);
   // how near each night line is to its written length (1 is true), and the nearest of them
   const nearness = (k) => 1 - clamp(Math.abs(Math.log(Math.max(k, 1e-3))) / Math.LN2);
-  let best = 0;
-  if ((carried || phone) && cd.on > 0) for (const o of THINGS) if (o.nightG && o.here(t) > 0.5 && cd.h - o.tall > 0.004) best = Math.max(best, nearness((Math.hypot(o.x - candle.x, o.y - candle.y) + o.npad) * o.tall / (cd.h - o.tall) / o.nightLen));
+  let best = 0, bestOf = null;
+  if ((carried || phone) && cd.on > 0) for (const o of THINGS) if (o.nightG && o.here(t) > 0.5 && cd.h - o.tall > 0.004) { const v = nearness((Math.hypot(o.x - candle.x, o.y - candle.y) + o.npad) * o.tall / (cd.h - o.tall) / o.nightLen); if (v > best) { best = v; bestOf = o; } }
   for (const o of THINGS) {
     const here = o.here(t);
     o.g.style.display = here > 0.001 ? '' : 'none';
@@ -457,7 +477,7 @@ function render(t) {
       const room = Math.max(roomAlong(o.x + c * o.npad, o.y + n * o.npad, c, n), 1);
       // In its place the candle shows only whole lines: one that has outgrown the table or its hour lets go,
       // and one still waiting for its hour is faint. Carried, it shows the line nearest its true length, alone.
-      const whole = carried ? (best > 0 ? smooth(0.6, 0.95, near / best) * smooth(0, 0.3, near) : 0)
+      const whole = carried ? (o === bestOf ? smooth(0, 0.3, near) : 0)
         : smooth(0.26, 0.42, k) * (1 - smooth(1.04, 1.14, reach / room)) * (1 - smooth(1.3, 1.8, k)) * lerp(0.55, 1, smooth(0.6, 0.97, k))
           * (phone && best > 0 ? lerp(1, smooth(0.55, 0.9, near / best), smooth(0.35, 0.8, best)) : 1);   // on the phone the blocks overlap, so the nearest to true is shown alone
       setOp(o.nightG, na * whole);
@@ -543,7 +563,7 @@ function mottoText(t) {
   const n = afterNoon(t), across = ' It reads from the other chair.';
   if (n >= LIT && n < OUT) return n < 20.2 ? 'The candle is lit.' : n < 24.6 ? 'By candle. The lines take turns.' : 'The candle is low.';
   if (t >= SUNSET && n < LIT) return 'Between lights.';
-  if (t < SUNRISE - 0.5) return 'By the moon. First light at seven.';
+  if (t < SUNRISE - 0.5) return 'By the moon. Sunrise at seven.';
   if (t < SUNRISE) return 'First light.';
   if (t < 10.5) return chair ? (t < 7.6 ? 'Breakfast is laid.' : t < 8.5 ? 'Breakfast.' : 'Breakfast, going cold.') : `Morning.${across}`;
   if (t >= 18.4) return 'Last light.';
@@ -567,6 +587,8 @@ function show() {
   if (m !== lastMotto) { mottoEl.textContent = m; lastMotto = m; }
   sunInput.setAttribute('aria-valuetext', `${c}. ${m}`);
   const cd = candleAt(t), dark = t < SUNRISE - 0.4 || t >= SUNSET + 0.25;
+  // a candle that has gone out, or been left somewhere by day, is set back in its place
+  if ((carry.x || carry.y) && !cd.on && !goingHome && grab?.kind !== 'candle') { if (reduce.matches) { carry.x = carry.y = 0; place(); render(t); } else setBack(); }
   const root = document.documentElement.style;
   root.setProperty('--ink', dark ? '#f3e9c8' : '#1c2468');
   root.setProperty('--paper', dark ? '#141a45' : '#f6f3ea');
@@ -588,7 +610,7 @@ addEventListener('keydown', (e) => {
   if (sheet.open || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target.closest?.('.candle')) {
     // carrying the candle by keyboard
-    const by = ARROWS[e.key];
+    const by = candleAt(tableHours()).on ? ARROWS[e.key] : null;   // only a lit candle is carried
     if (by) { e.preventDefault(); carryBy(by[0] * (e.shiftKey ? 4 : 16), by[1] * (e.shiftKey ? 4 : 16)); return; }
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setBack(); return; }
   }
@@ -609,20 +631,22 @@ function carryBy(dx, dy) {   // in screen pixels of the design
 }
 // remember only where the candle really is, so that it cannot be carried out of sight
 function keepCarry() { carry.x = (candle.x - candle.hx) / S; carry.y = (candle.y - candle.hy) / S; }
-let homing = 0;
+let homing = 0, goingHome = false;
 function setBack() {
   cancelAnimationFrame(homing);
   if (reduce.matches) { carry.x = carry.y = 0; place(); show(); return; }
+  goingHome = true;
   const from = { ...carry }, start = performance.now();
-  const step = (now) => { const k = clamp((now - start) / 500), e = 1 - k * k * (3 - 2 * k); carry.x = from.x * e; carry.y = from.y * e; place(); show(); if (k < 1) homing = requestAnimationFrame(step); };
+  const step = (now) => { const k = clamp((now - start) / 500), e = 1 - k * k * (3 - 2 * k); carry.x = from.x * e; carry.y = from.y * e; if (k >= 1) goingHome = false; place(); show(); if (k < 1) homing = requestAnimationFrame(step); };
   homing = requestAnimationFrame(step);
 }
 svg.addEventListener('pointerdown', (e) => {
-  const on = e.target.closest?.('#orb, .candle');
-  cancelAnimationFrame(sweep); cancelAnimationFrame(homing);
+  let on = e.target.closest?.('#orb, .candle');
+  if (on && on !== orb && !candleAt(tableHours()).on) on = null;   // only a lit candle is carried
+  cancelAnimationFrame(sweep); if (on && on !== orb) { cancelAnimationFrame(homing); goingHome = false; }
   if (!on || on === orb) setPlaying(false);   // taking hold of the day stops it; carrying the candle does not
   if (on === orb) { grab = { kind: 'sun' }; tried.sun = true; }
-  else if (on) { const [wx, wy] = turn(e.clientX, e.clientY, -view.deg); grab = { kind: 'candle', dx: candle.x - wx, dy: candle.y - wy }; }
+  else if (on) { const [wx, wy] = turn(e.clientX, e.clientY, -view.deg); grab = { kind: 'candle', dx: candle.x - wx, dy: candle.y - wy, sx: e.clientX, sy: e.clientY, moved: false }; }
   else grab = { kind: 'pull', x: e.clientX, offset };
   svg.setPointerCapture(e.pointerId);
   svg.classList.toggle('holding', grab.kind !== 'pull');
@@ -635,6 +659,8 @@ svg.addEventListener('pointermove', (e) => {
     const at = Math.atan2(e.clientY - C.y, e.clientX - C.x) / RAD;
     offset = hourOfDeg(180 + view.deg - at) - realHours();
   } else {
+    if (Math.hypot(e.clientX - grab.sx, e.clientY - grab.sy) > 5) grab.moved = true;
+    if (!grab.moved) return;
     const [wx, wy] = turn(e.clientX, e.clientY, -view.deg);
     carry.x = (wx + grab.dx - candle.hx) / S; carry.y = (wy + grab.dy - candle.hy) / S;
     if (Math.hypot(carry.x, carry.y) > 6) tried.candle = true;
@@ -642,9 +668,12 @@ svg.addEventListener('pointermove', (e) => {
   }
   show();
 });
-const drop = () => { grab = null; svg.classList.remove('holding'); };
+const drop = () => {
+  // a tap on a candle that has been carried sends it back to its place
+  if (grab?.kind === 'candle' && !grab.moved && (carry.x || carry.y)) setBack();
+  grab = null; svg.classList.remove('holding');
+};
 svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', drop);
-candle.g.addEventListener('dblclick', setBack);
 const ringed = () => { focusRing.style.display = candle.g.matches(':focus-visible') ? '' : 'none'; };
 candle.g.addEventListener('focus', ringed); candle.g.addEventListener('blur', ringed); ringed();
 
