@@ -64,6 +64,12 @@ header button.urge { background: var(--ink); color: var(--wall); }
 }
 @media (max-height: 520px) { #shelf { top: 64px; width: 20vw; } #shelf .slices { height: 56px; } }
 
+/* a short screen held upright, where the slice stands high: a shelf small enough to sit above it */
+#stage.snug #shelf { top: calc(max(14px, env(safe-area-inset-top)) + 36px); width: 84px; font-size: .78rem; line-height: 1.1; }
+#stage.snug #shelf .slices { height: 30px; }
+#stage.snug .plank { height: 4px; }
+#stage.snug #shelf .count { margin-top: 0; white-space: nowrap; }
+
 /* a phone on its side: keep the button, the bowl's words and the caption apart */
 @media (max-height: 520px) {
   #keep { left: auto; right: 16px; top: 38% !important; transform: none; }

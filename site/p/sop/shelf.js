@@ -190,11 +190,15 @@ export async function makeShelf({ say, onClose }) {
     const r = dialog.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
   });
+  let emptied = false;
   dialog.addEventListener('close', () => {
     disarm();
     $('told').textContent = '';
     if (!items.length) $('hold').focus({ preventScroll: true });
     onClose?.();
+    // said last, on the page, since the dialog it was thrown out from has gone
+    if (emptied) say('Thrown out.');
+    emptied = false;
   });
   $('save').addEventListener('click', async () => {
     const item = chosen;
@@ -227,8 +231,9 @@ export async function makeShelf({ say, onClose }) {
     items.splice(i, 1);
     chosen = items[Math.min(i, items.length - 1)] ?? null;
     show();
-    tell('Thrown out.');
-    if (!items.length) dialog.close();
+    if (items.length) { tell('Thrown out.'); return; }
+    emptied = true;
+    dialog.close();
   });
 
   show();

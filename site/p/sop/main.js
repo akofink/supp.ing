@@ -72,6 +72,9 @@ function layout() {
   const below = `${view.water + Math.max(16, height * 0.028)}px`;
   $('cue').style.top = below;
   $('keep').style.top = below;
+  // upright, the shelf reaches about 168px down: where the slice stands well up into that and beside it, shrink it
+  const sliceTop = view.water - h * (1.004 - DRY);
+  stage.classList.toggle('snug', tall && sliceTop < 160 && view.x < 14 + Math.min(width * 0.4, 250));
 }
 
 const breadTop = () => view.water - view.h * 1.004 + depth * view.h - arriving * view.height * 0.8;
