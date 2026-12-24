@@ -23,7 +23,7 @@ export function toggle() {
   on = !on;
   if (on) {
     if (!ctx) { ctx = new AudioContext(); connect(); }
-    ctx.resume();
+    ctx.resume().catch(() => {}); // no audio device: stay quiet
   } else if (ctx) {
     stop();
     live?.postMessage({ set: { mode: 'idle', spread: .5, open: 0, slurp: false } });

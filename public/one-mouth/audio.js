@@ -1,5 +1,5 @@
 // Mouth noises, made on the spot. Nothing runs until the visitor turns sound on.
-import { renderTake } from './voice.js?v=10967b45';
+import { renderTake } from './voice.js?v=2e6dc8d2';
 
 let ctx = null, on = false, live = null, last = '';
 const playing = new Set();
@@ -23,7 +23,7 @@ export function toggle() {
   on = !on;
   if (on) {
     if (!ctx) { ctx = new AudioContext(); connect(); }
-    ctx.resume();
+    ctx.resume().catch(() => {}); // no audio device: stay quiet
   } else if (ctx) {
     stop();
     live?.postMessage({ set: { mode: 'idle', spread: .5, open: 0, slurp: false } });

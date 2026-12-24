@@ -156,6 +156,14 @@
   body:has(.g-mouth:is(:hover, :focus-visible, :active, .held)) .l-mouth,
   body:has(.g-full:is(:hover, :focus-visible, :active, .held)) .l-full { visibility: visible; }
   body:has(.g-dot:is(:hover, :focus-visible, :active, .held)) .l-no { visibility: hidden; }
+  /* With one letter focused and another pointed at, only the pointed one speaks. */
+  body:has(.g:hover) .l { visibility: hidden; }
+  body:has(.no:hover) .l-no,
+  body:has(.g-dot:hover) .l-dot,
+  body:has(.g-light:hover) .l-light,
+  body:has(.g-sop:hover) .l-sop,
+  body:has(.g-mouth:hover) .l-mouth,
+  body:has(.g-full:hover) .l-full { visibility: visible; }
 
   @media (max-aspect-ratio: 1/1) {
     .word, .line { width: calc(416 * var(--u)); }
