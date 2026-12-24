@@ -31,8 +31,9 @@ body {
 #back { left: .7rem; }
 #chair { left: 50%; transform: translateX(-50%); font: inherit; font-size: 1.15rem; white-space: nowrap; }
 #chair[hidden] { display: none; }
-/* on a wide table the afternoon's first line sweeps under the middle of the top edge, so the button keeps to the corner */
-@media (min-width: 900px) { #chair { left: auto; right: 8.9rem; transform: none; } }
+/* on a wide table the afternoon's first line sweeps under the middle of the top edge and the first candle line
+   ends in the right corner, so the button keeps to the left one */
+@media (min-width: 900px) { #chair { left: 5.6rem; transform: none; } }
 .reading #chair, .reading #back { visibility: hidden; }
 #chair[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 #chair.call { background: #ffd23e; color: #1c2468; border-color: #1c2468; animation: call 2.6s ease-in-out infinite; }
