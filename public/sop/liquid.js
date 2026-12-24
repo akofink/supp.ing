@@ -3,7 +3,7 @@
 // takes it at its own pace, so the front is a ragged edge and not a fade.
 // Ink that dissolves is carried toward the front and left there.
 
-import { rng, TW, TH } from './type.js?v=5e280b15';
+import { rng, TW, TH } from './type.js?v=050c0c54';
 
 export const GW = 150;
 export const GH = 165;
@@ -46,6 +46,12 @@ export class Liquid {
     this.pixels = new Uint8Array(N * 4);
     // cut[x]: lowest row of bread still held; rows below it have torn away.
     this.cut = new Int16Array(GW).fill(GH);
+    this.floor = Int16Array.from({ length: GW }, (_, x) => Math.round(slice.keep((x + 0.5) / GW) * GH));
+
+    // which older word lies under each cell, and how far each has surfaced
+    this.band = Uint8Array.from({ length: N }, (_, i) => slice.band(((i % GW) + 0.5) / GW, (((i / GW) | 0) + 0.5) / GH));
+    this.rise = new Float32Array(slice.edges.length + 1);
+    this.risen = this.rise.map(() => 0);
 
     const broad = noise(r, 22, 22);
     const streak = noise(r, 3, 14);
@@ -70,6 +76,9 @@ export class Liquid {
   step(dt, waterRow) {
     const { water, pot, pig, tide, rot, ink, inside, perm, grain, cut } = this;
     let drinking = 0;
+    const { band, rise, risen } = this;
+    const all = new Int32Array(rise.length);
+    const soaked = new Int32Array(rise.length);
     // Bottom to top, so suction reaches upward through the whole sheet in one pass.
     for (let y = GH - 2; y > 0; y--) {
       const back = y & 1;
@@ -129,11 +138,18 @@ export class Liquid {
             pig[to] = Math.min(1.4, pig[to] + m);
           }
         }
+        all[band[i]]++;
+        if (rot[i] > 1.35) soaked[band[i]]++;
         // the edge of the wet leaves a line, and keeps it
         if (!under && nw > 0.25 && inside[up] && (water[up] < 0.2 || water[lf] < 0.2 || water[rt] < 0.2)) {
           tide[i] = Math.min(1, tide[i] + dt * 0.32);
         }
       }
+    }
+    // once half its crumb has steeped, a word comes up all at once
+    for (let k = 0; k < rise.length; k++) {
+      if (all[k] && soaked[k] > all[k] * 0.5) risen[k] = 1;
+      if (risen[k]) rise[k] = Math.min(1, rise[k] + dt * 1.4);
     }
     return drinking;
   }
@@ -147,9 +163,10 @@ export class Liquid {
     return n / GW;
   }
 
-  // Chooses a ragged line at the top of the rot. Returns the old and new cut rows.
+  // Chooses a ragged line at the top of the rot. Returns the old and new cut
+  // rows, or null when there is nothing left that may go.
   tear() {
-    const { rot, inside, cut, r } = this;
+    const { rot, inside, cut, floor, r } = this;
     const line = new Float32Array(GW).fill(-1);
     for (let x = 0; x < GW; x++) {
       for (let y = 1; y <= Math.min(cut[x], GH - 1); y++) {
@@ -160,6 +177,7 @@ export class Liquid {
     if (!known.length) return null;
     const mid = known[Math.floor(known.length * 0.4)];
     const before = Int16Array.from(cut);
+    const next = Int16Array.from(cut);
     let walk = 0;
     for (let x = 0; x < GW; x++) {
       let sum = 0;
@@ -170,17 +188,33 @@ export class Liquid {
       }
       const low = Math.min(before[x], GH - 3);
       const base0 = n ? sum / n : mid;
-      const base = base0 + Math.max(0, low - base0) * 0.3;
+      const base = base0 + Math.max(0, low - base0) * 0.42;
       walk = walk * 0.86 + (r() - 0.5) * 2.4;
       const spur = r() < 0.04 ? (r() - 0.5) * 7 : 0;
-      const row = Math.round(base * 0.8 + (mid + Math.max(0, low - mid) * 0.3) * 0.2 + walk + spur - 2);
-      cut[x] = Math.max(Math.round(GH * 0.14), Math.min(before[x], row));
+      const row = Math.round(base * 0.8 + (mid + Math.max(0, low - mid) * 0.42) * 0.2 + walk + spur - 2);
+      next[x] = Math.min(before[x], Math.max(Math.round(floor[x] + walk * 0.6 + spur * 0.5), row));
     }
-    const rough = Int16Array.from(cut);
-    for (let x = 1; x < GW - 1; x++) cut[x] = Math.min(before[x], Math.round((rough[x - 1] + rough[x] * 2 + rough[x + 1]) / 4));
+    let gone = 0;
+    for (let x = 0; x < GW; x++) {
+      const smooth = x > 0 && x < GW - 1 ? (next[x - 1] + next[x] * 2 + next[x + 1]) / 4 : next[x];
+      const row = Math.min(before[x], Math.round(smooth));
+      gone += Math.max(0, Math.min(before[x], GH - 3) - row);
+      cut[x] = row;
+    }
+    // a few crumbs are not a tear
+    if (gone < GW * 7) { cut.set(before); return null; }
     // what is left has been wrung by the fall: it needs soaking again before it gives
-    for (let i = 0; i < N; i++) rot[i] = Math.min(rot[i], 4.4);
+    // the bare crown gets longer, so there is time to lift it and keep it
+    const hold = this.bare() ? 2.2 : 4.4;
+    for (let i = 0; i < N; i++) rot[i] = Math.min(rot[i], hold);
     return { before, after: Int16Array.from(cut) };
+  }
+
+  // True once no further tear can take anything worth the name.
+  bare() {
+    let spare = 0;
+    for (let x = 0; x < GW; x++) spare += Math.max(0, Math.min(this.cut[x], GH - 3) - this.floor[x]);
+    return spare < GW * 9;
   }
 
   // Everything still held lets go at once, leaving nothing on the fork.

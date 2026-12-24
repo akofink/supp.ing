@@ -56,10 +56,9 @@ const MODERN = [
   ['SUPPING', 'Anton', 1.9],
 ];
 // Underneath, one set of older words. The French supper words sit at the foot,
-// where the wine arrives first; the Old English verb waits high up, so only a
-// deep dip finds it.
+// where the wine arrives first; the Old English verb waits in the crown, so only
+// a deep dip finds it, and it is the last thing left on the fork.
 const OLDER = [
-  ['sop', 'Fell', 0.9],
   ['sūpan', 'Fell', 1.7],
   ['sop', 'Fell', 1.2],
   ['soupe', 'Fell', 1.05],
@@ -150,7 +149,17 @@ function mould(src, maskData) {
     }
   }
   octx.putImageData(img, 0, 0);
-  return out;
+  // the lowest row, column by column, that the first line of a block reaches
+  const foot = (x, share) => {
+    const px = Math.max(L[crown + 150], Math.min(R[crown + 150], x * TW));
+    return (dome(px) + share * (bottom - dome(px))) / TH;
+  };
+  // how far down the moulded block a point of the slice falls, 0 to 1
+  const where = (x, y) => {
+    const px = Math.max(L[crown + 150], Math.min(R[crown + 150], x * TW));
+    return Math.max(0, Math.min(1, (y * TH - dome(px)) / (bottom - dome(px))));
+  };
+  return [out, foot, where];
 }
 
 // Exact Euclidean distance transform (Felzenszwalb and Huttenlocher).
@@ -235,8 +244,25 @@ export function makeSlice(seed) {
   ictx.fill();
   const inner = ictx.getImageData(0, 0, TW, TH).data;
 
-  const modern = mould(block(MODERN, 900, 1000, 9), inner);
-  const older = mould(block(OLDER, 900, 1000, 18), inner);
+  const [modern] = mould(block(MODERN, 900, 1000, 9), inner);
+  const [older, foot, where] = mould(block(OLDER, 900, 1000, 18), inner);
+  const unit = (1000 - 18 * (OLDER.length - 1)) / OLDER.reduce((s, l) => s + l[2], 0);
+  const share = (unit * OLDER[0][2]) / 1000;
+  // the middles of the gaps between the older words
+  let sum = 0;
+  const edges = OLDER.slice(0, -1).map((l, k) => {
+    sum += l[2];
+    return (unit * sum + 18 * k + 9) / 1000;
+  });
+  const band = (x, y) => edges.filter((e) => where(x, y) > e).length;
+  // no tear reaches above this: the crown and its word stay on the fork
+  const keep = (x) => foot(x, share) + 0.035;
+  const all = MODERN.reduce((s, l) => s + l[2], 0);
+  let above = 0;
+  const lines = MODERN.map(([text, , weight]) => {
+    above += weight;
+    return { text, y: foot(0.5, (above - weight / 2) / all) };
+  });
 
   const data = (c) => c.getContext('2d').getImageData(0, 0, TW, TH).data;
   const modernData = data(modern);
@@ -245,6 +271,9 @@ export function makeSlice(seed) {
   sdf(modernData, ink, 0);
   sdf(data(older), ink, 1);
   sdf(shape, ink, 3);
+  for (let y = 0; y < TH; y++) {
+    for (let x = 0; x < TW; x++) ink[(y * TW + x) * 4 + 2] = Math.round(where((x + 0.5) / TW, (y + 0.5) / TH) * 255);
+  }
 
   // Look of the bread: R crust, G air holes, B crumb mottle, A the small type on the crust.
   const [, cctx] = canvas(TW, TH);
@@ -305,7 +334,7 @@ export function makeSlice(seed) {
   const crustType = tctx.getImageData(0, 0, TW, TH).data;
   for (let i = 0; i < TW * TH; i++) look[i * 4 + 3] = crustType[i * 4 + 3];
 
-  return { ink, look: new Uint8Array(look.buffer), shape, modern: modernData };
+  return { ink, look: new Uint8Array(look.buffer), shape, modern: modernData, keep, lines, edges, band };
 }
 
 // The outline as a polyline, so type can walk along it.

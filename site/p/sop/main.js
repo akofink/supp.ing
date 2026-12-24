@@ -1,6 +1,8 @@
 import { TW, TH, loadFonts, makeSlice } from './type.js';
 import { Liquid, GW, GH } from './liquid.js';
 import { Renderer } from './render.js';
+import { makeShelf } from './shelf.js';
+import { Soup } from './soup.js';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
@@ -19,10 +21,20 @@ const GLOSS = {
   sop: ['A sop: bread dipped or soaked in liquid.', 'English'],
   sup: ['sūpan: to sup, to take liquid into the mouth.', 'Old English'],
   torn: ['You waited. The soaked end is gone.', 'what is left can still be dipped'],
+  kept: ['Kept. No two come out of the wine alike.', 'it is on your shelf; here is another slice'],
+  full: ['Your shelf is full.', 'open it and throw one out to keep this slice'],
+  spent: ['What is left on the fork is the oldest part.', 'lift it now, or it will go too'],
   gone: ['The bread has left the fork.', 'take a fresh slice'],
 };
 
 let renderer;
+let shelf;
+let soup;
+let sinceLeach = 0;
+let said = null; // what the bowl said about this slice
+let seed = 0;
+let dipped = false; // only a slice that has been in the wine is worth keeping
+let keeping = false;
 let slice;
 let liquid;
 let view = { width: 0, height: 0, w: 0, h: 0, x: 0, water: 0 };
@@ -42,6 +54,7 @@ let fieldStale = true;
 let scale = 1; // share of full resolution while in motion; lowered when frames come slowly
 let paintedAt = 0;
 let slow = 0;
+let quick = 0;
 let arriving = 0; // a fresh slice comes down from above
 let awake = 0; // seconds of motion left; at rest the page is a still life and draws nothing
 
@@ -52,7 +65,10 @@ function layout() {
   const h = Math.min(height * (tall ? 0.5 : 0.615), (width * 0.88 * TH) / TW);
   const w = (h * TW) / TH;
   view = { width, height, w, h, x: (width - w) / 2, water: Math.round(height * (tall ? 0.695 : 0.73)) };
-  $('cue').style.top = `${view.water + Math.max(16, height * 0.028)}px`;
+  soup?.layout(view);
+  const below = `${view.water + Math.max(16, height * 0.028)}px`;
+  $('cue').style.top = below;
+  $('keep').style.top = below;
 }
 
 const breadTop = () => view.water - view.h * 1.004 + depth * view.h - arriving * view.height * 0.8;
@@ -66,8 +82,32 @@ function gloss(key) {
   $('by').textContent = by;
 }
 
-function fresh(seed = crypto.getRandomValues(new Uint32Array(1))[0]) {
-  slice = makeSlice(seed);
+// Setting a slice takes a good part of a second, so the next one is set while
+// nothing is moving, and is ready on the fork at once when it is wanted.
+let spare = null;
+let calm = 0;
+function set() {
+  const next = crypto.getRandomValues(new Uint32Array(1))[0];
+  return { seed: next, slice: makeSlice(next) };
+}
+
+function setSpare(dt) {
+  if (spare) return;
+  const resting = (gone || (depth < -0.01 && target <= 0)) && arriving === 0 && !piece && !keeping;
+  calm = resting ? calm + dt : 0;
+  if (calm > 1.5) spare = set();
+}
+
+function fresh() {
+  const next = spare ?? set();
+  spare = null;
+  calm = 0;
+  seed = next.seed;
+  dipped = false;
+  said = null;
+  $('keep').hidden = true;
+  soup?.release();
+  slice = next.slice;
   liquid = new Liquid(seed, slice);
   renderer.setSlice(slice);
   renderer.setCut(liquid.cut, liquid.cut);
@@ -87,9 +127,8 @@ function fresh(seed = crypto.getRandomValues(new Uint32Array(1))[0]) {
 
 function tear() {
   if (gone) return;
-  // a slice already torn and more than half eaten by the wine cannot hold on:
-  // the next thing to give way is all that is left
-  const last = tears > 0 && liquid.held() < 0.55;
+  // once nothing is left but the crown, the next thing to give way is all of it
+  const last = liquid.bare();
   const result = last ? liquid.drop() : liquid.tear();
   if (!result) return;
   tears++;
@@ -110,7 +149,11 @@ function tear() {
     loose: null,
   };
   if (!piece) renderer.setCut(liquid.cut, liquid.cut);
-  gloss(gone ? 'gone' : 'torn');
+  // the lines that went down with it, and where on the surface they went in
+  const middle = (cuts) => cuts.reduce((s, v) => s + Math.min(v, GH), 0) / GW / GH;
+  const lost = slice.lines.filter((l) => l.y > middle(result.after) && l.y <= middle(result.before)).map((l) => l.text);
+  said = soup.sink(lost, view.x + view.w * 0.1, view.x + view.w * 0.9) ?? said;
+  gloss(gone ? 'gone' : liquid.bare() ? 'spent' : 'torn');
   $('fresh').classList.add('urge');
   say(gone ? 'The bread fell off the fork into the wine. The fork is empty.' : 'The soaked end tore off and sank.');
   dirty = true;
@@ -123,6 +166,75 @@ function liftEmpty() {
   if (still.matches) depth = EMPTY;
   $('wait').hidden = true;
   describe();
+}
+
+// The keep button waits until the slice is out of the wine and whole in the eye.
+function offer() {
+  const can = !!shelf && dipped && !keeping && !piece && target <= 0 && depth < 0.03;
+  if ($('keep').hidden === can) {
+    $('keep').hidden = !can;
+    if (can) say('Out of the wine. You can keep this slice.');
+  }
+}
+
+async function keep() {
+  if ($('keep').hidden || keeping) return;
+  if (shelf.full) {
+    gloss('full');
+    say('Your shelf is full. Throw one out to keep this slice.');
+    return;
+  }
+  const picture = renderer.portrait(960);
+  dirty = true;
+  draw();
+  if (!picture) return;
+  keeping = true;
+  $('keep').hidden = true;
+  const facts = { seed, level, tears, held: Math.min(1, (liquid.lowest() + 1) / GH), said };
+  const from = { left: view.x, top: breadTop(), width: view.w };
+  let flyer = null;
+  if (!still.matches) {
+    // the slice leaves the fork for the shelf
+    const slot = shelf.landing();
+    flyer = new Image();
+    flyer.src = picture.toDataURL();
+    flyer.className = 'flying';
+    flyer.alt = '';
+    const pad = from.width * 0.043;
+    Object.assign(flyer.style, { left: `${from.left - pad}px`, top: `${from.top - pad}px`, width: `${from.width + pad * 2}px` });
+    document.body.append(flyer);
+    const small = (slot.height * 0.9) / from.width;
+    const dx = slot.left + slot.width / 2 - (from.width * small) / 2 - from.left;
+    const dy = slot.bottom - from.width * small * facts.held * 1.1 - from.top;
+    flyer.animate([
+      { transform: 'none' },
+      { transform: `translate(${dx * 0.35}px, ${dy * 0.5 - 50}px) scale(${(1 + small) / 2}) rotate(-7deg)`, offset: 0.4 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${small}) rotate(-2deg)` },
+    ], { duration: 950, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
+  }
+  const flown = flyer ? Promise.all(flyer.getAnimations().map((a) => a.finished)).catch(() => {}) : null;
+  // stored as it leaves the fork, so closing the page mid-flight loses nothing
+  const stored = shelf.add(picture, facts);
+  nextSlice();
+  try {
+    const [land] = await Promise.all([stored, flown]);
+    land();
+    say(`Kept. ${shelf.count === 1 ? 'It is on your shelf.' : `There are ${shelf.count} on your shelf.`} A fresh slice is on the fork.`);
+    gloss('kept');
+  } catch (error) {
+    console.info('Sop: could not keep the slice.', error.message);
+    say('That slice could not be kept.');
+  } finally {
+    flyer?.remove();
+    keeping = false;
+  }
+}
+
+function nextSlice() {
+  fresh();
+  describe();
+  $('wait').hidden = true;
+  hold.focus({ preventScroll: true });
 }
 
 function movePiece(dt) {
@@ -152,13 +264,14 @@ function simulate(seconds) {
   owed += seconds;
   let n = 0;
   const row = waterRow();
-  while (owed >= STEP && n < 8) {
+  // a slow frame lets the soaking run slow rather than making the next one slower
+  while (owed >= STEP && n < 4) {
     liquid.step(STEP, row);
     owed -= STEP;
     simTime += STEP;
     n++;
   }
-  if (n === 8) owed = 0;
+  if (n === 4) owed = 0;
 }
 
 let sinceLook = 0;
@@ -166,32 +279,49 @@ function look(dt) {
   sinceLook += dt;
   if (sinceLook < 0.25) return;
   sinceLook = 0;
-  // how far up the slice has the soaking reached? older words live higher
-  let reach = 1;
-  for (let y = GH - 1; y > 0; y--) {
-    let n = 0;
-    for (let x = 0; x < GW; x++) {
-      const i = y * GW + x;
-      if (liquid.inside[i] && y <= liquid.cut[x] && liquid.rot[i] > 1.3) n++;
-    }
-    if (n > 30) reach = y / GH;
-  }
-  if (level < 1 && reach < 0.93) {
+  // which of the older words are up; the lowest come first
+  const up = (k) => liquid.rise[k] > 0.5;
+  if (level < 1 && (up(3) || up(4))) {
     level = 1;
     gloss('soper');
     say('Where it is wet, older words are showing: soper, souper.');
   }
-  if (level < 2 && reach < 0.6) {
+  if (level < 2 && (up(1) || up(2))) {
     level = 2;
     gloss('sop');
     say('Higher up: soupe, and sop.');
   }
-  if (level < 3 && reach < 0.3) {
+  if (level < 3 && up(0)) {
     level = 3;
     gloss('sup');
     say('The oldest: sūpan.');
   }
   if (simTime > 0 && !piece && liquid.heavy() > 2.4) tear();
+}
+
+// Only a run of slow frames lowers the resolution, so one hitch (a tear, a new
+// slice, a tab coming back) costs nothing, and a run of good ones restores it.
+function judge(ms) {
+  if (ms > 250) return;
+  if (ms > 40) { slow++; quick = 0; } else if (ms < 22) { quick++; slow = Math.max(0, slow - 1); } else quick = 0;
+  if (slow >= 24 && scale > 0.6) { scale *= 0.8; slow = 0; }
+  if (quick >= 90 && scale < 1) { scale = Math.min(1, scale * 1.25); quick = 0; }
+}
+
+// Where bread stands in the wine, letters keep out of the way.
+const standing = () => (!gone && (depth > 0.02 || target > 0) ? [view.x, view.x + view.w] : null);
+
+// While it soaks, now and then a letter comes away at the waterline.
+function leach(dt) {
+  sinceLeach += dt;
+  if (sinceLeach < 0.7 || depth < 0.05 || piece) return;
+  sinceLeach = 0;
+  const row = waterRow() / GH;
+  const near = slice.lines.filter((l) => l.y > row - 0.04 && l.y < (liquid.lowest() + 1) / GH);
+  if (!near.length) return;
+  const line = near[Math.floor(Math.random() * near.length)];
+  const side = Math.random() < 0.5 ? -0.02 : 1.02;
+  soup.leach(line.text, view.x + view.w * side);
 }
 
 function draw() {
@@ -203,12 +333,8 @@ function draw() {
   const live = !still.matches && awake > 0;
   // judge the device by how long its own frames take
   const now = performance.now();
-  if (live && paintedAt) slow = slow * 0.6 + Math.min(100, now - paintedAt) * 0.4;
+  if (live && paintedAt) judge(now - paintedAt);
   paintedAt = live ? now : 0;
-  if (slow > 45 && scale > 0.55) {
-    scale *= 0.75;
-    slow = 0;
-  }
   renderer.draw({
     width: view.width,
     height: view.height,
@@ -221,6 +347,7 @@ function draw() {
     piece,
     edges: span ? [view.x + (span[0] / GW) * view.w, view.x + (span[1] / GW) * view.w] : [1, 0],
     live,
+    rise: liquid.rise,
   });
   drawFork(top, sway);
   Object.assign(hold.style, {
@@ -285,6 +412,9 @@ function settle() {
   }
   sinceLook = 1;
   look(0);
+  offer(); // before the bowl speaks, so a screen reader is left with its words
+  soup.step(0, standing());
+  soup.draw();
   fieldStale = true;
   dirty = true;
 }
@@ -293,10 +423,12 @@ function lower(to) {
   if (gone) return;
   target = Math.max(DRY, Math.min(DEEPEST, to));
   $('cue').classList.add('done');
+  if (target > 0.01) dipped = true;
   if (liquid.held() > 0) $('fresh').hidden = false;
   $('wait').hidden = !(still.matches && target > 0);
   describe();
   if (still.matches) settle();
+  offer();
 }
 // The first dip from dry goes clean under the surface, not merely closer to it.
 const nudge = (by) => lower(by > 0 && target < 0.02 ? 0.12 : by < 0 && target <= 0.12 ? DRY : target + by);
@@ -306,21 +438,22 @@ const dipDepth = () => Math.min(DEEPEST, DIP + Math.max(0, 1 - (liquid.lowest() 
 const toggle = () => (gone ? another() : lower(target > 0.03 ? DRY : dipDepth()));
 
 function another() {
-  fresh();
+  nextSlice();
   say('A fresh slice.');
-  describe();
-  $('wait').hidden = true;
-  hold.focus({ preventScroll: true });
 }
 
 function input() {
   let drag = null;
   stage.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
+    if (e.target.closest('button')) return;
     drag = { y: e.clientY, from: target, moved: false, id: e.pointerId };
     stage.setPointerCapture(e.pointerId);
   });
+  let passed = null;
   stage.addEventListener('pointermove', (e) => {
+    if (passed && passed.id === e.pointerId) soup.stir(e.clientX, e.clientY, e.clientX - passed.x, e.clientY - passed.y);
+    passed = { id: e.pointerId, x: e.clientX, y: e.clientY };
     if (!drag || e.pointerId !== drag.id) return;
     const dy = e.clientY - drag.y;
     if (Math.abs(dy) > 7) drag.moved = true;
@@ -343,7 +476,9 @@ function input() {
   addEventListener('pointerdown', () => document.body.classList.remove('tabbing'), true);
 
   addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('a, button')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || shelf?.open) return;
+    // a focused link or button keeps its own keys, but Escape always lifts
+    if (e.key !== 'Escape' && e.target.closest('a, button')) return;
     const act = {
       ArrowDown: () => nudge(0.08),
       ArrowUp: () => nudge(-0.08),
@@ -356,6 +491,7 @@ function input() {
     act();
   });
   $('fresh').addEventListener('click', another);
+  $('keep').addEventListener('click', keep);
   $('wait').addEventListener('click', settle);
   addEventListener('resize', () => { layout(); piece = null; if (gone) liftEmpty(); renderer.setCut(liquid.cut, liquid.cut); dirty = true; });
 }
@@ -377,13 +513,17 @@ function frame(now) {
     wave = Math.min(5, wave * Math.exp(-dt * 1.6) + Math.abs(speed) * (depth > -0.01 ? dt * 14 : 0) + (crossing ? 1.6 : 0));
     arriving = arriving < 0.002 ? 0 : arriving * Math.exp(-dt * 3.2);
     movePiece(dt);
+    leach(dt);
     simulate(dt);
     look(dt);
+    offer();
     // the last frame of a motion has no sway left in it
     if (awake < dt * 2) { awake = 0; speed = wave = 0; }
     fieldStale = true;
     dirty = true;
   }
+  soup.step(dt, standing());
+  setSpare(dt);
   if (renderer.present() && dirty) {
     if (fieldStale) renderer.setField(liquid.pack());
     fieldStale = false;
@@ -404,9 +544,11 @@ async function start() {
     console.info('Sop: showing the reading version.', error.message);
     return;
   }
+  soup = new Soup($('soup'), { still, say });
   layout();
   fresh();
   arriving = 0;
+  makeShelf({ say, onClose: () => { dirty = true; } }).then((made) => { shelf = made; offer(); });
   input();
   describe();
   renderer.restored = () => {

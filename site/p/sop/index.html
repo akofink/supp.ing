@@ -12,11 +12,14 @@
 <main id="stage" hidden>
   <canvas id="view" aria-hidden="true"></canvas>
   <svg id="fork" aria-hidden="true"><g id="forkg"><path id="handle"></path><ellipse id="hole0"></ellipse><ellipse id="hole1"></ellipse><ellipse id="hole2"></ellipse><path id="tines"></path></g></svg>
+  <canvas id="soup" aria-hidden="true"></canvas>
   <div id="hold" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
        aria-label="A slice of bread on a fork, over wine. Arrow down lowers it, arrow up lifts it, space dips or lifts."
        aria-valuetext="dry, above the wine"></div>
 
-  <p id="cue">lower it <span aria-hidden="true">↓</span></p>
+  <p id="cue">drag it down into the wine <span aria-hidden="true">↓</span></p>
+  <button type="button" id="keep" hidden>keep this slice</button>
+  <button type="button" id="shelf" hidden><span class="slices"></span><span class="plank"></span><span class="count"></span></button>
   <div id="gloss">
     <p id="line">Wel loved he by the morwe a sop in wyn.</p>
     <p id="by">Chaucer, about the Franklin</p>
@@ -32,6 +35,19 @@
     <button type="button" id="fresh" hidden>fresh slice</button>
   </div>
 </header>
+
+<dialog id="larder" aria-labelledby="larder-name">
+  <div class="top"><h2 id="larder-name">Your shelf</h2><button type="button" id="shut">close</button></div>
+  <div id="one">
+    <img id="big" alt="">
+    <p id="about"></p>
+    <div class="doing"><button type="button" id="save">save as a picture</button><button type="button" id="toss">throw it out</button></div>
+  </div>
+  <p id="none" hidden>Nothing on it yet.</p>
+  <ul id="rows"></ul>
+  <p id="where"></p>
+  <p id="told" class="sr" aria-live="polite"></p>
+</dialog>
 
 <article id="read">
   <h1>Sop</h1>

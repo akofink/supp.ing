@@ -9,6 +9,7 @@ body { min-height: 100vh; min-height: 100dvh; }
 #stage { position: fixed; inset: 0; overflow: hidden; background: var(--wall); touch-action: none; user-select: none; -webkit-user-select: none; }
 #view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
 #stage.dragging, #stage.dragging * { cursor: grabbing; }
+#soup { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #fork { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 #handle { fill: #5a321c; stroke: #3b2011; stroke-width: 1.5; }
 #tines { fill: #2c3533; }
@@ -22,7 +23,7 @@ body { min-height: 100vh; min-height: 100dvh; }
 @keyframes nudge { 50% { transform: translateY(5px); } }
 #cue.done { opacity: 0; }
 
-#gloss { position: absolute; left: 0; right: 0; bottom: max(2.2vh, env(safe-area-inset-bottom)); padding: 0 22px; text-align: center; color: var(--pale); pointer-events: none; text-shadow: 0 0 8px var(--wine), 0 0 14px var(--wine); }
+#gloss { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 22px max(2.2vh, env(safe-area-inset-bottom)); background: linear-gradient(rgba(18, 1, 7, 0), rgba(18, 1, 7, .93) 46%); text-align: center; color: var(--pale); pointer-events: none; text-shadow: 0 0 8px var(--wine), 0 0 14px var(--wine); }
 #gloss p { margin: 0 auto; max-width: 34em; text-wrap: balance; }
 #line { font-size: clamp(1.1rem, 2.5vh, 1.5rem); line-height: 1.25; }
 #by { font-size: clamp(.82rem, 1.6vh, .98rem); opacity: .68; margin-top: .3em !important; }
@@ -32,9 +33,49 @@ header a, header button { pointer-events: auto; font: italic 1.05rem SopFell, Ge
 header a { text-decoration: none; opacity: .75; padding: 6px 0; }
 header a:hover, header a:focus-visible { opacity: 1; text-decoration: underline; }
 #acts { display: flex; gap: 10px; }
-header button { background: transparent; border: 1px solid rgba(32, 20, 26, .55); border-radius: 2px; padding: 8px 13px; min-height: 40px; cursor: pointer; }
-header button:hover { background: rgba(32, 20, 26, .08); }
+header button { background: var(--wall); border: 1px solid rgba(32, 20, 26, .55); border-radius: 2px; padding: 8px 13px; min-height: 40px; cursor: pointer; }
+header button:hover { background: #a9b9ae; }
 header button.urge { background: var(--ink); color: var(--wall); }
+
+#keep { position: absolute; left: 50%; transform: translateX(-50%); min-height: 46px; padding: 10px 22px; white-space: nowrap; font: italic 1.25rem SopFell, Georgia, serif; color: #2a0a12; background: var(--pale); border: 0; border-radius: 2px; cursor: pointer; box-shadow: 0 6px 22px rgba(0, 0, 0, .45); }
+#keep:hover { background: #fff0d8; }
+#keep:focus-visible { outline: 2px solid var(--pale); outline-offset: 4px; }
+
+#shelf { position: absolute; left: 4vw; top: 30vh; width: min(24vw, 330px); padding: 0; background: none; border: 0; cursor: pointer; font: italic 1.05rem SopFell, Georgia, serif; color: var(--ink); }
+#shelf .slices { display: flex; align-items: flex-end; justify-content: center; gap: 3%; height: 150px; }
+#shelf img { width: 31%; height: auto; filter: drop-shadow(5px 3px 3px rgba(30, 20, 20, .3)); transform-origin: 50% 100%; }
+#shelf img:nth-child(odd) { transform: rotate(-2.5deg); }
+#shelf img:nth-child(even) { transform: rotate(2deg); }
+.plank { display: block; height: 11px; background: linear-gradient(#8a5a34, #5a321c 45%, #3b2011); box-shadow: 0 8px 12px rgba(30, 20, 10, .28); border-radius: 1px; }
+#shelf .count { display: block; margin-top: 14px; opacity: .75; }
+#shelf:hover .count, #shelf:focus-visible .count { opacity: 1; text-decoration: underline; }
+#shelf:focus-visible { outline: 1px dotted var(--ink); outline-offset: 8px; }
+.flying { position: fixed; z-index: 3; pointer-events: none; transform-origin: 0 0; filter: drop-shadow(8px 8px 8px rgba(30, 20, 20, .35)); }
+
+@media (max-aspect-ratio: 1/1) {
+  #shelf { left: 14px; top: calc(max(14px, env(safe-area-inset-top)) + 54px); width: 40vw; max-width: 250px; font-size: .9rem; }
+  #shelf .slices { height: 68px; }
+  .plank { height: 7px; }
+  #shelf .count { margin-top: 6px; }
+}
+@media (max-height: 520px) { #shelf { top: 64px; width: 20vw; } #shelf .slices { height: 56px; } }
+
+#larder { width: min(94vw, 720px); max-height: 92vh; max-height: 92dvh; padding: 18px 20px 22px; border: 0; border-radius: 3px; background: var(--wall); color: var(--ink); text-align: center; overscroll-behavior: contain; }
+#larder::backdrop { background: rgba(22, 2, 10, .82); }
+#larder .top { display: flex; justify-content: space-between; align-items: center; }
+#larder h2 { margin: 0; font-weight: 400; font-size: 1.7rem; }
+#larder button { font: italic 1.05rem SopFell, Georgia, serif; color: var(--ink); background: transparent; border: 1px solid rgba(32, 20, 26, .55); border-radius: 2px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+#larder button:hover { background: rgba(32, 20, 26, .08); }
+#big { display: block; max-width: min(100%, 340px); max-height: 42vh; width: auto; height: auto; margin: 14px auto 0; filter: drop-shadow(14px 12px 9px rgba(30, 20, 20, .3)); }
+#about { margin: 14px 0 10px; font-size: 1.15rem; position: relative; }
+#larder .doing { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; position: relative; }
+#rows { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 0; }
+#rows li { width: 92px; display: flex; align-items: flex-end; justify-content: center; min-height: 104px; padding-top: 6px; border-bottom: 9px solid #5a321c; overflow: hidden; }
+#larder #rows button { border: 0; padding: 0 6px; width: 100%; }
+#larder #rows button[aria-pressed="true"] { transform: translateY(-5px); filter: drop-shadow(0 0 3px var(--pale)) drop-shadow(0 0 7px var(--pale)); }
+#larder #rows button:hover { background: transparent; }
+#rows img { display: block; width: 100%; height: auto; }
+#where { margin: 16px 0 0; font-size: .95rem; opacity: .7; }
 
 #loading { position: absolute; top: 45%; left: 0; right: 0; text-align: center; font-size: 1.2rem; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
