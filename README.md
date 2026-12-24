@@ -1,6 +1,6 @@
 # supp.ing
 
-A website as a piece of art about "supping". It is live at <https://supp.ing>, which shows a placeholder while prototypes are built.
+A website as a piece of art about "supping". It is live at <https://supp.ing>, which leads to the pieces chosen so far; the prototypes live in `site/`.
 
 ## Run it locally
 
