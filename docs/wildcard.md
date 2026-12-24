@@ -6,7 +6,7 @@ Path: `site/p/wildcard/`. Add `?t=18:00` (any hour) to open the table at that ti
 
 ## What to try
 
-- Open it and look: the page shows the hour on your clock. At midday the shadows are short and wordless; from mid-afternoon the words appear, lean and lengthen into sentences.
+- Open it and watch: the day runs by itself. It starts in mid-afternoon, the shadows lengthen into sentences within a few seconds, and it slows at six so that they can be read; then it goes on through the night and round again, about forty seconds a day. "pause" beside the strip (or the space bar, or p) stops it, and "play" carries on from wherever the table is. Moving the hour yourself also stops it. With reduced motion it waits at six until asked to play. `?t=18:00` holds an hour, and `?play=0` shows the hour on your own clock, still.
 - Drag the sun along the strip at the bottom, or pull sideways anywhere on the cloth, toward six in the evening. Everything levels out and reads as one text.
 - Keep going. Past six the words stretch off the table, the light goes, and at a quarter past seven the candle is lit. Its lines radiate from the flame and come true one at a time: half past eight, ten, eleven, one. Then it goes out, and by the moon the empty bowl says one faint word until first light.
 - Go round to the morning. At eight the same sentences are the right length again, but upside down: they read from the other chair.
