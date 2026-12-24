@@ -1,7 +1,7 @@
 // The doorstep, the keepsake and the row of pegs.
-import { C, INK, cut, clamp, lerp, mix, ease, fill, oval, line, limb, TAU } from './ink.js?v=655d634d';
-import { drawGuest, face, drawHand, roll } from './guest.js?v=655d634d';
-import { drawYou, bowl, knop, WORDS, poly, HEAD } from './room.js?v=655d634d';
+import { C, INK, cut, clamp, lerp, mix, ease, fill, oval, line, limb, TAU } from './ink.js?v=7db34a9c';
+import { drawGuest, face, drawHand, roll } from './guest.js?v=7db34a9c';
+import { drawYou, bowl, knop, WORDS, poly, HEAD } from './room.js?v=7db34a9c';
 
 export function drawStep(c, w, h, g, still) {
   const t = g.et, free = g.free, u = Math.min(w / 390, free / 500), cx = w / 2, gy = free - 132 * u, wall = '#0f6f78', X = (x) => cx + x * u, Y = (y) => gy + y * u;
@@ -21,7 +21,7 @@ export function drawStep(c, w, h, g, still) {
   for (let i = 0; i < 24; i++) oval(c, '#eec72f', X(-140 + (i % 6) * 36), Y(-316 + Math.floor(i / 6) * 58), 5 * u, 8 * u);
   c.save(); c.translate(X(-62), Y(-66)); c.scale(u * 0.6, u * 0.6);
   const f = { ...face(t > 1.2 ? 'joy' : 'polite') }; f.tilt += still ? 0 : Math.sin(t * 4) * 0.03;
-  drawGuest(c, f, { hat: 'yours', breath: Math.sin(t * 2), noChair: true, stain: g.stain });
+  drawGuest(c, f, { hat: 'yours', breath: still ? 0 : Math.sin(t * 2), noChair: true, stain: g.stain });
   const a = still ? -0.2 : Math.sin(t * 7) * 0.35;
   limb(c, C.suit, [118, -60], [190, -70], [138, -170], 62, 46); c.save(); c.translate(138, -196); c.rotate(a * 0.6); c.scale(1.05, -1.05); drawHand(c, 1, { pose: 0, flip: -1 }); c.restore();
   c.save(); c.translate(-126, -36); c.rotate(-1.2); c.beginPath(); c.arc(0, 0, 15, 0, TAU); c.lineWidth = 9; c.strokeStyle = C.gold; c.stroke(); line(c, C.gold, 9, [[15, 0], [62, 0]]); line(c, C.gold, 8, [[48, 0], [48, 14]]); line(c, C.gold, 8, [[60, 0], [60, 16]]); c.restore();
@@ -30,7 +30,7 @@ export function drawStep(c, w, h, g, still) {
   line(c, C.white, 7 * u, [[X(-57), Y(-344)], [X(-57), Y(-60)]], 'butt'); c.restore();
   poly(c, C.white, [[X(-176), Y(-60)], [X(62), Y(-60)], [X(56), Y(-44)], [X(-170), Y(-44)]]);
   // you, in their hat; your hair has found the holes
-  const v = { U: u * 0.98, cx: X(60), h: Y(112) / 0.955 }, st = { ears: -0.3 + 0.2 * Math.sin(t), gulp: 0, lean: 0, hatOn: true, long: true };
+  const v = { U: u * 0.98, cx: X(60), h: Y(112) / 0.955 }, st = { ears: -0.3 + (still ? 0 : 0.2 * Math.sin(t)), gulp: 0, lean: 0, hatOn: true, long: true };
   drawYou(c, v, { ...st, part: 'coat' });
   const hx = X(166), hy = Y(84);
   limb(c, '#12939a', [X(170), Y(200)], [X(196), Y(156)], [hx + 4 * u, hy + 26 * u], 66 * u, 48 * u);

@@ -1,7 +1,7 @@
 // From a recorded mouthful to words on a page: letters, rows, the poster and the link.
-import { place } from './glyphs.js?v=1ce47c92';
-import { outline } from './lips.js?v=1ce47c92';
-import { FRAME, S_LIMIT, V_LIMIT } from './voice.js?v=1ce47c92';
+import { place } from './glyphs.js?v=a0ba1c62';
+import { outline } from './lips.js?v=a0ba1c62';
+import { FRAME, S_LIMIT, V_LIMIT } from './voice.js?v=a0ba1c62';
 
 export const COLORS = { sp: '#e9e4ff', i: '#ffe14d', a: '#c4f56a', o: '#ffc58f', u: '#ff9d42', ou: '#8ff0d2', slurp: '#ffb0c8' };
 // A straight pull is sup at any easy depth; sop is all the way down, or down and pursed.

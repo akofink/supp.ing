@@ -115,7 +115,7 @@
     return `${circle(0, 0, 94, CHINA, ink(4))}${circle(0, 0, 70, 'none', 'stroke="#21459b" stroke-width="9"')}${circle(0, 0, 54, 'none', `stroke="${INK}" stroke-width="2" opacity=".4"`)}`;
   };
   const drawn = (inner) => `<svg viewBox="-100 -100 200 200" aria-hidden="true">${inner}</svg>`;
-  const cup = () => `<svg viewBox="-100 -100 200 200" aria-hidden="true">${circle(7, 10, 92, '#1d0503', 'opacity=".3"')}${circle(0, 0, 92, CHINA, ink(3))}${circle(0, 0, 76, 'none', `${rim} stroke-width="7"`)}<rect x="40" y="-14" width="52" height="28" rx="14" fill="${CHINA}" ${ink(3)}/>${circle(0, 0, 52, CHINA, ink(3))}${circle(0, 0, 40, '#e8e0cc')}</svg>`;
+  const cup = ([sx, sy]) => `<svg viewBox="-100 -100 200 200" aria-hidden="true">${circle(sx, sy, 92, '#1d0503', 'opacity=".3"')}${circle(0, 0, 92, CHINA, ink(3))}${circle(0, 0, 76, 'none', `${rim} stroke-width="7"`)}<rect x="40" y="-14" width="52" height="28" rx="14" fill="${CHINA}" ${ink(3)}/>${circle(0, 0, 52, CHINA, ink(3))}${circle(0, 0, 40, '#e8e0cc')}</svg>`;
   const basin = `<svg viewBox="0 0 310 110" aria-hidden="true">
     <rect x="10" y="14" width="300" height="92" rx="40" fill="#1d0503" opacity=".35"/>
     <rect x="4" y="4" width="300" height="92" rx="40" fill="#c3cad0" ${ink(3)}/><rect x="18" y="16" width="272" height="68" rx="30" fill="#5fa8c8" ${ink(2)}/></svg>`;
@@ -199,7 +199,8 @@
     step += 1;
     if (done || !batches.length) {
       piece(setting, 'dish came', svg('flowers'), box([50, 50, 22])).style.setProperty('--r', '0deg');
-      [29, 71].forEach((x, i) => piece(setting, 'dish came', cup(), box([x, 51, 20])).style.setProperty('--r', `${i ? -24 : 204}deg`));
+      // The left cup is turned right round, so its shadow is drawn turned back, to fall the way the others do.
+      [29, 71].forEach((x, i) => piece(setting, 'dish came', cup(i ? [7, 10] : [-10.5, -6.3]), box([x, 51, 20])).style.setProperty('--r', `${i ? -24 : 204}deg`));
       // The parcels are put by, down both sides.
       [...setting.querySelectorAll('.dish')].filter((el) => el.dataset.spec?.split(':')[1] === 'foil').forEach((el, i) => Object.assign(el.style, box([i % 2 ? 94 : 6, 24 + Math.floor(i / 2) * 11, 13])));
       setting.querySelectorAll('[data-spec="flowers"]').forEach((el) => el.remove());

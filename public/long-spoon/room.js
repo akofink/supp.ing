@@ -1,7 +1,7 @@
 // The room: one table in plain one-point perspective. z is distance down the table from the
 // visitor (0) to the guest (D). When the spoon grows, D grows, and everything has to move back.
-import { C, INK, cut, clamp, lerp, mix, ease, hash, fill, oval, line, limb, shape, TAU } from './ink.js?v=655d634d';
-import { drawGuest, drawHand, roll, yourHat, theirHat } from './guest.js?v=655d634d';
+import { C, INK, cut, clamp, lerp, mix, ease, hash, fill, oval, line, limb, shape, TAU } from './ink.js?v=7db34a9c';
+import { drawGuest, drawHand, roll, yourHat, theirHat } from './guest.js?v=7db34a9c';
 
 const K = 0.5;
 export const HEAD = 0.86;

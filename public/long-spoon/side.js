@@ -1,6 +1,6 @@
 // The one moment seen from the side: two spoons too long for whoever holds them.
-import { C, INK, clamp, lerp, mix, ease, fill, oval, line, limb, TAU } from './ink.js?v=655d634d';
-import { poly, portrait, WORDS } from './room.js?v=655d634d';
+import { C, INK, clamp, lerp, mix, ease, fill, oval, line, limb, TAU } from './ink.js?v=7db34a9c';
+import { poly, portrait, WORDS } from './room.js?v=7db34a9c';
 
 // k: how far the spoons have come, 0 at the pot, 1 in each other's mouths. ate: 0..1 after that.
 export function drawSide(c, w, h, k, ate, t, stain) {

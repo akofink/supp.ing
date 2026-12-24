@@ -180,7 +180,7 @@
       if (at !== served || root.classList.contains('is-cleared')) return;
       if (document.hidden) { linger(); return; }
       lineEl.textContent = pause.line;
-      fitLine();
+      makeRoom();
       status.textContent = pause.line;
       if (pause.closer && latest) {
         // Toward the visitor: down the screen, and a little toward the middle.
@@ -224,7 +224,7 @@
     note.hidden = false;
     count.textContent = '';
     more.style.removeProperty('--shove');
-    fitLine();
+    makeRoom();
   }
 
   // Shrink the host's label to its longest line, so no empty tail hangs off it.
@@ -237,6 +237,22 @@
     const pad = parseFloat(getComputedStyle(lineEl).paddingLeft) * 2;
     if (widest) lineEl.style.width = `${Math.ceil(widest + pad) + 1}px`;
     lineEl.style.transform = '';
+  }
+
+  // On a small screen the longest speeches push the choices off the foot. Only then do the words give up size.
+  function makeRoom() {
+    const words = [ask, lineEl];
+    words.forEach((el) => { el.style.fontSize = ''; });
+    fitLine();
+    const bottom = host.querySelector('.bottom');
+    const foot = () => bottom.getBoundingClientRect().bottom;
+    if (foot() <= host.clientHeight + 4) return;
+    const full = words.map((el) => parseFloat(getComputedStyle(el).fontSize));
+    const corner = host.clientHeight - parseFloat(getComputedStyle(host).paddingBottom);
+    for (let f = .96; f > .55 && foot() > corner + 1; f -= .04) {
+      words.forEach((el, i) => { el.style.fontSize = `${(full[i] * f).toFixed(1)}px`; });
+      fitLine();
+    }
   }
 
   function scale(k) {
@@ -410,12 +426,12 @@
 
     lineEl.textContent = c.line;
     ask.textContent = c.ask || 'Had enough?';
-    fitLine();
     more.textContent = 'More';
     enoughLabel.textContent = 'Enough';
     note.hidden = true;
     // The table has grown past the screen, and nothing else would say so.
     count.textContent = stepped ? `Page ${served} of ${courses.length}` : served >= 4 && !last ? 'The table goes on below ↓' : '';
+    makeRoom();
     const also = i < 8 ? '' : i < 9 ? ' Also things from the back of the cupboard.' : ' Also things from around the house.';
     window.Sound.course(i, c, stepped ? .1 : IMPACT / 1000);
     status.textContent = `Served: ${c.name}.${also} ${c.line} ${ask.textContent}`;
@@ -492,7 +508,7 @@
     delete table.dataset.h;
     if (served && !still.matches) table.style.height = `${leaves[served - 1] * screenH()}px`;
     things.forEach(position);
-    fitLine();
+    makeRoom();
   });
   const step = () => root.classList.toggle('stepped', still.matches);
   still.addEventListener('change', () => { step(); if (still.matches) table.style.height = ''; });
@@ -500,7 +516,7 @@
   root.classList.add('js');
   step();
   setTable();
-  document.fonts.ready.then(fitLine);
+  document.fonts.ready.then(makeRoom);
   // A second visit opens on what was packed.
   const had = window.After.bag.read();
   if (had) {

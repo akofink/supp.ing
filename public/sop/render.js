@@ -1,7 +1,7 @@
 // One full-screen pass: enamel wall, the slice, the wine in front of it, and whatever has fallen in.
 
-import { TW, TH, rng } from './type.js?v=81d0d3c0';
-import { GW, GH, ROT_SCALE } from './liquid.js?v=81d0d3c0';
+import { TW, TH, rng } from './type.js?v=02c528fe';
+import { GW, GH, ROT_SCALE } from './liquid.js?v=02c528fe';
 
 const VERT = `#version 300 es
 void main() {

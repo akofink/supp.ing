@@ -1,11 +1,11 @@
 // The Long Spoon. Hold to bring the spoon to your mouth. While you are busy, your guest is busy too.
 // Let go to look up: they stop, and your spoon is a word longer.
-import { C, INK, cut, clamp, lerp, ease, fill, oval, line, limb, TAU } from './ink.js?v=655d634d';
-import { drawGuest, face, drawHand } from './guest.js?v=655d634d';
-import * as R from './room.js?v=655d634d';
-import { drawStep, drawKeepsake, peg } from './ends.js?v=655d634d';
-import { drawSide } from './side.js?v=655d634d';
-import { sound } from './sound.js?v=655d634d';
+import { C, INK, cut, clamp, lerp, ease, fill, oval, line, limb, TAU } from './ink.js?v=7db34a9c';
+import { drawGuest, face, drawHand } from './guest.js?v=7db34a9c';
+import * as R from './room.js?v=7db34a9c';
+import { drawStep, drawKeepsake, peg } from './ends.js?v=7db34a9c';
+import { drawSide } from './side.js?v=7db34a9c';
+import { sound } from './sound.js?v=7db34a9c';
 
 const $ = (id) => document.getElementById(id);
 const view = $('view'), c = view.getContext('2d'), sayEl = $('say'), live = $('live'), endEl = $('end');
@@ -273,7 +273,7 @@ function guestFace(dt) {
   if (m === 'polite' || m === 'hungry') { f.px = g.mode === 'pull' ? 0 : clamp((ptr.x - w / 2) / w * 1.4, -0.8, 0.8); f.py += g.mode === 'pull' ? 0.7 : 0.15; }
   const loom = d && d.id === 'thread' ? ease(d.q) : 0;
   if (loom && d.state !== 'show') { f.dy += loom * 78; f.open = Math.max(f.open, 0.8 + loom * 0.4); f.px = 0; f.py = 0.35; }
-  const b = (g.t * 0.27) % 1; if (b > 0.965 && f.joy < 0.5 && m !== 'startled') f.open = 0.06;
+  const b = still.matches ? 0 : (g.t * 0.27) % 1; if (b > 0.965 && f.joy < 0.5 && m !== 'startled') f.open = 0.06;
   const k = still.matches ? 1 - Math.exp(-dt * 30) : 1 - Math.exp(-dt * (m === 'startled' ? 26 : b > 0.965 ? 30 : 13));
   for (const n in f) g.f[n] = lerp(g.f[n], f[n], k);
   return loom;
@@ -298,7 +298,7 @@ function draw(dt) {
   if (g.rabbit) R.drawPuppet(c, v, g.rabbit, (d && d.nth) || 0);
   if (g.theirs && g.gx < 0.02) theirSpoon(v, true);
   const gu = v.U * v.s1 * v.G * (1 + loom * 0.7), gx = g.gx * (st.doorX - v.cx), hop = g.gx > 0 && g.gx < 1 ? Math.abs(Math.sin(g.gx * 22)) * 9 : 0;
-  const guest = () => { if (g.gx >= 0.999) return; c.save(); c.translate(v.cx + gx, v.far - hop * gu + g.gx * 14 * gu); c.scale(gu * (1 - g.gx * 0.12), gu * (1 - g.gx * 0.12)); c.rotate(g.gx > 0 && g.gx < 1 ? Math.sin(g.gx * 44) * 0.05 : 0); drawGuest(c, f, { under: g.under, breath: Math.sin(g.t * 1.9), stain: g.stain, noChair: g.gx > 0 }); c.restore(); };
+  const guest = () => { if (g.gx >= 0.999) return; c.save(); c.translate(v.cx + gx, v.far - hop * gu + g.gx * 14 * gu); c.scale(gu * (1 - g.gx * 0.12), gu * (1 - g.gx * 0.12)); c.rotate(g.gx > 0 && g.gx < 1 ? Math.sin(g.gx * 44) * 0.05 : 0); drawGuest(c, f, { under: g.under, breath: still.matches ? 0 : Math.sin(g.t * 1.9), stain: g.stain, noChair: g.gx > 0 }); c.restore(); };
   if (g.gx > 0) { c.save(); c.translate(v.cx, v.far); c.scale(gu, gu); fill(c, INK, [[-118, 10, 1], [-124, -190], [-96, -214], [96, -214], [124, -190], [118, 10, 1]], 2, 1); c.restore(); }
   if (loom < 0.02) guest();
   if (g.parcel) R.drawThing(c, v, 'parcel', 0, v.D - 0.02, { held: true, lift: 96, k: v.G * 1.1 });
@@ -307,7 +307,7 @@ function draw(dt) {
   // things on the table, far to near
   const zp = potZ();
   const list = [];
-  for (let i = 0; i < 9; i++) { const z = 1.5 + i * 1.25; if (z < v.D - 1.1) list.push([z, () => R.drawThing(c, v, 'candle', i % 2 ? -0.42 : 0.42, z, { t: g.t, sh: 24 })]); }
+  for (let i = 0; i < 9; i++) { const z = 1.5 + i * 1.25; if (z < v.D - 1.1) list.push([z, () => R.drawThing(c, v, 'candle', i % 2 ? -0.42 : 0.42, z, { t: still.matches ? 0 : g.t, sh: 24 })]); }
   list.push([v.D - 0.2, () => R.drawThing(c, v, 'salt', 0.72, v.D - 0.2, { sh: 14 })]);
   list.push([zp, () => { if (!g.parcel && g.soup > 2) R.drawSteam(c, v, zp, still.matches ? 1 : g.t, clamp(g.soup / 8)); R.drawPot(c, v, zp, clamp(g.soup / POT), still.matches ? 0 : g.t); }]);
   list.push([ITEMS.roll.z + 0.02, () => R.drawThing(c, v, 'plate', ITEMS.roll.x, ITEMS.roll.z, { sh: 56 })]);
@@ -329,7 +329,7 @@ function draw(dt) {
   R.drawYou(c, v, { ...y, part: 'coat' });
   const b = bowlAt(), len = zp + 0.32, wob = still.matches || g.mode !== 'pull' || !g.hold ? 0 : Math.sin(g.t * 11) * 0.006 * (1 + g.Lv);
   const hand = { x: HAND.x + wob, z: HAND.z };
-  R.drawSpoon(c, v, b, hand, len, clamp(Math.min(g.Lv, g.end ? 7 : Math.max(g.L, 0)), 0, 7), g.knops, g.load, { t: g.t, fresh: g.fresh });
+  R.drawSpoon(c, v, b, hand, len, clamp(Math.min(g.Lv, g.end ? 7 : Math.max(g.L, 0)), 0, 7), g.knops, g.load, { t: still.matches ? 0 : g.t, fresh: g.fresh });
   R.drawFist(c, v, hand, g);
   R.drawYou(c, v, y);
   // the word it makes
@@ -366,7 +366,7 @@ function theirSpoon(v, behind) {
   R.poly(c, C.silver, [...pts.map((p) => [p[0] - wd(p[2]), p[1]]), ...pts.slice().reverse().map((p) => [p[0] + wd(p[2]) * 0.4, p[1]])]);
   if (behind) return;
   for (let i = 1; i < 8; i++) { const p = P(lerp(zb, D, Math.pow(i / 8, 1.3))); oval(c, C.silver, p[0], p[1], wd(p[2]) * 1.8, wd(p[2]) * 1.5); }
-  const p = P(zb), q = P(zb + 0.04); R.bowl(c, p[0], p[1], Math.atan2(q[1] - p[1], q[0] - p[0]), v.U * p[2], g.theirLoad ?? 1, g.t);
+  const p = P(zb), q = P(zb + 0.04); R.bowl(c, p[0], p[1], Math.atan2(q[1] - p[1], q[0] - p[0]), v.U * p[2], g.theirLoad ?? 1, still.matches ? 0 : g.t);
   c.save(); const hh = P(D - 0.12); c.translate(hh[0], hh[1]); drawHand(c, v.U * v.s1 * v.G, { pose: 1 }); c.restore();
 }
 

@@ -1,5 +1,5 @@
 // Mouth noises, made on the spot. Nothing runs until the visitor turns sound on.
-import { renderTake } from './voice.js?v=1ce47c92';
+import { renderTake } from './voice.js?v=a0ba1c62';
 
 let ctx = null, on = false, live = null, last = '';
 const playing = new Set();

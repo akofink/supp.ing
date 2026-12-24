@@ -1,8 +1,8 @@
-import { TW, TH, loadFonts, makeSlice } from './type.js?v=81d0d3c0';
-import { Liquid, GW, GH } from './liquid.js?v=81d0d3c0';
-import { Renderer } from './render.js?v=81d0d3c0';
-import { makeShelf } from './shelf.js?v=81d0d3c0';
-import { Soup } from './soup.js?v=81d0d3c0';
+import { TW, TH, loadFonts, makeSlice } from './type.js?v=02c528fe';
+import { Liquid, GW, GH } from './liquid.js?v=02c528fe';
+import { Renderer } from './render.js?v=02c528fe';
+import { makeShelf } from './shelf.js?v=02c528fe';
+import { Soup } from './soup.js?v=02c528fe';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
@@ -72,6 +72,9 @@ function layout() {
   const below = `${view.water + Math.max(16, height * 0.028)}px`;
   $('cue').style.top = below;
   $('keep').style.top = below;
+  // upright, the shelf reaches about 168px down: where the slice stands well up into that and beside it, shrink it
+  const sliceTop = view.water - h * (1.004 - DRY);
+  stage.classList.toggle('snug', tall && sliceTop < 160 && view.x < 14 + Math.min(width * 0.4, 250));
 }
 
 const breadTop = () => view.water - view.h * 1.004 + depth * view.h - arriving * view.height * 0.8;
