@@ -3,7 +3,7 @@
 // takes it at its own pace, so the front is a ragged edge and not a fade.
 // Ink that dissolves is carried toward the front and left there.
 
-import { rng, TW, TH } from './type.js?v=2fcff41f';
+import { rng, TW, TH } from './type.js?v=5e280b15';
 
 export const GW = 150;
 export const GH = 165;
@@ -181,6 +181,13 @@ export class Liquid {
     // what is left has been wrung by the fall: it needs soaking again before it gives
     for (let i = 0; i < N; i++) rot[i] = Math.min(rot[i], 4.4);
     return { before, after: Int16Array.from(cut) };
+  }
+
+  // Everything still held lets go at once, leaving nothing on the fork.
+  drop() {
+    const before = Int16Array.from(this.cut);
+    this.cut.fill(0);
+    return { before, after: Int16Array.from(this.cut) };
   }
 
   // Leftmost and rightmost columns of bread on a grid row, or null if none is there.

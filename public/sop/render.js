@@ -1,7 +1,7 @@
 // One full-screen pass: enamel wall, the slice, the wine in front of it, and whatever has fallen in.
 
-import { TW, TH, rng } from './type.js?v=2fcff41f';
-import { GW, GH, ROT_SCALE } from './liquid.js?v=2fcff41f';
+import { TW, TH, rng } from './type.js?v=5e280b15';
+import { GW, GH, ROT_SCALE } from './liquid.js?v=5e280b15';
 
 const VERT = `#version 300 es
 void main() {
@@ -355,7 +355,7 @@ export class Renderer {
   // held: lowest rows still on the fork; before: the same line before the last tear.
   setCut(held, before) {
     const { gl, cutData } = this;
-    const v = (row) => (row >= GH ? 255 : Math.round(((row + 0.5) / GH) * 255));
+    const v = (row) => (row >= GH ? 255 : row <= 0 ? 0 : Math.round(((row + 0.5) / GH) * 255));
     for (let x = 0; x < GW; x++) {
       cutData[x * 4] = v(held[x]);
       cutData[x * 4 + 1] = v(before[x]);
