@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2b103c">
+<title>The Long Spoon</title>
+<meta name="description" content="Supper for two. Keep an eye on your guest, or on your soup.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23e2d53c'/%3E%3Cpath d='M3 15V7l2-6 2 4h2l2-4 2 6v8z' fill='%233b1a55'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/LondrinaSolid-Black.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css?v=655d634d">
+</head>
+<body>
+<main id="room" class="js-only">
+  <h1 class="sr">The Long Spoon</h1>
+  <canvas id="view" aria-hidden="true"></canvas>
+  <button id="them" class="zone" type="button" aria-label="Your guest. Hold to offer them your spoon."></button>
+  <button id="me" class="zone" type="button" aria-label="Your spoon. Hold to bring it to your mouth, let go to look up."></button>
+  <p id="say"><span></span></p>
+  <p id="live" class="sr" role="status"></p>
+  <section id="end" hidden aria-labelledby="fin">
+    <h2 id="fin" tabindex="-1"></h2>
+    <p id="fin2"></p>
+    <figure><canvas id="keep" role="img"></canvas><figcaption id="cap"></figcaption></figure>
+    <div class="row"><button id="again" type="button">Another evening</button><ul id="pegs" aria-label="Evenings you have had"></ul></div>
+  </section>
+</main>
+<nav>
+  <a class="back" href="../../"><svg viewBox="0 0 20 12" width="20" height="12" aria-hidden="true"><path d="M7 1 2 6l5 5M2 6h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>supp.ing</a>
+  <button id="sound" class="js-only" type="button" aria-pressed="false">Sound: off</button>
+</nav>
+<noscript>
+  <article>
+    <h1>The Long Spoon</h1>
+    <p>Someone has come to supper. Tall hat, two points in it that nobody has mentioned. There is one pot between you.</p>
+    <p>While you mind your soup, their hand goes walking across the cloth toward your bread. You look up. It stops. “Crumb,” they say.</p>
+    <p>And your spoon is longer than it was. It grows every time you look up. The longer it is, the longer each mouthful takes, and the longer you are not looking.</p>
+    <p>Look up often enough and it is as long as the table. The far end knocks on the wall behind you, and the soup stops short of your mouth. There is a line engraved on it by now:</p>
+    <blockquote><p>He must have a long spoon that must eat with the devil.</p><cite>Shakespeare, <i>The Comedy of Errors</i>, act 4, scene 3</cite></blockquote>
+    <p>Across the table, very small, your guest holds up a spoon exactly as long. They have had the same advice.</p>
+    <p>Neither of you can reach your own mouth. You can each reach the other’s.</p>
+    <p>So you do. And they take off their hat.</p>
+  </article>
+</noscript>
+<footer>Table laid by <a href="https://github.com/akofink/supp.ing">Andrew Kofink</a></footer>
+<script>document.documentElement.classList.add('js')</script>
+<script type="module" src="main.js?v=655d634d"></script>
+</body>
+</html>
