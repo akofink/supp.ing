@@ -180,7 +180,6 @@ function tools() {
 
 function begin() {
   if (take) return;
-  unseal();
   react = null;
   stain = 0;
   const parts = figure();
@@ -553,6 +552,12 @@ function frame(time) {
   requestAnimationFrame(frame);
 }
 
+// an unopened gift is not spoken over: the press only points at it
+function nudge() {
+  say.textContent = 'Hear them first, or watch without sound.';
+  if (!reduced.matches) $('gift').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 260 });
+}
+
 // ---------- hands on glass ----------
 const hands = new Map();
 let spent = false;            // after the p, wait until every finger has left
@@ -572,6 +577,7 @@ function readHands() {
 stage.addEventListener('pointerdown', (e) => {
   if (e.button > 0 || spent) return;
   e.preventDefault();
+  if (sealed()) { nudge(); return; }
   hush();
   stage.setPointerCapture(e.pointerId);
   if (hands.size < 2) hands.set(e.pointerId, { x: e.clientX, y: e.clientY, y0: e.clientY });
@@ -622,6 +628,7 @@ addEventListener('keydown', (e) => {
   if (!starters(e.code) && !(take && (arrow || flap))) return;
   e.preventDefault();
   if (e.repeat) return;
+  if (sealed()) { nudge(); return; }
   down.add(e.code);
   hush();
   begin();
