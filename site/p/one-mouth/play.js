@@ -189,6 +189,7 @@ function begin() {
   take = { t0: performance.now(), opened: 0, frames: [], nextAt: 0, peak: 0, turns: 0, slurp: false,
     ext: { open: 0, spread: now.spread }, dir: { open: 1, spread: 0 }, ...parts };
   target.open = 0;
+  broth = 1;                 // a fresh spoonful every time
   fit();
   tools();
 }
@@ -338,6 +339,7 @@ function nextMouthful() {
   const buffer = sound.prepare(e.take);      // made first, so the mouth does not run ahead of it
   Object.assign(show, { t0: performance.now() + lead, popped: false });
   react = null;
+  broth = 1;
   sound.play(buffer, { at: sound.clock() + lead / 1000 });
   score.scrollTo({ top: e.fig.offsetTop - score.clientHeight / 2 + e.fig.offsetHeight / 2, behavior: reduced.matches ? 'auto' : 'smooth' });
   say.textContent = e.word;
@@ -502,7 +504,7 @@ function frame(time) {
     }
   }
   const hiss = stage_ === 's' ? 1 : 0;
-  broth = clamp(broth + (stage_ === 's' ? -dt * .42 : stage_ === 'vowel' ? -dt * .3 : time - snapAt < 1300 ? 0 : dt * 1.6), 0, 1);
+  broth = stage_ === 'idle' ? (gone > .9 ? 1 : broth) : clamp(broth - dt * (stage_ === 's' ? .3 : .12), .15, 1);
   phase -= dt * 190;
   const glide = reduced.matches ? 1 : Math.min(1, dt * 11);
   feed += ((stage_ === 's' ? 1 : 0) - feed) * glide;
