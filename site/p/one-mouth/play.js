@@ -521,7 +521,8 @@ function frame(time) {
   const rehearse = moving && !take && !entries.length && beat > 0 && beat < 750 ? Math.pow(beat / 750, 2) * .3 : 0;
   if (show?.kind !== 'chorus') mouth.draw({ spread: now.spread, open: Math.max(now.open, rehearse), hiss: stage_ === 's' ? 1 : 0, arrows: !show, broth, feed, gone, phase: moving ? phase : 0, sides: !box.narrow,
     licking: moving && react && !['ou', 'sp', 'slurp'].includes(react.kind) ? (after - .6) / .7 : 0,
-    dripping: stain && !take ? (moving ? clamp((time - stain) / 1100, .02, .3) : .25) : 0,
+    // it swells on the lip, then falls faster and faster until it is gone
+    dripping: stain && !take && time - stain < 1600 ? (moving ? clamp(((time - stain) / 1500) ** 3, .02, 1) : .25) : 0,
     pucker: moving && since < .55 ? Math.sin(Math.PI * since / .55) : 0 });
   mouthAt.setAttribute('transform', `translate(${box.cx} ${box.cy}) scale(${box.k * (1 + squash * .13)} ${box.k * (1 - squash * .3 + breath)})`);
 
