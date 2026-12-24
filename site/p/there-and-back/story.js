@@ -4,7 +4,6 @@ const the = (ch) => (ch === '*' ? 'star' : ch);
 const pick = (list) => { let i = 0; return () => list[i++ % list.length]; };
 const fish = pick(['Here a fish gets in.', 'Here is another fish.', 'Here a fish is surprised.', 'Here the fish are talking.']);
 const lost = pick([(c) => `Here the ${c} is lost.`, (c) => `Here nobody saw the ${c} go.`, (c) => `Here they do without the ${c}.`]);
-const when = { 13: 'in the 1200s', 14: 'in the 1300s', 15: 'in the 1400s', '13-14': 'in the 1200s and 1300s', '14-15': 'in the 1300s and 1400s', '14-16': 'from the 1300s to the 1500s', '13-16': 'from the 1200s to the 1500s', '15-16': 'in the 1400s and 1500s' };
 
 export const story = {
   first: '*sūpan', cousin: '*suppa', french: 'soper',
@@ -30,15 +29,15 @@ export const story = {
   taken: (c) => `Here the gull has the ${c}.`,
   whale: 'Here the sea stands up.',
   ashore3: (w) => `Here comes ashore: _${w}_.`,
-  mend: 'Here the English mend it with their own wool.',
-  wrote: (f) => `Here they write _${f.form}_, as some did ${when[f.c]}.`,
+  mend: (f) => `Here they mend it: _${f}_. Some wrote that.`,
+  wrote: (f) => `Here they write _${f}_. Some did.`,
   settle: 'Here they settle on _supper_.',
   meet: 'Here the cousins meet.',
-  verb: 'Here it takes its coat off: _sup_, to eat supper.',
+  verb: 'Here supper takes its coat off.',
   table: 'Here nobody can tell them apart.',
   last: 'Here they sup.',
   step: (n, leg) => ['Here the boat is out.', 'Here is a good deal of sea.', 'Here is the middle of the sea.', leg === 1 ? 'Here is the other side, nearly.' : 'Here is land, nearly.', 'Here is land.'][n],
-  // Spellings of the noun in English, with their centuries, from the New English Dictionary.
+  // Spellings of the noun in English, from the New English Dictionary. c is the centuries it gives.
   forms: [
     { form: 'super', c: '13-14' }, { form: 'supere', c: '13' }, { form: 'soper', c: '13-16' }, { form: 'sopper', c: '14' }, { form: 'sopere', c: '14-15' },
     { form: 'souper', c: '14-16' }, { form: 'soupere', c: '14-15' }, { form: 'suppere', c: '15' }, { form: 'soupper', c: '15-16' }, { form: 'supper', c: 'since' },
@@ -50,7 +49,13 @@ export const story = {
     if (!this.forms.some((f) => f.form === form)) form = form.slice(0, -1);
     return this.forms.find((f) => f.form === form);
   },
-  tips: ['A fast boat picks nothing up.', 'Gulls like an o.', 'A steep sea tips them out at the front.', 'Slow down and they swim back.', 'A gull does not like being bounced.'],
-  count(n, all) { return n === all ? `All ${all} ways they spelled it. The sea has nothing more to teach you.` : `${n} of ${all} ways they spelled it. ${this.tips[(n + (this.told = (this.told ?? -2) + 1)) % this.tips.length]}`; },
+  more: (n) => (n === 0 ? 'That is every way they spelled it.' : n === 1 ? 'They had one more way to spell it.' : `They had ${n} more ways to spell it.`),
+  tip(trip, more) {
+    if (!more) return 'The sea has nothing more to teach you.';
+    if (trip.again) return 'You have landed that one before. Sail otherwise.';
+    if (trip.lost) return 'Slow down, and they swim back.';
+    if (trip.gull) return 'A gull does not like being bounced.';
+    if (!trip.stray) return 'A fast boat picks nothing up.';
+    return 'Next time, let the gull have one.';
+  },
 };
-when.since = 'from the 1400s on';

@@ -1,6 +1,6 @@
-// Wool on linen. Every shape in the piece is made of these four stitches:
+// Wool on linen. Every shape in the piece is made of these stitches:
 // stem (a twisted line), satin (short stitches across a stroke), laid work
-// (long threads held down by couching) and running stitch.
+// (long threads held down by couching) and, on the sea, running stitch.
 
 let seed = 7;
 export const reseed = (n) => { seed = n >>> 0 || 1; };
@@ -122,18 +122,6 @@ export function laid(c, d, wool, { angle = 0, gap = 2.3, couch = 13, edge = WOOL
   }
   c.restore();
   if (edge) stem(c, ps, edge, w);
-}
-
-export function running(c, d, wool, w = 3, on = 9, off = 6) {
-  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
-  for (const p of typeof d === 'string' ? path(d) : d) {
-    const go = () => { c.beginPath(); p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); };
-    c.setLineDash([on - w, off + w]);
-    c.strokeStyle = 'rgba(40,28,18,.28)'; c.lineWidth = w * 1.1; c.save(); c.translate(0.6, 1.2); go(); c.restore();
-    c.strokeStyle = tint(wool, -0.1); c.lineWidth = w; go();
-    c.strokeStyle = tint(wool, 0.28, 0.6); c.lineWidth = w * 0.3; go();
-  }
-  c.restore();
 }
 
 // An offscreen picture with its own origin, drawn at the density of the screen.

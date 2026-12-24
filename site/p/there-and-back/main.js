@@ -2,7 +2,7 @@ import { WOOL, tint, linen, sprite, reseed, rnd } from './thread.js';
 import * as P from './pictures.js';
 import { inscribe, measure, wrap } from './letters.js';
 import { Water, Boat } from './water.js';
-import { Letter, makeWord, setDensity, wordWidth, needle, spell, FOOT } from './crew.js';
+import { Letter, makeWord, setDensity, wordWidth, needle, spell } from './crew.js';
 import { story } from './story.js';
 import { sound } from './sound.js';
 
@@ -22,10 +22,11 @@ function measureUp() {
   const strip = H - top - foot;
   S = Math.min(W / 520, strip / 372, 2.1);
   seaY = Math.round(top + strip * (H > W ? 0.55 : 0.63)); depth = (H - foot - seaY) / S + 70 + (H < 700 ? 190 : 60); vis = W / S; K = S * dpr;
-  mast = Math.max(140, Math.min(250, (seaY - top) / S - (H > W ? 96 : H < 500 ? 74 : 68)));
+  mast = Math.max(140, Math.min(250, (seaY - top) / S - (H > W ? 96 : H < 500 ? 84 : 74)));
   document.documentElement.style.setProperty('--top', `${top}px`); document.documentElement.style.setProperty('--foot', `${foot}px`);
   setDensity(K); pics = {};
   resolve();
+  plain = [...document.querySelectorAll('nav > *')].map((e) => e.getBoundingClientRect()).map((r) => (r.left < W / 2 ? [0, r.right + 8] : [r.left - 8, W - r.left + 8]));
   glyphs.clear(); titulus.reset();
   dirty = true;
 }
@@ -76,7 +77,8 @@ const titulus = {
     if (!W) return;
     const room = seaY - top - mast * S - 12, wide = W - (W < 700 ? 34 : 120);
     let z = Math.min(46, Math.max(15, W / 13.5, H > W ? 0 : 20));
-    for (; z > 11; z -= 0.5) { this.lines = wrap(this.text, z, wide); if (this.lines.length * z * 1.62 <= room && this.lines.every((l) => measure(l, z) <= wide)) break; }
+    for (; z > 11; z -= 0.5) { this.lines = wrap(this.text, z, wide); if (this.lines.length * z * 1.62 <= room - 10 && this.lines.every((l) => measure(l, z) <= wide)) break; }
+    for (let n = this.lines.length, w = wide; n > 1 && w > wide * 0.4;) { w -= 6; const l = wrap(this.text, z, w); if (l.length > n || l.some((o) => measure(o, z) > w)) break; this.lines = l; } // no widows
     this.size = z; this.total = this.lines.reduce((n, l) => n + l.length, 0);
     this.room = room;
   },
@@ -84,7 +86,7 @@ const titulus = {
     if (!this.text) return;
     const { size: z } = this, sew = this.shown < this.total;
     if (sew) { const a = Math.floor(this.shown); this.shown += dt * 34; if (Math.floor(this.shown) > a && a % 2) sound.stitch(); dirty = true; }
-    let n = 0, y = top + z * 1.62 + Math.max(0, Math.min(34, (this.room - this.lines.length * z * 1.62) / 2.4)) - (H > W ? 0 : z * 0.2), gold = false;
+    let n = 0, y = top + z * 1.62 + Math.max(0, Math.min(34, (this.room - this.lines.length * z * 1.62) / 2.4)) + (H > W ? 2 : 6 - z * 0.2), gold = false;
     for (const line of this.lines) {
       let x = (W - measure(line.replaceAll('_', ''), z)) / 2;
       for (const ch of line) {
@@ -111,13 +113,14 @@ let dir = 1, leg = 0, sailing = false, cam = 0, camTo = null, now = 0, dirty = t
 let crew = [], left = 'hut', right = 'hut';
 let folk = []; // words on land: { ls, x, y, q, right }
 let flot = []; // things in the water
+let trip = { lost: 0, gull: 0, stray: 0 };
 let hold = []; // what the boat has caught
 let trace = [[], [], []]; // where the boat has been, one thread for each crossing
 let billow = 0, rise = 0, riseTo = 0; // rise: the scene moves up to make room under the table
 let gull = null, whale = null, comet = null, supper = null, sparks = [];
-const cx = () => camTo ?? (leg === 0 && !pushed ? 30 : null) ?? boat.x - dir * vis * 0.05;
+const cx = () => camTo ?? (leg === 0 && !pushed ? 62 : null) ?? boat.x - dir * vis * 0.05;
 const groundY = (x) => { const d = Math.min(x, LEN - x) * -1; return d > 85 ? 0 : d > -40 ? 6 + (85 - d) * 0.16 : 26; };
-const seated = (dirn) => (dirn > 0 ? [-86, 116] : [-116, 86]);
+const seated = (dirn) => (dirn > 0 ? [-84, 106] : [-106, 84]);
 
 function slots() {
   const [a, b] = seated(dir), all = crew.filter((l) => l.mode !== 'sea' && !l.gone && l.mode !== 'beak'), w = all.reduce((n, l) => n + l.w, 0);
@@ -178,14 +181,15 @@ async function respell(word, to, wool, ok) {
 function layFolk(dt) {
   for (const w of folk) {
     const total = w.ls.reduce((n, l) => n + l.w, 0) * w.q; let x = w.x - total / 2;
-    for (const l of w.ls) { const tx = x + (l.w * w.q) / 2; x += l.w * w.q; if (still || dt === 0) { l.x = tx; l.y = w.y; l.q = w.q; l.rot = 0; l.step = 0; l.lift = 0; l.busy = false; } else l.walk(dt, tx, w.seated ? w.y : groundY(l.x) + w.y, w.q); }
+    for (const l of w.ls) { const tx = x + (l.w * w.q) / 2; x += l.w * w.q; if (still || dt === 0) { l.x = tx; l.y = w.y; l.q = w.q; l.rot = 0; l.step = 0; l.lift = 0; l.busy = false; } else if (!l.wait) l.walk(dt, tx, w.seated ? w.y : groundY(l.x) + w.y, w.q); }
   }
 }
 const settled = (w) => () => w.ls.every((l) => !l.busy && Math.abs(l.vx) < 1e9);
 async function ashore(x, ok) {
   const word = { ls: [], x, y: 0, q: 0.86 };
   folk.push(word);
-  for (const l of dir > 0 ? [...crew].reverse() : [...crew]) { ok(); l.mode = 'walk'; l.rot = 0; if (dir > 0) word.ls.unshift(l); else word.ls.push(l); crew = crew.filter((o) => o !== l); sound.climb(); await beat(170); }
+  const all = crew; crew = []; word.ls = all; all.forEach((l) => { l.mode = 'walk'; l.rot = 0; l.wait = true; });
+  for (const l of dir > 0 ? [...all].reverse() : all) { ok(); l.wait = false; sound.climb(); await beat(170); }
   await beat(900); ok();
   return word;
 }
@@ -207,9 +211,9 @@ const push = (line) => titulus.say(line);
 function begin() {
   pushed = false;
   left = 'hut'; right = 'hut'; dusk = duskTo = 0; supper = null; hold = []; trace = [[], [], []]; flot = []; comet = null; sparks = [];
-  Object.assign(boat, { x: HAUL, y: 0, vx: 0, vy: 0, rot: 0 }); water.calm();
+  Object.assign(boat, { x: HAUL + 22, y: 0, vx: 0, vy: 0, rot: 0 }); water.calm();
   crew = makeWord(story.first, 'red'); dir = 1; crew.forEach((l) => { l.mode = 'deck'; });
-  folk = [{ ls: makeWord(story.cousin, 'red'), x: -128, y: 0, q: 0.64, stay: true }]; layFolk(0);
+  folk = [{ ls: makeWord(story.cousin, 'red'), x: -106, y: 0, q: 0.64, stay: true }]; layFolk(0);
   setOff(0); titulus.say(story.open, true); cam = cx();
 }
 async function landOne(ok) {
@@ -233,6 +237,7 @@ async function landTwo(ok) {
   await beat(300); ok(); board3();
 }
 function board3() {
+  trip = { lost: 0, gull: 0, stray: 0 };
   flot = [['u', 780], ['p', 1300], ['e', 1980], ['u', 2280], ['p', 2960]].map(([kind, x]) => { const l = new Letter(kind, 'blue', x, 0); l.mode = 'sea'; l.wild = true; return { kind: 'letter', l }; });
   setOff(2); titulus.say(story.leave2);
 }
@@ -240,16 +245,17 @@ async function landThree(ok) {
   camTo = LEN + 60; const landed = spell(crew), as = story.hear(landed);
   titulus.say(story.ashore3(landed)); const w = await ashore(LEN + 150, ok); w.traveller = true;
   await beat(900); ok();
-  if (as.form !== landed) { titulus.say(story.mend); await respell(w, as.form, 'blue', ok); await beat(1300); ok(); }
-  titulus.say(story.wrote(as)); keep(as.form); await beat(3400); ok();
+  await beat(700); ok();
+  titulus.say(as.form === landed ? story.wrote(as.form) : story.mend(as.form)); if (as.form !== landed) await respell(w, as.form, 'blue', ok);
+  const again = kept.includes(as.form); keep(as.form); trip.form = as.form; trip.again = again; trip.sewn = w.ls.map((l) => [l.ch, l.wool]); await beat(3000); ok();
   titulus.say(story.settle); await respell(w, 'supper', 'blue', ok); await beat(1800); ok();
   const home = folk.find((o) => o.home);
   camTo = LEN + 250; titulus.say(story.meet); await beat(2600); ok();
   titulus.say(story.verb); for (const l of w.ls.slice(3).reverse()) { ok(); await unpick(w, l); } await beat(2200); ok();
   // and so to table
   duskTo = 1; const tx = LEN + 330; camTo = tx; titulus.say(story.table);
-  supper = { x: tx, up: 0 }; await tween(900, (k) => { supper.up = k; });
-  for (const [o, x] of [[home, tx - 82], [w, tx + 78]]) { o.x = x; o.y = -26; o.q = 0.95; o.seated = true; }
+  supper = { x: tx, up: 0, sewn: trip.sewn }; await tween(900, (k) => { supper.up = k; });
+  for (const [o, x] of [[w, tx - 80], [home, tx + 80]]) { o.x = x; o.y = -26; o.q = 0.95; o.seated = true; }
   await beat(2600); ok();
   titulus.say(story.last); sound.spoon(); document.body.dataset.scene = 'end'; await beat(900); ok();
   $('after').hidden = false; tally(); lift(); if (document.activeElement === seaBtn) $('again').focus({ preventScroll: true });
@@ -268,8 +274,9 @@ const KEY = 'supping-there-and-back';
 let kept = []; try { kept = JSON.parse(localStorage.getItem(KEY)) || []; } catch { /* a private window */ }
 function keep(form) { if (!kept.includes(form)) kept.push(form); try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* fine */ } }
 function tally() {
-  $('forms').replaceChildren(...story.forms.map((f) => { const li = document.createElement('li'), has = kept.includes(f.form); li.textContent = has ? f.form : '·'.repeat(f.form.length); if (has) li.className = 'has'; else li.setAttribute('aria-label', 'not yet'); return li; }));
-  $('count').textContent = story.count(kept.filter((k) => story.forms.some((f) => f.form === k)).length, story.forms.length);
+  const got = story.forms.filter((f) => kept.includes(f.form)).map((f) => f.form), more = story.forms.length - got.length;
+  $('forms').replaceChildren(...got.map((f) => { const li = document.createElement('li'); li.textContent = f; if (f === trip.form) li.className = 'now'; return li; }));
+  $('more').textContent = story.more(more); $('count').textContent = story.tip(trip, more);
 }
 
 /* ---------- the visitor behind the cloth ---------- */
@@ -323,7 +330,7 @@ function sail(dt) {
     if (r) sound[r]();
     if (r === 'splash') dropWhisper(l);
     if (r === 'climb' && l.told) { l.told = false; titulus.say(story.back(l.ch)); }
-    if (l.mode === 'sea' && Math.abs(l.x - boat.x) > LOST) { l.gone = true; titulus.say(story.lost(l.ch)); }
+    if (l.mode === 'sea' && Math.abs(l.x - boat.x) > LOST) { l.gone = true; trip.lost++; titulus.say(story.lost(l.ch)); }
   }
   jostle(m, q); crew = crew.filter((l) => !l.gone);
   for (const f of flot) floatOn(f, dt);
@@ -341,7 +348,7 @@ function jostle(m, q) {
 }
 function floatOn(f, dt) {
   if (f.kind === 'letter') {
-    const { l } = f, was = l.mode; l.ride(dt, boat, 0, 0.72, water, true); if (was === 'sea' && l.mode === 'climb') { const i = order(l.ch, l); if (i < 0) { l.mode = 'sea'; l.wild = true; l.t = -3; l.vx = -dir * 160; } else { crew.splice(i, 0, l); f.done = true; titulus.say(story.found(l.ch)); sound.climb(); } } return;
+    const { l } = f, was = l.mode; l.ride(dt, boat, 0, 0.72, water, true); if (was === 'sea' && l.mode === 'climb') { const i = order(l.ch, l); if (i < 0) { l.mode = 'sea'; l.wild = true; l.t = -3; l.vx = -dir * 160; } else { crew.splice(i, 0, l); f.done = true; trip.stray++; titulus.say(story.found(l.ch)); sound.climb(); } } return;
   }
   f.t += dt;
   if (f.mode === 'sea') {
@@ -360,7 +367,7 @@ function events(dt) {
   if (gull && gull.mode !== 'done') {
     const b = gull; b.t += dt; const l = b.l, px = l.x, py = l.y - 74 * l.q;
     if (b.mode === 'come') { b.x += (px - b.x) * Math.min(1, dt * 1.7) ; b.y += (py - b.y) * Math.min(1, dt * 1.7); if (l.mode !== 'deck') { b.mode = 'off'; b.t = 0; } else if (Math.hypot(px - b.x, py - b.y) < 14) { b.mode = 'sit'; b.t = 0; } }
-    else if (b.mode === 'sit') { b.x = px; b.y = py; if (l.mode !== 'deck' || Math.abs(boat.vy) > 95 || Math.abs(boat.rot) > 0.3) { b.mode = 'off'; b.t = 0; titulus.say(story.shoo); sound.gull(); } else if (b.t > 3.6) { b.mode = 'take'; b.t = 0; l.mode = 'beak'; titulus.say(story.taken(l.ch)); sound.gull(); } }
+    else if (b.mode === 'sit') { b.x = px; b.y = py; if (l.mode !== 'deck' || Math.abs(boat.vy) > 95 || Math.abs(boat.rot) > 0.3) { b.mode = 'off'; b.t = 0; titulus.say(story.shoo); sound.gull(); } else if (b.t > 3.6) { b.mode = 'take'; b.t = 0; l.mode = 'beak'; trip.gull++; titulus.say(story.taken(l.ch)); sound.gull(); } }
     else { b.x += (b.mode === 'take' ? 130 : 190) * dt; b.y -= 120 * dt; if (b.mode === 'take') { l.x = b.x; l.y = b.y + 74 * l.q; l.rot = Math.sin(b.t * 9) * 0.2; } if (b.t > 4) { if (b.mode === 'take') { l.gone = true; crew = crew.filter((o) => o !== l); } b.mode = 'done'; } }
   }
   if (!whale && gone > 0.68) { whale = { x: boat.x + 40, y: 260, t: 0, up: 0 }; titulus.say(story.whale); sound.deep(); }
@@ -376,8 +383,8 @@ function stepStill(x) {
   const between = (p) => (p - from) * (p - boat.x) <= 0;
   let said = false;
   const [vowel] = crew.filter((l) => !l.heavy).slice(-1);
-  if (near && !wrong && vowel && leg !== 1 && stage % 2 === 0) { crew = crew.filter((l) => l !== vowel); titulus.say(story.lost(vowel.ch)); said = true; }
-  for (const f of flot) if (between(f.kind === 'letter' ? f.l.x : f.x) && !near) { if (f.kind === 'letter') { const i = order(f.l.ch); if (i >= 0) { f.l.mode = 'deck'; f.l.off = 0; crew.splice(i, 0, f.l); titulus.say(story.found(f.l.ch)); f.done = said = true; } } else { f.done = said = true; hold.push({ kind: f.kind, t: 1 }); titulus.say(story.caught(f.kind, hold.length)); } }
+  if (near && !wrong && vowel && leg !== 1 && stage % 2 === 0) { crew = crew.filter((l) => l !== vowel); trip.lost++; titulus.say(story.lost(vowel.ch)); said = true; }
+  for (const f of flot) if (between(f.kind === 'letter' ? f.l.x : f.x) && !near) { if (f.kind === 'letter') { const i = order(f.l.ch); if (i >= 0) { f.l.mode = 'deck'; f.l.off = 0; crew.splice(i, 0, f.l); trip.stray++; titulus.say(story.found(f.l.ch)); f.done = said = true; } } else { f.done = said = true; hold.push({ kind: f.kind, t: 1 }); titulus.say(story.caught(f.kind, hold.length)); } }
   flot = flot.filter((f) => !f.done); hold.forEach((h) => { h.t = 1; });
   if (!said) titulus.say(story.step(Math.round((dir > 0 ? boat.x : LEN - boat.x) / LEN * 4), leg));
   cam = cx(); dirty = true;
@@ -418,9 +425,10 @@ function bump(px, py, a) { // where a hand is behind the cloth
   const dark = g.createRadialGradient(px + r * 0.12, py + r * 0.16, r * 0.45, px + r * 0.12, py + r * 0.16, r * 1.1); dark.addColorStop(0, 'rgba(10,14,24,0)'); dark.addColorStop(0.55, `rgba(10,14,24,${0.34 * k})`); dark.addColorStop(1, 'rgba(10,14,24,0)');
   g.fillStyle = dark; g.fillRect(px - r * 1.3, py - r * 1.3, r * 2.6, r * 2.6); g.fillStyle = lit; g.fillRect(px - r * 1.3, py - r * 1.3, r * 2.6, r * 2.6);
 }
-function linenOver(y, h) { // whole device pixels, so that the weave neither blurs nor costs anything
+let plain = [];
+function linenOver(y, h, x = 0, w = W) { // whole device pixels, so that the weave neither blurs nor costs anything
   const n = Math.round(220 * res), off = ((Math.round(cam * S * res) % n) + n) % n;
-  g.save(); g.setTransform(1, 0, 0, 1, -off, 0); g.fillStyle = linenPat; g.fillRect(off, Math.round(y * res), view.width, Math.ceil(h * res)); g.restore();
+  g.save(); g.setTransform(1, 0, 0, 1, -off, 0); g.fillStyle = linenPat; g.fillRect(off + Math.round(x * res), Math.round(y * res), Math.ceil(w * res), Math.ceil(h * res)); g.restore();
 }
 function paint(dt) {
   const px = (x) => (x - cam) * S + W / 2;
@@ -451,18 +459,20 @@ function paint(dt) {
   if (supper) { const t = supper; for (const w of folk) if (w.seated) w.ls.forEach((l) => l.draw(g, false)); drawTable(t); for (const w of folk) if (!w.seated) w.ls.forEach((l) => l.draw(g)); } else for (const w of folk) w.ls.forEach((l) => l.draw(g));
   g.restore();
   for (const h of hands.values()) { const x = h.key ? boat.x - h.side * 128 : worldX(h.px); bump(px(x), seaY + 46 * S, h.a); }
-  if (dusk > 0.01) night(px);
   if (sailing && !pushed) ghost(px);
   // borders, always there
-  linenOver(H - foot, foot); if (dusk > 0.01) { g.fillStyle = `rgba(62,70,110,${0.5 * dusk})`; g.fillRect(0, H - foot, W, foot); }
+  linenOver(H - foot, foot);
   g.save(); g.scale(S, S); const w = 720, o = -((cam * 0.5) % w + w) % w; for (let x = o; x < vis; x += w) { pic('edge').at(g, x, 0); pic('hem').at(g, x, (H - foot) / S); } g.restore();
+  for (const [a, b] of plain) linenOver(0, top, a, b);
   g.fillStyle = tint(WOOL.ink); g.fillRect(0, top - 1.5, W, 2.5); g.fillRect(0, H - foot - 1, W, 2.5);
-  titulus.draw(dt);
+  if (dusk > 0.01) night(px);
+  if (dt !== null) titulus.draw(dt);
 }
 function drawTable(t) {
-  g.save(); g.translate(t.x, 34 + (1 - t.up) * 60); g.globalAlpha = t.up;
-  pic('table').at(g, 0, 0); pic('candle').at(g, 0, -56); pic('bowl').at(g, -84, -46);
-  const spots = [[60, -52], [104, -48], [-40, -40], [38, -38], [128, -44], [-128, -46], [82, -36], [0, -34], [-14, -52]];
+  g.save(); g.translate(t.x, 34);
+  if (t.up < 1) { const x = -182 + 364 * t.up; needle(g, x, -20, 'red'); g.beginPath(); g.rect(-190, -140, x + 190, 220); g.clip(); }
+  pic('table').at(g, 0, 0); if (t.sewn) { const q = 0.52, ls = t.sewn.map(([ch]) => new Letter(ch, 'bone')); let x = -wordWidth(ls) * q / 2; for (const l of ls) { l.q = q; l.x = x + l.w * q / 2; x += l.w * q; l.y = 19 + 9 * (1 - (l.x / 150) ** 2); l.draw(g, false); } } pic('candle').at(g, 0, -56); pic('bowl').at(g, 88, -46);
+  const spots = [[-60, -50], [-104, -46], [40, -38], [-38, -37], [-132, -42], [130, -44], [-82, -33], [2, -32], [20, -50]];
   const feast = hold.length ? hold : [{ kind: 'loaf' }];
   feast.slice(0, 9).forEach((it, i) => pic(it.kind).at(g, spots[i][0], spots[i][1], 0.78, 0.78)); g.restore();
 }
@@ -501,21 +511,25 @@ $('sound').addEventListener('click', (e) => { const on = sound.toggle(); e.curre
 // The wrong side of whatever is on the front: the same picture the other way round, paler, with its knots and ends hanging.
 function wrongSide() {
   const el = $('wrong'), w = el.clientWidth, h = el.clientHeight; if (!w) return;
+  paint(null);
   if (!back.style.backgroundImage) back.style.backgroundImage = `url(${linen(220, 1).toDataURL()})`;
   el.width = Math.round(w * dpr); el.height = Math.round(h * dpr);
-  const c = el.getContext('2d'), k = Math.max(w / W, h / (H - top - foot)); c.scale(dpr, dpr); reseed(17);
-  const sy = Math.max(top, Math.min(H - foot - h / k, seaY - rise - h / k * 0.62));
-  c.save(); c.translate(w, 0); c.scale(-1, 1); c.globalAlpha = 0.62; c.drawImage(view, ((W - w / k) / 2) * res, sy * res, (w / k) * res, (h / k) * res, 0, 0, w, h); c.restore();
-  const wools = [WOOL.red, WOOL.blue, WOOL.gold, WOOL.teal, WOOL.sage, WOOL.ink], n = Math.round(w / 34);
+  const c = el.getContext('2d'), tall = Math.min(H - top - foot, (mast + 118) * S), k = Math.min(1.25, h / tall), wide = W * k; c.scale(dpr, dpr); reseed(17);
+  const sy = Math.max(top, seaY - rise - (mast + 26) * S);
+  c.save(); c.translate(w, 0); c.scale(-1, 1); c.globalAlpha = 0.7; c.drawImage(view, 0, sy * res, W * res, tall * res, (w - wide) / 2, 0, wide, tall * k); c.restore();
+  const seen = c.getImageData(0, 0, el.width, el.height).data, at = (x, y) => { const i = (Math.round(y * dpr) * el.width + Math.round(x * dpr)) * 4; return [seen[i], seen[i + 1], seen[i + 2], seen[i + 3]]; };
   c.lineCap = 'round';
-  for (let i = 0; i < n; i++) {
-    const x = (i + rnd()) * (w / n), y = h * (0.3 + rnd() * 0.6), l = 18 + rnd() * 52, q = (rnd() - 0.5) * 46, col = wools[Math.floor(rnd() * 6)];
+  for (let i = 0, left = Math.round(w / 30); i < 900 && left; i++) { // an end hangs only where something is sewn, in that wool
+    const x = 8 + rnd() * (w - 16), y = h * (0.06 + rnd() * 0.72), l = 14 + rnd() * 44, q = (rnd() - 0.5) * 40, col = at(x, y);
+    if (col[3] < 120 || Math.abs(col[0] - 186) + Math.abs(col[1] - 170) + Math.abs(col[2] - 134) < 90) continue; left--;
     const go = () => { c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + q, y + l * 0.3, x - q * 0.8, y + l * 0.7, x + q * 0.5, y + l); c.stroke(); };
     c.save(); c.translate(1.5, 2.5); c.strokeStyle = 'rgba(48,30,16,.35)'; c.lineWidth = 3; go(); c.restore();
-    c.strokeStyle = tint(col, -0.12); c.lineWidth = 2.8; go(); c.strokeStyle = tint(col, 0.3, 0.6); c.lineWidth = 0.9; go();
+    c.strokeStyle = tint(col, -0.2); c.lineWidth = 2.6; go(); c.strokeStyle = tint(col, 0.3, 0.6); c.lineWidth = 0.9; go();
     c.fillStyle = tint(col, -0.3); c.beginPath(); c.arc(x, y, 3.6, 0, 7); c.fill(); c.fillStyle = tint(col, 0.05); c.beginPath(); c.arc(x - 0.8, y - 0.8, 2.3, 0, 7); c.fill();
   }
-  const f = c.createLinearGradient(0, h * 0.72, 0, h); f.addColorStop(0, 'rgba(201,182,141,0)'); f.addColorStop(1, 'rgba(201,182,141,.95)'); c.globalCompositeOperation = 'destination-out'; f.addColorStop(1, '#000'); c.fillStyle = f; c.fillRect(0, h * 0.72, w, h * 0.28);
+  c.globalCompositeOperation = 'destination-out';
+  const fade = (x0, y0, x1, y1) => { const f = c.createLinearGradient(x0, y0, x1, y1); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, '#000'); c.fillStyle = f; c.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0) || w, Math.abs(y1 - y0) || h); };
+  fade(0, h * 0.74, 0, h); if (wide < w) { const e = (w - wide) / 2; c.fillStyle = '#000'; c.fillRect(0, 0, e, h); c.fillRect(w - e, 0, e, h); fade(e + 90, 0, e, 0); fade(w - e - 90, 0, w - e, 0); }
 }
 const turn = $('turn'), back = $('back');
 function flip(to) {
@@ -540,4 +554,3 @@ paint(0); requestAnimationFrame((t) => { last = t; frame(t); });
 const later = ['tower', 'hall', 'whale', 'comet', 'gullUp', 'gullDown', 'fish', 'fish2', 'fish3', 'loaf', 'cask', 'cheese', 'onion', 'bowl', 'candle', 'table', 'norman', 'cook'];
 const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 60));
 (function more() { const n = later.shift(); if (n) idle(() => { pic(n); more(); }); })();
-void rnd; void FOOT; void wordWidth;

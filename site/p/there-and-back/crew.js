@@ -1,5 +1,5 @@
 // The letters. They stand on their own feet, ride, slide, hop, swim, walk, and are unpicked and resewn.
-import { WOOL, tint, reseed, sprite, stem } from './thread.js';
+import { WOOL, tint, reseed, sprite } from './thread.js';
 import { LOW, drawLow, strokeLength } from './letters.js';
 import { G } from './water.js';
 
@@ -67,7 +67,7 @@ export class Letter {
     if (legs && this.sewn > 0.6) {
       g.lineCap = 'round';
       const swing = Math.sin(this.step) * 7, kick = this.mode === 'sea' || this.mode === 'air' ? Math.sin(this.t * 16) * 7 : 0;
-      const feet = this.ch === 'p' ? [[9, 9, 0]] : [[w * 0.36, w * 0.3, swing + kick], [w * 0.62, w * 0.66, -swing - kick]];
+      const feet = this.ch === 'p' ? [[9, 9, 0]] : this.ch === '*' ? [] : [[w * 0.36, w * 0.3, swing + kick], [w * 0.62, w * 0.66, -swing - kick]];
       for (const [a, b, s] of feet) {
         if (this.ch !== 'p') { g.strokeStyle = 'rgba(48,30,16,.35)'; g.lineWidth = 5; g.beginPath(); g.moveTo(a + 1, -FOOT - 4); g.lineTo(b + s + 1, 0); g.stroke(); g.strokeStyle = col; g.lineWidth = 4.4; g.beginPath(); g.moveTo(a, -FOOT - 5); g.lineTo(b + s, -2); g.stroke(); }
         g.strokeStyle = tint(WOOL.ink); g.lineWidth = 5.4; g.beginPath(); g.moveTo(b + s - 2, -2); g.lineTo(b + s + 7, -2); g.stroke();
@@ -93,4 +93,3 @@ export function needle(g, x, y, wool, r = -0.7) {
 export const makeWord = (text, wools, x, y) => [...text].map((ch, i) => new Letter(ch, Array.isArray(wools) ? wools[i] : wools, x, y));
 export const wordWidth = (ls) => ls.reduce((n, l) => n + l.w, 0);
 export const spell = (ls) => ls.map((l) => l.ch).join('');
-void stem;

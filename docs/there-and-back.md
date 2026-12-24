@@ -1,6 +1,6 @@
 # There and Back
 
-An embroidered sea, and you are the hand behind the cloth. Push, and the wool rises in a swell, and the boat slides down the front of it with a word aboard. The letters stand in the boat on their own feet. Go gently and they all arrive; go hard and the vowels go over the bow. Whatever gets ashore is mended there with the local wool, and always comes out as a spelling somebody really used.
+An embroidered sea, and you are the hand behind the cloth. Push, and the wool rises in a swell, and the boat slides down the front of it with a word aboard. The letters stand in the boat on their own feet. Go gently and they all arrive; go hard and the vowels go over the bow. Whatever gets ashore is mended there in blue wool, always to a spelling somebody really used, and that spelling is sewn on the cloth they sup at.
 
 Page: `site/p/there-and-back/`. The subject is the word's journey: two related words part, one goes to England and stays, the other goes by way of France, and they meet again looking exactly alike.
 
@@ -18,7 +18,7 @@ Keys: Space, Enter or an arrow on the sea, held, pushes the boat; the opposite a
 
 ## How it works
 
-- `thread.js`: four stitches (stem, satin, laid and couched work, running) and the linen. Everything on the cloth is made of them, once, into pictures at screen density.
+- `thread.js`: the stitches (stem, satin, laid and couched work) and the linen. Everything on the cloth is made of them, once, into pictures at screen density.
 - `letters.js`: two alphabets as strokes, so that they can be sewn, unpicked and sewn again. `pictures.js`: the boat, people, shores, beasts, sea and borders.
 - `water.js`: the sea is one line of heights obeying the wave equation, plus weather. The boat floats on it, tilts with it and can leave it. `crew.js`: each letter rides, slides, falls, swims and climbs on its own. The `s` and the `p` never fall out.
 - The sea is a single sewn strip drawn in narrow upright slices, each moved and sheared by the water, so the detail costs nothing extra per frame. On a machine that cannot keep up, the canvas gets coarser.

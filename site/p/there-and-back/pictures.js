@@ -1,8 +1,7 @@
 // Everything that is sewn once and then moved about.
 import { drawLow } from './letters.js';
-import { WOOL as W, stem, satin, laid, running, tint, rnd, reseed, path } from './thread.js';
+import { WOOL as W, stem, satin, laid, tint, rnd, reseed, path } from './thread.js';
 
-const poly = (...p) => `M${p.map((q) => q.join(',')).join('L')}Z`;
 const oval = (x, y, a, b) => `M${x - a},${y}C${x - a},${y - b * 1.33} ${x + a},${y - b * 1.33} ${x + a},${y}C${x + a},${y + b * 1.33} ${x - a},${y + b * 1.33} ${x - a},${y}Z`;
 
 // A person in the manner of the old hangings: long neck, big hands, tunic, hose.
@@ -26,12 +25,11 @@ export function person(c, x, y, { tunic = W.red, hose = W.teal, hair = W.brown, 
   stem(c, 'M6,-98L11,-98', W.red, 1.3);
   for (const a of arms) {
     satin(c, a.d, tunic, 8);
-    const p = path(a.d).at(-1), q = path(a.d)[0].at(-3) ?? p[0], end = p.at(-1);
+    const p = path(a.d).at(-1), end = p.at(-1);
     const r = Math.atan2(end[1] - p.at(-3)[1], end[0] - p.at(-3)[0]);
     c.save(); c.translate(...end); c.rotate(r); c.fillStyle = tint(SKIN);
     const hand = a.point ? 'M0,-4L7,-4L19,-2L19,1L9,2L9,5L1,5Z' : 'M0,-4L8,-5L13,-2L12,3L6,5L0,4Z';
     c.fill(new Path2D(hand)); stem(c, hand, W.ink, 1.6); c.restore();
-    void q;
   }
   c.restore(); c.restore();
 }
@@ -55,7 +53,7 @@ export function boat(c) {
 // Mast and striped sail, clear of the heads of the crew. `up` is how high there is room to go.
 export function sail(c, up) {
   reseed(14);
-  satin(c, `M0,-4L0,${-up + 6}`, W.brown, 6);
+  satin(c, 'M0,-4L0,-90', W.buff, 4); satin(c, `M0,-84L0,${-up + 6}`, W.brown, 6);
   const a = -92, b = -up + 16, n = 6, at = (t, y) => { const k = (y - b) / (a - b), half = 62 + 34 * k, bow = Math.sin(k * Math.PI) * 9; return -half + bow * 0.4 + (half * 2 + bow) * t; };
   const cols = [W.red, W.buff, W.blue, W.gold, W.red, W.buff];
   for (let i = 0; i < n; i++) {
@@ -160,7 +158,7 @@ export function table(c) {
   reseed(71);
   laid(c, 'M-170,-50Q0,-74 170,-50L170,-30Q0,-6 -170,-30Z', W.bone, { angle: 0, couch: 19 });
   laid(c, 'M-170,-30Q0,-6 170,-30L160,8Q0,34 -160,8Z', W.red, { angle: 1.57, couch: 0 });
-  for (let i = 0; i < 9; i++) { const x = -146 + i * 36.5, y = -22 + 13 * (1 - (x / 150) ** 2); stem(c, `M${x},${y}L${x + 9},${y + 13}L${x},${y + 26}L${x - 9},${y + 13}Z`, W.gold, 2.4); }
+  for (const i of [0, 8]) { const x = -146 + i * 36.5, y = -22 + 13 * (1 - (x / 150) ** 2); stem(c, `M${x},${y}L${x + 9},${y + 13}L${x},${y + 26}L${x - 9},${y + 13}Z`, W.gold, 2.4); }
 }
 export function bowl(c) { laid(c, 'M-20,-12L20,-12Q17,8 0,8Q-17,8 -20,-12Z', W.blue, { angle: 0, couch: 0, w: 2.6 }); stem(c, 'M-20,-12Q0,-18 20,-12Q0,-6 -20,-12', W.gold, 2.6); satin(c, 'M9,-13L22,-34', W.brown, 3.4); }
 export function candle(c) { satin(c, 'M0,0L0,-34', W.bone, 7); satin(c, 'M-9,0L9,0', W.gold, 5); satin(c, 'M0,-38C-7,-46 0,-52 0,-60C0,-52 7,-46 0,-38', W.gold, 4); }
@@ -223,4 +221,3 @@ export function sea(c, w, depth) {
     top = next; y += h; i++;
   }
 }
-export { oval, poly, running };
