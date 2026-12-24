@@ -47,12 +47,25 @@ export function pop(size) {
   live.postMessage({ snap: size });
 }
 
-// Say one recorded mouthful, `after` seconds from now.
-export function say(take, { after = 0, pan = 0, level = 1, seed = 7 } = {}) {
-  if (!on) return;
-  const samples = renderTake(take, ctx.sampleRate, seed);
-  const buffer = ctx.createBuffer(1, samples.length, ctx.sampleRate);
-  buffer.getChannelData(0).set(samples);
+// A recorded mouthful is made into sound once and kept.
+const made = new WeakMap();
+export function prepare(take) {
+  if (!on) return null;
+  if (!made.has(take)) {
+    const rate = Math.min(32000, ctx.sampleRate);
+    const samples = renderTake(take, rate);
+    const buffer = ctx.createBuffer(1, samples.length, rate);
+    buffer.getChannelData(0).set(samples);
+    made.set(take, buffer);
+  }
+  return made.get(take);
+}
+
+export const clock = () => ctx?.currentTime ?? 0;
+
+// Play a prepared mouthful when the audio clock reads `at`.
+export function play(buffer, { at = clock(), pan = 0, level = 1 } = {}) {
+  if (!on || !buffer) return;
   const src = ctx.createBufferSource(), gain = ctx.createGain();
   src.buffer = buffer;
   gain.gain.value = level;
@@ -63,7 +76,7 @@ export function say(take, { after = 0, pan = 0, level = 1, seed = 7 } = {}) {
     out = out.connect(p);
   }
   out.connect(ctx.destination);
-  src.start(ctx.currentTime + after);
+  src.start(at);
   playing.add(src);
   src.onended = () => playing.delete(src);
 }

@@ -1,6 +1,6 @@
 // From a recorded mouthful to words on a page: letters, rows, the poster and the link.
 import { place } from './glyphs.js';
-import { outline } from './mouth.js';
+import { outline } from './lips.js';
 import { FRAME, S_LIMIT, V_LIMIT } from './voice.js';
 
 export const COLORS = { sp: '#e9e4ff', i: '#ffe14d', a: '#c4f56a', o: '#ffc58f', u: '#ff9d42', ou: '#8ff0d2', slurp: '#ffb0c8' };
@@ -115,7 +115,7 @@ export function compose(take, count, first) {
 // ---------- rows ----------
 // Set mouthfuls in rows that fill `width` exactly, near `k` pixels per unit. A mouthful
 // too long for a row runs on to the next, like a sentence.
-export function justify(sets, width, k, gap) {
+export function justify(sets, width, k, gap, least = k) {
   const rows = [];
   let row = [], sum = 0;
   const close = (last) => {
@@ -131,6 +131,7 @@ export function justify(sets, width, k, gap) {
     const laid = place(set);
     if (laid.width * k > width) {
       close(true);
+      if (width / laid.width >= least) { finish([{ i, lines: [laid], width: laid.width }], width / laid.width); return; }
       const count = Math.ceil(laid.width * k / width), per = laid.width / count;
       const lines = [];
       let from = 0;
@@ -210,25 +211,28 @@ export async function poster(entries, date) {
   const printsTop = H - 170 - lines * printH;
   shown.forEach((e, i) => {
     const line = Math.floor(i / per), here = Math.min(per, shown.length - line * per);
-    print(c, e, (W - here * cell) / 2 + cell * (i % per + .5), printsTop + printH * (line + .5), cell * .84 / 640);
+    // a longer mouthful leaves a larger print
+    const size = .7 + .3 * Math.min(1, Math.sqrt(+e.secs / 4));
+    print(c, e, (W - here * cell) / 2 + cell * (i % per + .5), printsTop + printH * (line + .5), cell * size / 640);
   });
 
   // the poem fills everything between
   const top = 420, room = printsTop - 40 - top, gap = 46;
   const sets = entries.map((e) => e.set);
-  const tall = (rows) => rows.reduce((a, r) => a + (r.bottom - r.top) * r.k * .86 * (r.parts[0].lines.length), 0);
+  const tall = (rows) => rows.reduce((a, r) => a + (r.bottom - r.top) * r.k * (1 + .92 * (r.parts[0].lines.length - 1)), 0);
+  const set_ = (k) => justify(sets, inner, k, gap, .72);
   let lo = .05, hi = 8;
   for (let n = 0; n < 24; n++) {
     const mid = (lo + hi) / 2;
-    if (tall(justify(sets, inner, mid, gap)) <= room) lo = mid; else hi = mid;
+    if (tall(set_(mid)) <= room) lo = mid; else hi = mid;
   }
-  const rows = justify(sets, inner, lo, gap);
+  const rows = set_(lo);
   const fit = Math.min(1, room / tall(rows));
   const spare = Math.max(0, room - tall(rows) * fit);
   const air = Math.min(90, spare / (rows.length + 1));
   let y = top + (spare - air * (rows.length - 1)) / 2;
   for (const r of rows) {
-    const k = r.k * fit, lineH = (r.bottom - r.top) * k * .86;
+    const k = r.k * fit, whole = (r.bottom - r.top) * k, lineH = whole * .92;
     let x = pad;
     // a short last row sits in the middle rather than hanging from the left
     const used = r.parts.reduce((a, p) => a + p.width * k, gap * (r.parts.length - 1));
@@ -243,7 +247,7 @@ export async function poster(entries, date) {
       });
       x += p.width * k + gap;
     }
-    y += lineH * r.parts[0].lines.length + air;
+    y += whole + lineH * (r.parts[0].lines.length - 1) + air;
   }
 
   c.fillStyle = '#ffe14d'; c.font = '800 60px Sniglet, sans-serif';

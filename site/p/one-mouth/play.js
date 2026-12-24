@@ -1,8 +1,8 @@
 // One mouth: hold for the s, pull open for the vowel, let go for the p.
 import { el, glyph, ink, place } from './glyphs.js';
-import { createMouth, halfWidth } from './mouth.js';
+import { createMouth, halfWidth } from './lips.js';
 import { COLORS, SEND_LIMIT, compose, justify, liveLetters, pack, poster, quantize, unpack, vowelAt } from './score.js';
-import * as sound from './sound.js';
+import * as sound from './audio.js';
 import { FRAME, V_LIMIT } from './voice.js';
 
 const $ = (id) => document.getElementById(id);
@@ -18,8 +18,6 @@ const bigS = el('g', {}, art), bigP = el('g', {}, art);
 const mouthAt = el('g', {}, art);
 const mouth = createMouth(mouthAt);
 const spray = el('g', {}, art);
-const how = el('text', { class: 'how', 'text-anchor': 'middle' }, art);
-how.textContent = matchMedia('(pointer: coarse)').matches ? 'hold, then pull down' : 'hold, then drag down';
 let box = { w: 0, h: 0, k: 1, cx: 0, cy: 0 }, letterS, letterP;
 
 function bigLetter(parent, ch, h) {
@@ -45,8 +43,6 @@ function layout() {
   box.sx = w * .11;
   box.px = w * .885;
   box.ly = box.cy - size * .04;
-  how.setAttribute('x', box.cx);
-  how.setAttribute('y', box.cy + box.k * 222 + 22);
 }
 
 // ---------- performing ----------
@@ -99,7 +95,7 @@ function arrange(svg, nodes, set, part, row) {
 function setLarge(svg, nodes, set, wide) {
   const k = unit() / 100, laid = place(set);
   const big = clamp(Math.min(score.clientHeight * .36 / ((laid.bottom - laid.top) * k), Math.max(1, wide / (laid.width * k))), .8, 2);
-  const [row] = justify([set], wide, k * big, 0);
+  const [row] = justify([set], wide, k * big, 0, k * .7);
   row.k = Math.min(row.k, k * big);
   arrange(svg, nodes, set, row.parts[0], row);
 }
@@ -116,7 +112,7 @@ function fit() {
   const old = newest ? entries.slice(0, -1) : entries;
   const room = score.clientHeight - 24;
   for (const zoom of [1, .84, .7, .58, .48, .4]) {
-    for (const row of justify(old.map((e) => e.set), wide, unit() * zoom / 100, gap)) {
+    for (const row of justify(old.map((e) => e.set), wide, unit() * zoom / 100, gap, unit() * .34 / 100)) {
       for (const part of row.parts) { const e = old[part.i]; arrange(e.svg, e.nodes, e.set, part, row); }
     }
     if (list.offsetHeight <= room) break;
@@ -148,17 +144,29 @@ function enter(entry, { fig, svg, cap } = figure()) {
 
 const newEntry = (data) => compose(data, entries.length, entries.every((e) => e.word === 'sp'));
 
+const sealed = () => document.body.classList.contains('sealed');
+function unseal() {
+  if (!sealed()) return;
+  document.body.classList.remove('sealed');
+  $('gift').hidden = true;
+  fit();
+  tools();
+}
+
 function tools() {
-  $('tools').hidden = !entries.length || !!take;
+  const held = $('tools').contains(document.activeElement);
+  $('tools').hidden = !entries.length || !!take || sealed();
   $('rinse').disabled = !entries.length;
   $('chorus').hidden = entries.length < 2 || show?.kind === 'say';
   $('recite').hidden = show?.kind === 'chorus';
   $('recite').textContent = show?.kind === 'say' ? 'stop' : 'say it back';
   $('chorus').textContent = show?.kind === 'chorus' ? 'stop' : 'all at once';
+  if (held && $('tools').hidden) stage.focus({ preventScroll: true });
 }
 
 function begin() {
   if (take) return;
+  unseal();
   react = null;
   stain = 0;
   const parts = figure();
@@ -254,7 +262,7 @@ function hush() {
   art.style.display = '';
   target.open = 0; target.spread = rest.spread;
   react = null;
-  document.body.classList.remove('showing');
+  document.body.classList.remove('showing', 'fresh');
   stage.setAttribute('aria-label', stageLabel);
   fit();
   tools();
@@ -277,9 +285,10 @@ function nextMouthful() {
   const e = entries[show.i];
   e.fig.classList.add('sounding');
   const lead = 90;
+  const buffer = sound.prepare(e.take);      // made first, so the mouth does not run ahead of it
   Object.assign(show, { t0: performance.now() + lead, popped: false });
   react = null;
-  sound.say(e.take, { after: lead / 1000, seed: 7 + show.i });
+  sound.play(buffer, { at: sound.clock() + lead / 1000 });
   score.scrollTo({ top: e.fig.offsetTop - score.clientHeight / 2 + e.fig.offsetHeight / 2, behavior: reduced.matches ? 'auto' : 'smooth' });
   say.textContent = e.word;
 }
@@ -287,13 +296,13 @@ function nextMouthful() {
 // every mouthful gets a small mouth of its own, and they take it in turns to start
 const FINAL = { s: 0, v: 450, frames: [[.5, .5], [.5, .55], [.5, .6], [.5, .62], [.5, .62]], slurp: false, peak: 1 };
 
-function chorus() {
+async function chorus() {
   cancel();
   hush();
   if (entries.length < 2) return;
   const singers = entries.slice(-12).map((entry, i) => ({ entry, offset: i * 430, cycle: Math.max(1100, entry.take.s + entry.take.v + 420), now: { ...rest } }));
   const finale = Math.max(...singers.map((m) => m.offset + 2 * m.cycle)) + 250;
-  show = { kind: 'chorus', t0: performance.now() + 120, singers, finale, popped: false };
+  const round = show = { kind: 'chorus', t0: Infinity, singers, finale, popped: false };
   document.body.classList.add('showing');
   art.style.display = 'none';
   entries.forEach(quiet);
@@ -302,17 +311,32 @@ function chorus() {
   singers.forEach((m, i) => {
     m.g = el('g', {}, choir);
     m.face = el('g', {}, m.g);
+    m.g.style.setProperty('--lip', m.entry.color);
+    m.g.style.setProperty('--lip-up', `color-mix(in srgb, ${m.entry.color} 80%, #7a1040)`);
     m.mouth = createMouth(m.face, { id: `singer-${i}`, spoon: false });
-    m.label = el('text', { class: 'singer', 'text-anchor': 'middle', fill: m.entry.color }, m.g);
-    m.label.textContent = m.entry.word;
-    const pan = singers.length > 1 ? (i / (singers.length - 1) - .5) * 1.4 : 0;
-    for (const turn of [0, 1]) sound.say(m.entry.take, { after: (120 + m.offset + turn * m.cycle) / 1000, pan, level, seed: 7 + i });
-    if (i < 6) sound.say(FINAL, { after: (120 + finale) / 1000, pan, level: .5, seed: 40 + i });
+    m.size = .78 + .22 * Math.min(1, Math.sqrt((m.entry.take.s + m.entry.take.v) / 4000));
+    m.pan = singers.length > 1 ? (i / (singers.length - 1) - .5) * 1.4 : 0;
   });
   seat();
+  // start the score where the first of them is written
+  score.scrollTo({ top: Math.max(0, singers[0].entry.fig.offsetTop - 24), behavior: reduced.matches ? 'auto' : 'smooth' });
   stage.setAttribute('aria-label', `${singers.length} small mouths saying your mouthfuls in a round.`);
   say.textContent = `${singers.length} mouths, all at once.`;
   tools();
+
+  // make every voice before any begins, a breath apart so the page stays awake
+  const voices = [];
+  for (const m of singers) {
+    voices.push(sound.prepare(m.entry.take));
+    await new Promise((ok) => setTimeout(ok));
+    if (show !== round) return;
+  }
+  const last = sound.prepare(FINAL), lead = 120, start = sound.clock() + lead / 1000;
+  round.t0 = performance.now() + lead;
+  singers.forEach((m, i) => {
+    for (const turn of [0, 1]) sound.play(voices[i], { at: start + (m.offset + turn * m.cycle) / 1000, pan: m.pan, level });
+    if (i < 6) sound.play(last, { at: start + finale / 1000 + i * .012, pan: m.pan, level: .5 });
+  });
 }
 
 // as many to a row as makes the mouths largest
@@ -322,15 +346,16 @@ function seat() {
   let best = { scale: 0 };
   for (let cols = 1; cols <= n; cols++) {
     const rows = Math.ceil(n / cols), w = box.w / cols, h = box.h / rows;
-    const scale = Math.min(w / 700, (h - 28) / 540, .8);
+    const scale = Math.min(w / 660, h / 520, .8);
     if (scale > best.scale) best = { scale, cols, rows, w, h };
   }
+  const w = Math.min(best.w, best.scale * 690), h = Math.min(best.h, best.scale * 540), top = (box.h - best.rows * h) / 2;
   show.singers.forEach((m, i) => {
     const row = Math.floor(i / best.cols), here = row === best.rows - 1 ? n - row * best.cols : best.cols;
-    const x = (box.w - here * best.w) / 2 + (i % best.cols + .5) * best.w;
-    m.scale = best.scale;
-    m.g.setAttribute('transform', `translate(${x.toFixed(1)} ${((row + .5) * best.h - 16).toFixed(1)})`);
-    m.label.setAttribute('y', (best.scale * 275 + 16).toFixed(1));
+    const x = (box.w - here * w) / 2 + (i % best.cols + .5) * w;
+    m.scale = best.scale * m.size;
+    // nobody sits quite straight at table
+    m.g.setAttribute('transform', `translate(${x.toFixed(1)} ${(top + (row + .5) * h - best.scale * 45 + Math.sin(i * 2.6) * h * .03).toFixed(1)}) rotate(${(Math.sin(i * 1.9) * 6).toFixed(1)})`);
   });
 }
 
@@ -435,18 +460,16 @@ function frame(time) {
     pucker: moving && since < .55 ? Math.sin(Math.PI * since / .55) : 0 });
   mouthAt.setAttribute('transform', `translate(${box.cx} ${box.cy}) scale(${box.k * (1 + squash * .13)} ${box.k * (1 - squash * .3 + breath)})`);
 
-  how.style.display = !take && !entries.length ? '' : 'none';
-
   if (letterS) {
     const stretch = hiss ? 1 + Math.min(.45, sFor * .16) : 1;
     const jitter = hiss && moving ? Math.sin(time / 23) * 2 : 0;
     // the letters give way when the mouth grows into them
     // beside the lips they step out, and on a small screen shrink, to stay clear
     const lipEdge = halfWidth(now.spread) * box.k + 8;
-    const give = box.narrow ? clamp((box.cx - lipEdge) / (box.size * .9), .34, 1) : 1;
+    const give = box.narrow ? clamp((box.cx - lipEdge) / (box.size * .9), .66, 1) : 1;
     const room = lipEdge + box.size * .42 * give + (box.narrow ? 0 : 104 * box.k);
     // on a small screen they would sooner touch the lips than leave the page
-    const edge = box.size * .42 * give;
+    const edge = box.size * .42 * give + 8;
     const sx = box.narrow ? Math.max(edge, Math.min(box.sx, box.cx - room)) : box.cx - room;
     const px = box.narrow ? Math.min(box.w - edge, Math.max(box.px, box.cx + room)) : box.cx + room;
     const ly = box.ly;
@@ -560,6 +583,7 @@ $('sound').addEventListener('click', () => {
 function rinse() {
   cancel();
   hush();
+  unseal();
   stain = 0;
   list.textContent = '';
   entries.length = 0;
@@ -568,6 +592,7 @@ function rinse() {
 }
 $('rinse').addEventListener('click', () => {
   rinse();
+  stage.focus({ preventScroll: true });
   history.replaceState(null, '', location.pathname + location.search);
 });
 $('recite').addEventListener('click', () => show?.kind === 'say' ? hush() : recite());
@@ -576,9 +601,15 @@ $('chorus').addEventListener('click', () => show?.kind === 'chorus' ? hush() : c
 let picture = '';
 $('keep').addEventListener('click', async () => {
   hush();
+  $('keep').disabled = true;
+  $('keep').textContent = 'setting…';
+  await new Promise((ok) => setTimeout(ok, 30));
   const date = new Date().toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric' });
   const canvas = await poster(entries, date);
   canvas.toBlob((blob) => {
+    $('keep').disabled = false;
+    $('keep').textContent = 'poster';
+    if (take || !entries.length) return;
     URL.revokeObjectURL(picture);
     picture = URL.createObjectURL(blob);
     $('picture').src = $('save').href = picture;
@@ -591,8 +622,14 @@ $('send').addEventListener('click', async () => {
   hush();
   $('link').value = `${location.origin}${location.pathname}#m=${pack(entries.map((e) => e.take))}`;
   $('sent').textContent = entries.length > SEND_LIMIT ? `Your last ${SEND_LIMIT} mouthfuls are in it.` : '';
+  $('cargo').replaceChildren(...entries.slice(-SEND_LIMIT).map((e) => {
+    const word = document.createElement('span');
+    word.textContent = e.word;
+    word.style.color = e.color;
+    return word;
+  }));
   $('post').showModal();
-  $('link').select();
+  $('link').scrollLeft = 0;
 });
 $('copy').addEventListener('click', async () => {
   try {
@@ -608,19 +645,30 @@ $('copy').addEventListener('click', async () => {
 function receive() {
   const takes = unpack(/^#m=(.*)$/.exec(location.hash)?.[1]);
   if (!takes.length) return;
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
   rinse();
   for (const t of takes) enter(newEntry(t));
   $('gift-count').textContent = takes.length === 1 ? 'a mouthful' : `${takes.length} mouthfuls`;
-  fit();
+  document.body.classList.add('sealed');
+  $('gift').hidden = false;
   tools();
-  $('gift').showModal();
+  say.textContent = `Someone sent you ${$('gift-count').textContent}.`;
+}
+// the first time through, each letter appears only as the mouth says it
+function open_() {
+  unseal();
+  recite();
+  document.body.classList.add('fresh');
+  $('recite').focus({ preventScroll: true });
 }
 $('hear').addEventListener('click', () => {
-  $('gift').close();
   if (!sound.isOn()) soundLabel(sound.toggle());
-  recite();
+  open_();
 });
-$('watch').addEventListener('click', () => { $('gift').close(); recite(); });
+$('watch').addEventListener('click', () => {
+  if (sound.isOn()) soundLabel(sound.toggle());
+  open_();
+});
 addEventListener('hashchange', receive);
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 
