@@ -179,8 +179,17 @@ function tools() {
   if (held && $('tools').hidden) stage.focus({ preventScroll: true });
 }
 
+// the first press is the moment to mention that it can be heard
+let soundSeen = false;
+function offerSound() {
+  if (soundSeen || sound.isOn()) return;
+  $('sound').classList.add('offer');
+  $('sound').textContent = 'turn sound on';
+}
+
 function begin() {
   if (take) return;
+  offerSound();
   react = null;
   stain = 0;
   const parts = figure();
@@ -649,10 +658,14 @@ addEventListener('blur', () => { down.clear(); hands.clear(); spent = false; end
 
 // ---------- buttons ----------
 function soundLabel(on) {
+  soundSeen = true;
+  $('sound').classList.remove('offer');
   $('sound').setAttribute('aria-pressed', on);
   $('sound').textContent = on ? 'sound on' : 'sound off';
 }
 $('sound').addEventListener('click', () => {
+  soundSeen = true;
+  $('sound').classList.remove('offer');
   soundLabel(sound.toggle());
   // a mouthful half said in silence starts over, so that it is heard whole
   if (show) { const { kind } = show; if (sound.isOn()) (kind === 'say' ? recite : chorus)(); }
