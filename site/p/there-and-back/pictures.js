@@ -1,4 +1,5 @@
 // Everything that is sewn once and then moved about.
+import { drawLow } from './letters.js';
 import { WOOL as W, stem, satin, laid, running, tint, rnd, reseed, path } from './thread.js';
 
 const poly = (...p) => `M${p.map((q) => q.join(',')).join('L')}Z`;
@@ -119,7 +120,7 @@ function tree(c, x, y, a = W.sage, b = W.red) {
 }
 // Ground: bands of laid wool, sloping into the water on the side the sea is.
 function ground(c, w, depth) {
-  const bands = [[W.sage, 0], [W.gold, 26], [W.sage, 50], [W.teal, 82], [W.brown, 124]];
+  const bands = [[W.sage, 0], [W.gold, 26], [W.sage, 50], [W.teal, 82], [W.brown, 124], [W.rose, 236], [W.brown, 262], [W.ink, 372], [W.brown, 398], [W.rose, 520], [W.brown, 548]].filter(([, y]) => y < depth);
   const low = depth + 30, top = (y) => `M-${200 - y * 0.6},${low}C-${110 - y * 0.5},${low * 0.62 + y * 0.3} -40,${y + 6} 90,${y}C180,${y - 8} 300,${y + 6} ${w},${y}`;
   bands.forEach(([col, y], i) => {
     laid(c, `${top(y)}L${w},${low}Z`, col, { angle: 0.03, couch: 15, edge: null });
@@ -145,6 +146,8 @@ export function towerShore(c, w, depth) {
 }
 export function hallShore(c, w, depth) {
   reseed(63); ground(c, w, depth);
+  // what wore off is still down there
+  for (const [ch, x, y, r] of [['*', 120, 206, 0.3], ['a', 236, 200, -0.5], ['n', 330, 214, 0.35], ['e', 452, 196, 1.9]]) if (y < depth - 60) { c.save(); c.translate(x, y); c.rotate(r); c.scale(0.7, 0.7); drawLow(c, ch, W.buff); c.restore(); }
   for (const x of [610, 688, 766]) { laid(c, `M${x},0L${x},-96L${x + 12},-96L${x + 12},0Z`, W.red, { angle: 1.57, couch: 0, w: 2.4 }); if (x < 760) stem(c, `M${x + 12},-92Q${x + 45},-134 ${x + 78},-92`, W.ink, 3.4); }
   laid(c, 'M592,-116L804,-116L788,-168L608,-168Z', W.blue, { angle: 1.57, couch: 13 });
   laid(c, 'M592,-116L804,-116L804,-100L592,-100Z', W.gold, { angle: 0, couch: 0 });

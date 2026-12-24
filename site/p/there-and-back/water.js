@@ -46,7 +46,7 @@ export class Boat {
     this.jolt = (this.vy - was) / dt;
     this.vr += ((tilt - this.rot) * (this.aloft ? 4 : 46) - this.vr * 7) * dt; this.rot += this.vr * dt;
     const grip = this.aloft ? 0 : 1;
-    this.vx += (G * light * 1.25 * Math.tan(tilt) * grip - (this.vx - dir * tide) * 1.05 * (grip ? 1 : 0.15)) * dt;
+    this.vx += (G * light * 1.75 * Math.tan(tilt) * grip - (this.vx - dir * tide) * 0.95 * (grip ? 1 : 0.15)) * dt;
     this.vx = Math.max(-430, Math.min(430, this.vx));
     this.x += this.vx * dt;
   }

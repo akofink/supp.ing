@@ -33,6 +33,7 @@
   body:has(.g-mouth:is(:hover, :focus-visible, :active, .held)) { --ground: #2435bd; --ink: #ffe14d; --shade: #1a2794; --lips: #ff6f86; --wine: #ff8a1f; --dot: #ff8a1f; }
   body:has(.g-spoon:is(:hover, :focus-visible, :active, .held)) { --ground: #3d1d59; --ink: #f1d94a; --shade: #27103c; --dot: #ff4a6e; --wine: #ff4a6e; }
   body:has(.g-full:is(:hover, :focus-visible, :active, .held)) { --ground: #a82c1c; --ink: #fff3d6; --shade: #8a2115; --rim: #24408f; --wine: #5a0f1c; --dot: #ffd76a; }
+  body:has(.g-back:is(:hover, :focus-visible, :active, .held)) { --ground: #cdb98f; --ink: #262c3e; --shade: #b7a075; --dot: #a23c27; --wine: #a23c27; }
 
   main { padding: calc(66 * var(--u)) 0 calc(20 * var(--u)); }
   .word { position: relative; z-index: 0; display: flex; flex-wrap: wrap; column-gap: calc(12 * var(--u)); width: calc(722 * var(--u)); margin: 0 auto; }
@@ -56,7 +57,7 @@
   .g-sop .nm { font-size: 17px; fill: var(--bread, var(--ink)); }
 
   /* The opening: the old page for a moment, then four letters are served, one at a time. */
-  .g-mouth { --at: .8s; } .g-sop { --at: 1.1s; } .g-full { --at: 1.4s; } .g-light { --at: 1.7s; } .g-spoon { --at: 2s; }
+  .g-mouth { --at: .8s; } .g-sop { --at: 1.1s; } .g-full { --at: 1.4s; } .g-light { --at: 1.7s; } .g-spoon { --at: 2s; } .g-back { --at: 2.3s; }
   body:not(.opened) a.g .body:not(.lay), body:not(.opened) .g-light .spot { animation: unserved var(--at); }
   body:not(.opened) a.g .ink { animation: land .36s var(--at) cubic-bezier(.3, 1.4, .5, 1); }
   body:not(.opened) :is(.nm, .pool, .lay.kept) { animation: notyet var(--at); }
@@ -72,7 +73,7 @@
   @keyframes was { from, to { visibility: visible; } }
   @keyframes wait { from, to { visibility: hidden; } }
   /* While one letter has the floor, the others hold still. */
-  body:has(a.g:is(:hover, :focus-visible, :active, .held)) a.g:not(:hover, :focus-visible, :active, .held) :is(.mouth, .v, .dip, .stain, .lay.more, .spoon) { animation: none; }
+  body:has(a.g:is(:hover, :focus-visible, :active, .held)) a.g:not(:hover, :focus-visible, :active, .held) :is(.mouth, .v, .dip, .stain, .lay.more, .spoon, .ferry) { animation: none; }
 
   /* i: Last Light. Its shadow follows the clock. After dark the dot is a flame. */
   .g-light .shd { opacity: 1; }
@@ -147,6 +148,18 @@
   .g-spoon:is(:hover, :focus-visible, :active, .held) .spoon { opacity: 1; animation: stretch 3.4s cubic-bezier(.3, 1.3, .5, 1) forwards; }
   @keyframes stretch { 0% { transform: scaleY(.12); } 14%, 30% { transform: scaleY(.5); } 44%, 62% { transform: scaleY(.85); } 76%, 100% { transform: scaleY(1.2); } }
 
+  /* g: There and Back. Its name goes down one side and comes back up the other. Pointed at, it rides a sewn sea. */
+  .ferry { transform-origin: 50px 150px; animation: drift 23s ease-in-out 14s infinite; }
+  .g-back .nm { font-size: 15px; }
+  .swell { fill: none; stroke-linecap: round; stroke-width: 6; opacity: 0; }
+  .swell.a { stroke: #2c546e; } .swell.b { stroke: #a23c27; stroke-dasharray: 9 8; stroke-width: 4.5; }
+  .g-back:is(:hover, :focus-visible, :active, .held) .swell { opacity: 1; }
+  .g-back:is(:hover, :focus-visible, :active, .held) .ferry { animation: ride 2.4s ease-in-out infinite alternate; }
+  .g-back:is(:hover, :focus-visible, :active, .held) .run { animation: run 2.4s linear infinite; }
+  @keyframes drift { 0%, 88%, 100% { transform: none; } 91% { transform: rotate(-5deg); } 94% { transform: rotate(4deg); } 97% { transform: rotate(-2deg); } }
+  @keyframes ride { from { transform: translateY(3px) rotate(-6deg); } to { transform: translateY(-3px) rotate(6deg); } }
+  @keyframes run { to { transform: translateX(-40px); } }
+
   /* The ones still in the kitchen shake their heads. */
   .nope .ink { animation: nope .42s ease-in-out; }
   @keyframes nope { 0%, 100% { transform: none; } 20% { transform: translateX(calc(-5 * var(--u))); } 50% { transform: translateX(calc(5 * var(--u))); } 80% { transform: translateX(calc(-2 * var(--u))); } }
@@ -165,7 +178,8 @@
   body:has(.g-sop:is(:hover, :focus-visible, :active, .held)) .l-sop,
   body:has(.g-mouth:is(:hover, :focus-visible, :active, .held)) .l-mouth,
   body:has(.g-full:is(:hover, :focus-visible, :active, .held)) .l-full,
-  body:has(.g-spoon:is(:hover, :focus-visible, :active, .held)) .l-spoon { visibility: visible; }
+  body:has(.g-spoon:is(:hover, :focus-visible, :active, .held)) .l-spoon,
+  body:has(.g-back:is(:hover, :focus-visible, :active, .held)) .l-back { visibility: visible; }
   body:has(.g-dot:is(:hover, :focus-visible, :active, .held)) .l-no { visibility: hidden; }
   /* With one letter focused and another pointed at, only the pointed one speaks. */
   body:has(.g:hover) .l { visibility: hidden; }
@@ -175,7 +189,8 @@
   body:has(.g-sop:hover) .l-sop,
   body:has(.g-mouth:hover) .l-mouth,
   body:has(.g-full:hover) .l-full,
-  body:has(.g-spoon:hover) .l-spoon { visibility: visible; }
+  body:has(.g-spoon:hover) .l-spoon,
+  body:has(.g-back:hover) .l-back { visibility: visible; }
 
   @media (max-aspect-ratio: 1/1) {
     .word, .line { width: calc(416 * var(--u)); }
@@ -189,7 +204,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .mouth, .v, .dip, .stain, .flame, .lays, .lay.more, .nope .ink, .g-dot.nope .ink, a.g .body, .g-light .spot, a.g .ink, .nm, .pool, .lay.kept, .shd, .l-was, .l-rest, .spoon { animation: none !important; }
+    .mouth, .v, .dip, .stain, .flame, .lays, .lay.more, .nope .ink, .g-dot.nope .ink, a.g .body, .g-light .spot, a.g .ink, .nm, .pool, .lay.kept, .shd, .l-was, .l-rest, .spoon, .ferry, .run { animation: none !important; }
+    .g-back:is(:hover, :focus-visible, :active, .held) .ferry { transform: rotate(-6deg); }
     .sh, .flame { transition: none; }
     .g-spoon:is(:hover, :focus-visible, :active, .held) .spoon { transform: scaleY(1.2); }
     .lay { transition: none; }
@@ -213,6 +229,8 @@
     <path id="gi" d="M0,0H28V100H0Z"/>
     <path id="gim" d="M12,0H62V76H86V100H10V76H34V24H12Z"/>
     <path id="gpl" d="M0,0H28V5.1A50,50 0 1 1 28,94.9V160H0Z"/>
+    <path id="there" d="M81,5V112A31,31 0 0 1 19,112"/>
+    <clipPath id="sea"><rect x="-14" y="140" width="128" height="40"/></clipPath>
     <clipPath id="up"><rect x="-300" y="-300" width="900" height="400"/></clipPath>
     <clipPath id="inp"><path clip-rule="evenodd" d="M0,0H28V5.1A50,50 0 1 1 28,94.9V160H0ZM28,50A22,22 0 1 0 72,50A22,22 0 1 0 28,50Z"/></clipPath>
   </defs>
@@ -296,11 +314,17 @@
       </svg>
       <span class="sr">The Long Spoon</span>
     </a>
-    <button type="button" class="g no" style="--w:100">
+    <a class="g g-back" href="there-and-back/" aria-describedby="t-back" style="--w:100">
       <svg class="shd" viewBox="0 -60 100 240" aria-hidden="true"><g class="sh"><use href="#gg" clip-path="url(#up)"/></g></svg>
-      <svg class="ink" viewBox="0 -60 100 240" aria-hidden="true"><use href="#gg" class="body"/></svg>
-      <span class="sr">g: not served yet</span>
-    </button>
+      <svg class="ink" viewBox="0 -60 100 240" aria-hidden="true">
+        <g class="ferry">
+          <use href="#gg" class="body"/>
+          <text class="nm"><textPath href="#there" textLength="196">THERE AND BACK</textPath></text>
+        </g>
+        <g clip-path="url(#sea)"><g class="run"><path class="swell a" d="M-20,153q10,-9 20,0t20,0t20,0t20,0t20,0t20,0t20,0t20,0t20,0"/><path class="swell b" d="M-20,164q10,-9 20,0t20,0t20,0t20,0t20,0t20,0t20,0t20,0t20,0"/></g></g>
+      </svg>
+      <span class="sr">There and Back</span>
+    </a>
   </nav>
 
   <p class="line">
@@ -313,6 +337,7 @@
     <span class="l l-mouth" id="t-mouth"><b>One Mouth.</b> <i>Do talk with your mouth full.</i></span>
     <span class="l l-full" id="t-full"><b>Supp’d Full.</b> <i>Had enough?</i></span>
     <span class="l l-spoon" id="t-spoon"><b>The Long Spoon.</b> <i>Mind who you sup with.</i></span>
+    <span class="l l-back" id="t-back"><b>There and Back.</b> <i>Push the sea.</i></span>
   </p>
   <p class="sr" role="status" id="say"></p>
 </main>

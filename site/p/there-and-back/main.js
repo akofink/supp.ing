@@ -6,7 +6,7 @@ import { Letter, makeWord, setDensity, wordWidth, needle, spell, FOOT } from './
 import { story } from './story.js';
 import { sound } from './sound.js';
 
-const LEN = 2700, HAUL = 152; // the width of the sea, and how far off the beach the boat grounds
+const LEN = 3600, HAUL = 152; // the width of the sea, and how far off the beach the boat grounds
 const $ = (id) => document.getElementById(id);
 const view = $('view'), g = view.getContext('2d', { alpha: false });
 const seaBtn = $('sea'), live = $('live');
@@ -18,17 +18,30 @@ export const peek = () => ({ boat, cam, S, W, H, seaY, top, foot, dir, leg, sail
 let W, H, S, K, mast, top, foot, seaY, depth, vis, linenPat, pics = {}, dpr;
 function measureUp() {
   W = innerWidth; H = innerHeight; dpr = Math.min(2, devicePixelRatio || 1);
-  view.width = Math.round(W * dpr); view.height = Math.round(H * dpr);
   top = Math.round(Math.max(46, Math.min(64, H * 0.075))); foot = Math.round(Math.max(34, Math.min(56, H * 0.062)));
   const strip = H - top - foot;
   S = Math.min(W / 520, strip / 372, 2.1);
-  seaY = Math.round(top + strip * (H > W ? 0.55 : 0.63)); depth = (H - foot - seaY) / S + 70; vis = W / S; K = S * dpr;
-  mast = Math.max(150, Math.min(250, (seaY - top) / S - (H > W ? 96 : 46)));
+  seaY = Math.round(top + strip * (H > W ? 0.55 : 0.63)); depth = (H - foot - seaY) / S + 70 + (H < 700 ? 190 : 60); vis = W / S; K = S * dpr;
+  mast = Math.max(140, Math.min(250, (seaY - top) / S - (H > W ? 96 : H < 500 ? 74 : 68)));
   document.documentElement.style.setProperty('--top', `${top}px`); document.documentElement.style.setProperty('--foot', `${foot}px`);
   setDensity(K); pics = {};
-  linenPat = g.createPattern(linen(220, dpr), 'repeat');
+  resolve();
   glyphs.clear(); titulus.reset();
   dirty = true;
+}
+// The canvas may be coarser than the screen on a machine that cannot keep up. What is sewn stays as it is.
+let fine = 1, res = 1;
+function resolve() {
+  res = Math.max(0.6, dpr * fine); view.width = Math.round(W * res); view.height = Math.round(H * res);
+  linenPat = g.createPattern(linen(220, res), 'repeat');
+}
+let pace = 0, paced = 0;
+function keepUp(dt) {
+  if (dt > 0.2 || fine < 0.5) return;
+  pace += dt; paced++; const mean = pace / paced;
+  if (paced < (mean > 0.05 ? 12 : 50)) return;
+  pace = paced = 0;
+  if (mean > 0.025 && res > 0.6) { fine *= mean > 0.05 ? 0.5 : 0.72; resolve(); }
 }
 const make = {
   sea: () => sprite(960, depth, 0, 8, K, (c) => P.sea(c, 960, depth), false),
@@ -71,7 +84,7 @@ const titulus = {
     if (!this.text) return;
     const { size: z } = this, sew = this.shown < this.total;
     if (sew) { const a = Math.floor(this.shown); this.shown += dt * 34; if (Math.floor(this.shown) > a && a % 2) sound.stitch(); dirty = true; }
-    let n = 0, y = top + z * 1.62 + Math.max(0, Math.min(34, (this.room - this.lines.length * z * 1.62) / 2.4)) - z * 0.2, gold = false;
+    let n = 0, y = top + z * 1.62 + Math.max(0, Math.min(34, (this.room - this.lines.length * z * 1.62) / 2.4)) - (H > W ? 0 : z * 0.2), gold = false;
     for (const line of this.lines) {
       let x = (W - measure(line.replaceAll('_', ''), z)) / 2;
       for (const ch of line) {
@@ -93,15 +106,16 @@ function glyph(ch, wool, z) {
 
 /* ---------- what is where ---------- */
 const water = new Water(LEN), boat = new Boat();
+let pushed = false;
 let dir = 1, leg = 0, sailing = false, cam = 0, camTo = null, now = 0, dirty = true, dusk = 0, duskTo = 0, seaNote = '';
 let crew = [], left = 'hut', right = 'hut';
 let folk = []; // words on land: { ls, x, y, q, right }
 let flot = []; // things in the water
 let hold = []; // what the boat has caught
 let trace = [[], [], []]; // where the boat has been, one thread for each crossing
-let billow = 0;
+let billow = 0, rise = 0, riseTo = 0; // rise: the scene moves up to make room under the table
 let gull = null, whale = null, comet = null, supper = null, sparks = [];
-const cx = () => camTo ?? boat.x - dir * vis * 0.05;
+const cx = () => camTo ?? (leg === 0 && !pushed ? 30 : null) ?? boat.x - dir * vis * 0.05;
 const groundY = (x) => { const d = Math.min(x, LEN - x) * -1; return d > 85 ? 0 : d > -40 ? 6 + (85 - d) * 0.16 : 26; };
 const seated = (dirn) => (dirn > 0 ? [-86, 116] : [-116, 86]);
 
@@ -191,11 +205,12 @@ function arrive() {
 const push = (line) => titulus.say(line);
 
 function begin() {
+  pushed = false;
   left = 'hut'; right = 'hut'; dusk = duskTo = 0; supper = null; hold = []; trace = [[], [], []]; flot = []; comet = null; sparks = [];
   Object.assign(boat, { x: HAUL, y: 0, vx: 0, vy: 0, rot: 0 }); water.calm();
   crew = makeWord(story.first, 'red'); dir = 1; crew.forEach((l) => { l.mode = 'deck'; });
-  folk = [{ ls: makeWord(story.cousin, 'red'), x: -150, y: 0, q: 0.72, stay: true }]; layFolk(0);
-  setOff(0); titulus.say(story.open, true); cam = cx() - vis * 0.04;
+  folk = [{ ls: makeWord(story.cousin, 'red'), x: -128, y: 0, q: 0.64, stay: true }]; layFolk(0);
+  setOff(0); titulus.say(story.open, true); cam = cx();
 }
 async function landOne(ok) {
   titulus.say(story.ashore1); const w = await ashore(LEN + 190, ok); w.home = true;
@@ -204,7 +219,7 @@ async function landOne(ok) {
   for (const s of story.wear) { titulus.say(s.say); await respell(w, s.to, 'blue', ok); await beat(s.hold ?? 1900); ok(); }
   left = 'tower'; folk = folk.filter((o) => !o.stay);
   folk.push({ ls: makeWord(story.french, ['red', 'gold', 'red', 'gold', 'gold']), x: -180, y: 0, q: 0.86, other: true }); layFolk(0);
-  flot = [['loaf', 2150], ['fish', 1950, 1], ['onion', 1700], ['fish2', 1480, 1], ['cheese', 1230], ['fish3', 960, 1], ['cask', 700], ['fish', 480, 1]].map(([kind, x, swim]) => ({ kind, x, swim, y: 0, vx: 0, vy: 0, mode: 'sea', t: Math.random() * 6 }));
+  flot = [['loaf', 2950], ['fish', 2650, 1], ['onion', 2330], ['fish2', 2020, 1], ['cheese', 1700], ['fish3', 1360, 1], ['cask', 960], ['fish', 620, 1]].map(([kind, x, swim]) => ({ kind, x, swim, y: 0, vx: 0, vy: 0, mode: 'sea', t: Math.random() * 6 }));
   setOff(1); titulus.say(story.leave1);
 }
 async function landTwo(ok) {
@@ -218,14 +233,14 @@ async function landTwo(ok) {
   await beat(300); ok(); board3();
 }
 function board3() {
-  flot = [['u', 620], ['p', 1060], ['e', 1500], ['u', 1980], ['p', 2230]].map(([kind, x]) => { const l = new Letter(kind, 'blue', x, 0); l.mode = 'sea'; l.wild = true; return { kind: 'letter', l }; });
+  flot = [['u', 780], ['p', 1300], ['e', 1980], ['u', 2280], ['p', 2960]].map(([kind, x]) => { const l = new Letter(kind, 'blue', x, 0); l.mode = 'sea'; l.wild = true; return { kind: 'letter', l }; });
   setOff(2); titulus.say(story.leave2);
 }
 async function landThree(ok) {
   camTo = LEN + 60; const landed = spell(crew), as = story.hear(landed);
   titulus.say(story.ashore3(landed)); const w = await ashore(LEN + 150, ok); w.traveller = true;
   await beat(900); ok();
-  if (as.form !== landed) { titulus.say(story.mend); await respell(w, as.form, 'blue', ok); }
+  if (as.form !== landed) { titulus.say(story.mend); await respell(w, as.form, 'blue', ok); await beat(1300); ok(); }
   titulus.say(story.wrote(as)); keep(as.form); await beat(3400); ok();
   titulus.say(story.settle); await respell(w, 'supper', 'blue', ok); await beat(1800); ok();
   const home = folk.find((o) => o.home);
@@ -237,10 +252,11 @@ async function landThree(ok) {
   for (const [o, x] of [[home, tx - 82], [w, tx + 78]]) { o.x = x; o.y = -26; o.q = 0.95; o.seated = true; }
   await beat(2600); ok();
   titulus.say(story.last); sound.spoon(); document.body.dataset.scene = 'end'; await beat(900); ok();
-  $('after').hidden = false; tally(); if (document.activeElement === seaBtn) $('again').focus({ preventScroll: true });
+  $('after').hidden = false; tally(); lift(); if (document.activeElement === seaBtn) $('again').focus({ preventScroll: true });
 }
+function lift() { riseTo = $('after').hidden ? 0 : Math.max(0, seaY + 74 * S - $('after').getBoundingClientRect().top); if (still) rise = riseTo; dirty = true; }
 function crossAgain() {
-  run++; waits = []; busy.clear(); $('after').hidden = true; supper = null; duskTo = 0; right = 'hall'; left = 'tower'; camTo = null; hold = hold.slice(); dir = 1;
+  run++; waits = []; busy.clear(); $('after').hidden = true; riseTo = rise = 0; supper = null; duskTo = 0; right = 'hall'; left = 'tower'; camTo = null; hold = hold.slice(); dir = 1;
   folk = [{ ls: makeWord('sup', ['red', 'blue', 'red']), x: LEN + 360, y: 0, q: 0.86, home: true }];
   crew = makeWord(story.french, ['red', 'gold', 'red', 'gold', 'gold']); crew.forEach((l) => { l.mode = 'deck'; });
   Object.assign(boat, { x: HAUL, y: 0, vx: 0, vy: 0, rot: 0 }); water.calm(); layFolk(0); cam = cx(); comet = { x: 900 }; dusk = 0;
@@ -259,7 +275,6 @@ function tally() {
 /* ---------- the visitor behind the cloth ---------- */
 const hands = new Map();
 const worldX = (px) => (px - W / 2) / S + cam;
-let pushed = false;
 function press(id, h) {
   pushed = true; if (!sailing) { hurry = true; return; }
   if (still) { stepStill(h.px === undefined ? boat.x - (h.side ?? dir) * 130 : worldX(h.px)); return; }
@@ -292,9 +307,10 @@ function sail(dt) {
   const list = [];
   for (const h of hands.values()) {
     const x = h.key ? boat.x - h.side * 128 : worldX(h.px);
-    h.a = Math.min(54, h.a + dt * 170); list.push({ x, a: h.a, w: 74 });
+    h.a = Math.min(60, h.a + dt * 180); list.push({ x, a: h.a, w: 74 });
   }
-  if (whale?.up) list.push({ x: whale.x, a: 62 * whale.up, w: 190 });
+  if (whale) { whale.t += dt; const k = Math.sin(Math.min(1, whale.t / 5) * Math.PI); whale.up = Math.max(0, k * 1.15 - 0.15); whale.x += ((boat.x - 30 - whale.x) * 1.4 + 30) * dt; whale.y = 270 - 215 * Math.max(0, k); }
+  if (whale?.up) list.push({ x: whale.x, a: 84 * whale.up, w: 190 });
   water.step(dt, list);
   if (!sailing) { boat.vx *= Math.exp(-5 * dt); const home = dir > 0 ? LEN - HAUL : HAUL; if (document.body.dataset.scene?.startsWith('land')) boat.vx += (home - boat.x) * 5 * dt; }
   billow += (Math.max(-0.12, Math.min(0.12, boat.vx / 2600)) - billow) * dt * 2;
@@ -309,11 +325,19 @@ function sail(dt) {
     if (r === 'climb' && l.told) { l.told = false; titulus.say(story.back(l.ch)); }
     if (l.mode === 'sea' && Math.abs(l.x - boat.x) > LOST) { l.gone = true; titulus.say(story.lost(l.ch)); }
   }
-  crew = crew.filter((l) => !l.gone);
+  jostle(m, q); crew = crew.filter((l) => !l.gone);
   for (const f of flot) floatOn(f, dt);
   flot = flot.filter((f) => !f.done);
   for (const c of hold) if (c.t < 1) c.t = Math.min(1, c.t + dt * 2);
   if (sailing) { events(dt); if (Math.abs(boat.x - (trace[leg].at(-1) ?? 0)) > 12) trace[leg].push(boat.x); if (dir > 0 ? boat.x >= LEN - HAUL - 2 : boat.x <= HAUL + 2) arrive(); }
+}
+// Shoulder to shoulder: nobody stands in anybody else.
+function jostle(m, q) {
+  const on = crew.filter((l) => l.mode === 'deck' && m.has(l));
+  for (let k = 0; k < 2; k++) for (let i = 1; i < on.length; i++) {
+    const a = on[i - 1], b = on[i], gap = (a.w + b.w) / 2 * q * 0.9 - (m.get(b) + b.off - m.get(a) - a.off);
+    if (gap > 0) { const s = a.heavy === b.heavy ? 0.5 : a.heavy ? 0.1 : 0.9; a.off -= gap * s; b.off += gap * (1 - s); }
+  }
 }
 function floatOn(f, dt) {
   if (f.kind === 'letter') {
@@ -340,7 +364,6 @@ function events(dt) {
     else { b.x += (b.mode === 'take' ? 130 : 190) * dt; b.y -= 120 * dt; if (b.mode === 'take') { l.x = b.x; l.y = b.y + 74 * l.q; l.rot = Math.sin(b.t * 9) * 0.2; } if (b.t > 4) { if (b.mode === 'take') { l.gone = true; crew = crew.filter((o) => o !== l); } b.mode = 'done'; } }
   }
   if (!whale && gone > 0.68) { whale = { x: boat.x + 40, y: 260, t: 0, up: 0 }; titulus.say(story.whale); sound.deep(); }
-  if (whale) { whale.t += dt; const k = Math.sin(Math.min(1, whale.t / 5) * Math.PI); whale.up = Math.max(0, k * 1.15 - 0.15); whale.x += ((boat.x - 30 - whale.x) * 1.4 + 30) * dt; whale.y = 270 - 215 * Math.max(0, k); }
 }
 
 /* ---------- the same crossing without movement: each push is a stage ---------- */
@@ -362,7 +385,7 @@ function stepStill(x) {
 }
 
 /* ---------- the picture ---------- */
-const DX = 8;
+const DX = 10;
 function drawSea(x0, x1) {
   const s = pic('sea'), d = s.h, a = Math.floor(x0 / DX) * DX, tiers = [[0, 0.24, 1, 0.8], [0.24, 0.56, 0.8, 0.45], [0.56, 1, 0.45, 0.1]];
   for (let x = a; x < x1; x += DX) {
@@ -390,20 +413,20 @@ function drawTrace() {
   });
 }
 function bump(px, py, a) { // where a hand is behind the cloth
-  const r = 74 * S, k = a / 54;
+  const r = 74 * S, k = a / 60;
   const lit = g.createRadialGradient(px - r * 0.3, py - r * 0.35, 2, px, py, r); lit.addColorStop(0, `rgba(255,248,224,${0.4 * k})`); lit.addColorStop(0.55, `rgba(255,248,224,${0.1 * k})`); lit.addColorStop(1, 'rgba(255,248,224,0)');
   const dark = g.createRadialGradient(px + r * 0.12, py + r * 0.16, r * 0.45, px + r * 0.12, py + r * 0.16, r * 1.1); dark.addColorStop(0, 'rgba(10,14,24,0)'); dark.addColorStop(0.55, `rgba(10,14,24,${0.34 * k})`); dark.addColorStop(1, 'rgba(10,14,24,0)');
   g.fillStyle = dark; g.fillRect(px - r * 1.3, py - r * 1.3, r * 2.6, r * 2.6); g.fillStyle = lit; g.fillRect(px - r * 1.3, py - r * 1.3, r * 2.6, r * 2.6);
 }
 function linenOver(y, h) { // whole device pixels, so that the weave neither blurs nor costs anything
-  const n = Math.round(220 * dpr), off = ((Math.round(cam * S * dpr) % n) + n) % n;
-  g.save(); g.setTransform(1, 0, 0, 1, -off, 0); g.fillStyle = linenPat; g.fillRect(off, Math.round(y * dpr), view.width, Math.ceil(h * dpr)); g.restore();
+  const n = Math.round(220 * res), off = ((Math.round(cam * S * res) % n) + n) % n;
+  g.save(); g.setTransform(1, 0, 0, 1, -off, 0); g.fillStyle = linenPat; g.fillRect(off, Math.round(y * res), view.width, Math.ceil(h * res)); g.restore();
 }
 function paint(dt) {
   const px = (x) => (x - cam) * S + W / 2;
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.setTransform(res, 0, 0, res, 0, 0);
   linenOver(0, seaY + 60 * S);
-  g.save(); g.translate(W / 2, seaY); g.scale(S, S); g.translate(-cam, 0);
+  g.save(); g.translate(W / 2, seaY - rise); g.scale(S, S); g.translate(-cam, 0);
   const x0 = cam - vis / 2 - 10, x1 = cam + vis / 2 + 10;
   if (comet) { const x = cam + (comet.x - cam) * 0.35; pic('comet').at(g, x, -(seaY - top) / S * (H > W ? 0.6 : 0.62)); }
   // boat and crew, in the water and in the air
@@ -429,7 +452,7 @@ function paint(dt) {
   g.restore();
   for (const h of hands.values()) { const x = h.key ? boat.x - h.side * 128 : worldX(h.px); bump(px(x), seaY + 46 * S, h.a); }
   if (dusk > 0.01) night(px);
-  if (sailing && !pushed && !still) ghost(px);
+  if (sailing && !pushed) ghost(px);
   // borders, always there
   linenOver(H - foot, foot); if (dusk > 0.01) { g.fillStyle = `rgba(62,70,110,${0.5 * dusk})`; g.fillRect(0, H - foot, W, foot); }
   g.save(); g.scale(S, S); const w = 720, o = -((cam * 0.5) % w + w) % w; for (let x = o; x < vis; x += w) { pic('edge').at(g, x, 0); pic('hem').at(g, x, (H - foot) / S); } g.restore();
@@ -444,11 +467,11 @@ function drawTable(t) {
   feast.slice(0, 9).forEach((it, i) => pic(it.kind).at(g, spots[i][0], spots[i][1], 0.78, 0.78)); g.restore();
 }
 function night(px) {
-  g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = dusk; const x = supper ? px(supper.x) : W / 2, y = seaY - 34 * S, r = Math.max(W, H) * 0.62;
+  g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = dusk; const x = supper ? px(supper.x) : W / 2, y = seaY - rise - 34 * S, r = Math.max(W, H) * 0.62;
   const f = g.createRadialGradient(x, y, 10, x, y, r); f.addColorStop(0, '#fff3d0'); f.addColorStop(0.3, '#e2b988'); f.addColorStop(0.62, '#7d7f9e'); f.addColorStop(1, '#3e466e'); g.fillStyle = f; g.fillRect(0, 0, W, H); g.restore();
 }
 function ghost(px) { // the first hint: something behind the cloth, just astern
-  const k = (now % 2.6) / 2.6, a = k < 0.5 ? k * 2 : Math.max(0, 1 - (k - 0.5) * 3), x = px(boat.x - dir * 128), y = seaY + 46 * S; bump(x, y, 54 * a);
+  const k = (now % 2.6) / 2.6, a = still ? 1 : k < 0.5 ? k * 2 : Math.max(0, 1 - (k - 0.5) * 3), x = px(boat.x - dir * 128), y = seaY + 46 * S; bump(x, y, 60 * a);
   g.save(); g.setLineDash([9, 7]); g.lineCap = 'round'; g.strokeStyle = tint(WOOL.bone, 0, 0.95); g.lineWidth = 3; g.beginPath(); g.arc(x, y, 34 * S * (0.8 + a * 0.35), 0, 7); g.stroke(); g.restore();
 }
 
@@ -461,18 +484,19 @@ function frame(t) {
   clock();
   for (const b of busy) { b.t += dt * 1000; b.f(Math.min(1, b.t / b.ms)); if (b.t >= b.ms) { busy.delete(b); b.ok(); } }
   if (still) { layFolk(0); dusk = duskTo; if (sailing) { const { m, q } = slots(); for (const l of crew) if (l.mode !== 'beak') { l.mode = 'deck'; l.q = q; const u = m.get(l); l.x = boat.x + Math.cos(boat.rot) * u; l.y = boat.y - 1 + Math.sin(boat.rot) * u; l.rot = boat.rot; } } const to = cx(); if (cam !== to || waits.length) dirty = true; cam = to; if (dirty) { dirty = false; paint(dt); } return; }
-  spare += dt; const ambient = sailing && !pushed;
+  keepUp(dt); spare += dt; const ambient = sailing && !pushed;
   while (spare >= 1 / 120) { if (ambient) hintWave(); sail(1 / 120); spare -= 1 / 120; }
   layFolk(dt); dusk += (duskTo - dusk) * Math.min(1, dt * 0.9);
-  cam += (cx() - cam) * Math.min(1, dt * (camTo === null ? 3.4 : 1.7));
-  sound.water(Math.min(1, [...hands.values()].reduce((n, h) => n + h.a / 54, 0) * 0.6 + Math.abs(boat.vx) / 700));
+  { const r = camTo === null ? 3.4 : 1.7; cam += (cx() + (camTo === null ? boat.vx / r : 0) - cam) * Math.min(1, dt * r); }
+  rise += (riseTo - rise) * Math.min(1, dt * 2.4);
+  sound.water(Math.min(1, [...hands.values()].reduce((n, h) => n + h.a / 60, 0) * 0.6 + Math.abs(boat.vx) / 700));
   paint(dt);
 }
 function hintWave() { const k = (now % 2.6) / 2.6; if (k < 0.45) water.step(0, []); const a = 22 * Math.max(0, Math.sin(Math.min(1, k * 2) * Math.PI)), x = boat.x - dir * 128; for (let i = 0; i < water.n; i++) { const d = water.x0 + i * 8 - x; if (Math.abs(d) < 150) water.h[i] += (a * Math.exp(-((d / 60) ** 2)) - water.h[i]) * 0.02; } }
 
 /* ---------- the rest of the page ---------- */
 $('again').addEventListener('click', crossAgain);
-$('start').addEventListener('click', () => { run++; waits = []; busy.clear(); $('after').hidden = true; begin(); seaBtn.focus({ preventScroll: true }); });
+$('start').addEventListener('click', () => { run++; waits = []; busy.clear(); $('after').hidden = true; riseTo = rise = 0; begin(); seaBtn.focus({ preventScroll: true }); });
 $('sound').addEventListener('click', (e) => { const on = sound.toggle(); e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.textContent = on ? 'Sound: on' : 'Sound: off'; });
 const turn = $('turn'), back = $('back');
 function flip(to) {
@@ -483,13 +507,13 @@ turn.addEventListener('click', () => flip(back.hidden));
 $('turn2').addEventListener('click', () => flip(true));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !back.hidden) flip(false); });
 stillness.addEventListener('change', () => location.reload());
-let sizing; addEventListener('resize', () => { clearTimeout(sizing); sizing = setTimeout(measureUp, 120); });
+let sizing; addEventListener('resize', () => { clearTimeout(sizing); sizing = setTimeout(() => { measureUp(); lift(); }, 120); });
 
 water.still = still;
 measureUp();
 const jump = +new URLSearchParams(location.search).get('leg');
 begin();
-if (jump === 2) { folk = [{ ls: makeWord('sup', ['red', 'blue', 'red']), x: LEN + 190, y: 0, q: 0.86, home: true }]; crew = []; boat.x = LEN - HAUL; pushed = true; tale(async (ok) => { story.wear = []; await landOne(ok); }); }
+if (jump === 2) { leg = 0; folk = [{ ls: makeWord('sup', ['red', 'blue', 'red']), x: LEN + 190, y: 0, q: 0.86, home: true }]; crew = []; boat.x = LEN - HAUL; pushed = true; tale(async (ok) => { story.wear = []; await landOne(ok); }); }
 if (jump === 3) { pushed = true; crossAgain(); }
 for (const n of ['sea', 'boat', 'sail', 'man', 'hut', 'edge', 'hem']) pic(n);
 paint(0); requestAnimationFrame((t) => { last = t; frame(t); });

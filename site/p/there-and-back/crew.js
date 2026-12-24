@@ -27,13 +27,13 @@ export class Letter {
     if (this.mode === 'deck') {
       const was = this.dy ?? deck, dv = (deck - was) / dt; this.dy = deck;
       const slip = Math.abs(boat.rot) < 0.07 ? 0 : boat.rot;
-      this.voff += (G * 0.62 * slip * (this.heavy ? 0.3 : 1) - this.off * 9 - this.voff * 3.4) * dt; this.off += this.voff * dt;
+      this.voff += (G * 1.1 * slip * (this.heavy ? 0.25 : 1) - this.off * 5 - this.voff * 3) * dt; this.off += this.voff * dt;
       this.vy += G * dt; this.y += this.vy * dt;
       if (this.y >= deck || !on) { this.y = deck; this.vy = Math.min(0, dv * (this.heavy ? 0.55 : 1)); }
       this.x = at; this.rot = boat.rot * 0.8 + this.voff * 0.0022;
       if (this.y < deck - 9) { this.mode = 'air'; this.vx = boat.vx * 0.96 + this.voff * 0.6; this.spin = (Math.random() - 0.5) * 1.6; }
-      const end = 138;
-      if (!this.heavy && Math.abs(u) > end) { this.mode = 'air'; this.vx = boat.vx * 0.5 + Math.sign(u) * 70; this.vy = -120; this.spin = Math.sign(u) * 3; this.over = true; }
+      const end = 132;
+      if (!this.heavy && Math.abs(u) > end) { this.mode = 'air'; this.vx = boat.vx * 0.55 + Math.sign(u) * 40; this.vy = -150; this.spin = Math.sign(u) * 3; this.over = true; }
       if (this.heavy) this.off = Math.max(-138 - slot, Math.min(138 - slot, this.off));
     } else if (this.mode === 'air') {
       this.vy += G * dt; this.x += this.vx * dt; this.y += this.vy * dt; this.rot += this.spin * dt;
@@ -43,9 +43,9 @@ export class Letter {
       if (this.y > water.at(this.x) + 16) { this.mode = 'sea'; this.over = false; this.t = 0; this.vx *= 0.3; this.vy = 0; return 'splash'; }
     } else if (this.mode === 'sea') {
       const near = Math.abs(this.x - boat.x);
-      this.vx += (Math.tan(Math.atan(water.slope(this.x, 16))) * G * 0.5 + Math.sign(boat.x - this.x) * (this.wild ? 0 : 46) - this.vx * 0.9) * dt;
+      this.vx += (Math.tan(Math.atan(water.slope(this.x, 16))) * G * 0.5 + Math.sign(boat.x - this.x) * (this.wild ? 0 : 80) - this.vx * 0.9) * dt;
       this.x += this.vx * dt; this.y = water.at(this.x) + 21; this.rot = Math.sin(this.t * 3 + this.step) * 0.22 + water.slope(this.x, 16) * 0.8;
-      if (this.t > (this.wild ? 0 : 0.7) && near < 118 && Math.abs(boat.vx) < 330 && !boat.aloft) { this.mode = 'climb'; this.t = 0; this.from = [this.x, this.y]; return 'climb'; }
+      if (this.t > (this.wild ? 0 : 0.7) && near < 118 && Math.abs(boat.vx) < (this.wild ? 200 : 130) && !boat.aloft) { this.mode = 'climb'; this.t = 0; this.from = [this.x, this.y]; return 'climb'; }
     } else if (this.mode === 'climb') {
       const k = Math.min(1, this.t / 0.5), tx = boat.x + slot, ty = boat.y - 1;
       this.x = this.from[0] + (tx - this.from[0]) * k; this.y = this.from[1] + (ty - this.from[1]) * k - Math.sin(k * Math.PI) * 52; this.rot *= 0.9;

@@ -13,6 +13,8 @@ Page: `public/index.html`, one file, no assets. Add `?t=18:00` (any hour) to see
   - first `p`, Sop: dips its descender in the wine and the stain climbs.
   - second `p`, Supp'd Full: the word has one more `p` than it needs, and then ten more.
   - `i`, Last Light: every letter throws a shadow, and the shadows lengthen.
+  - `n`, The Long Spoon: a spoon grows out of the arch.
+  - `g`, There and Back: it rides a sewn sea, and its name goes down one side and comes back up the other.
 - Click, tap or press Enter to go in. Nothing needs a second press. A tap, which has no hover, holds the piece's colors for under half a second before it goes.
 - Point at an outlined letter, then press it. It shakes its head, and the line under the word answers a little differently each time. Press the dot.
 - Come back at another hour. By day the `i` is a gnomon and its shadow follows your clock: it leans left in the morning, is shortest at one and longest at dusk. From a quarter past seven until seven in the morning its dot is a flame, and the letters beside it throw their shadows away from it.

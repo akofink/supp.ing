@@ -50,6 +50,7 @@ export const story = {
     if (!this.forms.some((f) => f.form === form)) form = form.slice(0, -1);
     return this.forms.find((f) => f.form === form);
   },
-  count: (n, all) => (n === all ? `All ${all} ways they spelled it. The sea has nothing more to teach you.` : `${n} of ${all} ways they spelled it.`),
+  tips: ['A fast boat picks nothing up.', 'Gulls like an o.', 'A steep sea tips them out at the front.', 'Slow down and they swim back.', 'A gull does not like being bounced.'],
+  count(n, all) { return n === all ? `All ${all} ways they spelled it. The sea has nothing more to teach you.` : `${n} of ${all} ways they spelled it. ${this.tips[(n + (this.told = (this.told ?? -2) + 1)) % this.tips.length]}`; },
 };
 when.since = 'from the 1400s on';
