@@ -79,11 +79,12 @@ export function stem(c, d, wool, w = 3.4, upto) {
 // Satin stitch across a stroke of width w. `upto` draws only the first stitches.
 export function satin(c, d, wool, w, upto) {
   c.lineCap = 'round';
-  let left = upto ?? Infinity;
+  let left = upto ?? Infinity, tip = null;
   for (const p of path(d, 1.5)) {
-    if (left <= 0) return;
+    if (left <= 0) return tip;
     const L = lineLength(p);
     walk(p, 1.75, (x, y, tx, ty) => {
+      tip = [x, y];
       const a = w / 2 + jig(0.7), nx = -ty, ny = tx, k = 0.24, ux = nx + tx * k, uy = ny + ty * k;
       c.strokeStyle = tint(wool, -0.34 + jig(0.06)); c.lineWidth = 2.3;
       seg(c, x - ux * a, y - uy * a, x + ux * a, y + uy * a);
@@ -95,6 +96,7 @@ export function satin(c, d, wool, w, upto) {
     }, left);
     left -= L;
   }
+  return tip;
 }
 
 // Laid work: long threads at an angle, tied down by couching, inside an outline.
