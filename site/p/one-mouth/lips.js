@@ -86,7 +86,7 @@ export function createMouth(parent, { id = 'aperture-clip', spoon: fed = true } 
   el('circle', { class: 'fleck', cx: -28, cy: 14, r: 5 }, broth);
 
   // s: {spread, open, hiss (0..1), broth (0..1 full), phase (dash offset)}
-  function draw({ spread, open, hiss, broth: level, phase, licking = 0, dripping = 0, sides = true, pucker: bunch = 0, feed = 0, gone = 0 }) {
+  function draw({ spread, open, hiss, broth: level, phase, licking = 0, dripping = 0, sides = true, pucker: bunch = 0, feed = 0, gone = 0, arrows = true }) {
     const { W, hu, hl, tu, tl, ax, k, cy, jaw, outer, hole, upper: top_ } = outline(spread, open, hiss, bunch);
     lips.setAttribute('d', outer);
 
@@ -122,7 +122,7 @@ export function createMouth(parent, { id = 'aperture-clip', spoon: fed = true } 
     shineUp.setAttribute('d', `M${f(-W * .4)} ${f(-hu - tu * .6)}Q${f(-W * .3)} ${f(-hu - tu * .76)} ${f(-W * .18)} ${f(-hu - tu * .74)}`);
     // little arrows say which way the lips will go
     const e = W + 30;
-    cues.setAttribute('d', sides && hiss > 0 && open < .1 ? `M${f(-e)} ${f(cy - 24)}l-22 24 22 24M${f(e)} ${f(cy - 24)}l22 24 -22 24` : '');
+    cues.setAttribute('d', arrows && sides && hiss > 0 && open < .1 ? `M${f(-e)} ${f(cy - 24)}l-22 24 22 24M${f(e)} ${f(cy - 24)}l22 24 -22 24` : '');
     chin.setAttribute('d', fed && open < .1 ? `M-34 ${f(hl + tl + 42)}l34 24 34-24M-34 ${f(hl + tl + 76)}l34 24 34-24` : '');
 
     // the spoon waits clear of the lips, comes in to the teeth to feed, and goes away again
