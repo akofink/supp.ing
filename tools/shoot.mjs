@@ -62,6 +62,10 @@ try {
       await page.waitForTimeout(wait);
       await shot(state);
     }
+    // Links made by scripts too: any that leaves the site opens in a new tab and says so.
+    const sameTab = await page.$$eval('a[href]', (as) => as.filter((a) => /^https?:$/.test(a.protocol) && a.hostname !== location.hostname && !/^(www\.)?supp\.ing$/.test(a.hostname)
+      && (a.target !== '_blank' || !a.relList.contains('noopener') || !a.textContent.includes('(opens in a new tab)'))).map((a) => a.href));
+    for (const href of sameTab) problems.push(`${name} LINK OUT without new tab or its note: ${href}`);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     if (overflow > 1) problems.push(`${name}: page is ${overflow}px wider than the viewport`);
     await context.close();

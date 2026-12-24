@@ -17,3 +17,4 @@ for pair in wildcard:last-light sop:sop one-mouth:one-mouth supped-full:supped-f
       "$file"
   done
 done
+tools/check-links public

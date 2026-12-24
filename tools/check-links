@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Fail when a link that leaves supp.ing would not open in a new tab, or would not say so.
+
+usage: tools/check-links [dir...]   (default: public and site/p)
+Links that scripts make at run time are checked in the page by tools/shoot.mjs.
+"""
+import pathlib
+import re
+import sys
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
+
+NOTE = "(opens in a new tab)"
+OWN = {"supp.ing", "www.supp.ing"}
+
+
+def leaves(href):
+    url = urlsplit(href.strip())
+    return url.scheme in ("", "http", "https") and bool(url.hostname) and url.hostname not in OWN
+
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.open = None
+        self.bad = []
+
+    def handle_starttag(self, tag, attrs):
+        a = {k: v or "" for k, v in attrs}
+        if tag in ("a", "area") and leaves(a.get("href", "")):
+            line = self.getpos()[0]
+            if a.get("target") != "_blank":
+                self.bad.append((line, a["href"], 'no target="_blank"'))
+            if "noopener" not in a.get("rel", "").split():
+                self.bad.append((line, a["href"], 'no rel="noopener"'))
+            self.open = (line, a["href"], [])
+
+    def handle_data(self, data):
+        if self.open:
+            self.open[2].append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "a" and self.open:
+            line, href, text = self.open
+            if NOTE not in "".join(text):
+                self.bad.append((line, href, f'no "{NOTE}" text'))
+            self.open = None
+
+
+def check(path):
+    text = path.read_text(encoding="utf-8")
+    if path.suffix == ".html":
+        links = Links()
+        links.feed(text)
+        links.close()
+        return links.bad
+    bad = []
+    for number, line in enumerate(text.splitlines(), 1):
+        # Markup or an address for a link written inside a script.
+        for match in re.finditer(r"""(<a\b[^>]*href=|\.href\s*=\s*|window\.open\(\s*)\\?['"`]((?:https?:)?//[^'"`\\\s]+)""", line):
+            if leaves(match[2]):
+                bad.append((number, match[2], "outbound link in a script: write it in the HTML, or set target, rel and the note"
+                            " and extend this check"))
+    return bad
+
+
+root = pathlib.Path(__file__).resolve().parent.parent
+dirs = [pathlib.Path(a) for a in sys.argv[1:]] or [root / "public", root / "site" / "p"]
+files = sorted(f for d in dirs for f in d.rglob("*") if f.suffix in (".html", ".js"))
+if not files:
+    sys.exit("check-links: nothing to check")
+failures = [f"{f}:{line}: {href}: {why}" for f in files for line, href, why in check(f)]
+print("\n".join(failures) or f"check-links: ok ({len(files)} files)")
+sys.exit(1 if failures else 0)

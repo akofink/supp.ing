@@ -30,4 +30,5 @@ Browser tooling setup: `npm i --prefix tmp/tooling playwright@1.66.1`.
 - Holds up at 390x844 and 1440x900. No scroll hijacking, no mandatory precision dragging.
 - No invented etymology or quotations. Verify each quotation against a public-domain text and each fact against a source before it appears.
 - Only fonts and assets whose license allows use; record each in `site/p/<slug>/LICENSES.md`.
+- A link that leaves supp.ing opens in a new tab: `target="_blank"`, `rel="noopener"`, and inside the link `<span class="sr"> (opens in a new tab)</span>`, visually hidden so the look does not change. Links within supp.ing stay in the same tab. `tools/check-links` fails otherwise (run by `tools/publish` and before each deploy), and `tools/shoot.mjs` reports links that scripts make.
 - The site credits its owner by name, as `LICENSE` has it, with a subtle footer linking this repository. It names no one else, gives no contact detail and says nothing about how it was made.
