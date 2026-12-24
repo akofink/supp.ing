@@ -1,7 +1,7 @@
 // From a recorded mouthful to words on a page: letters, rows, the poster and the link.
-import { place } from './glyphs.js?v=c7faa457';
-import { outline } from './lips.js?v=c7faa457';
-import { FRAME, S_LIMIT, V_LIMIT } from './voice.js?v=c7faa457';
+import { place } from './glyphs.js?v=10967b45';
+import { outline } from './lips.js?v=10967b45';
+import { FRAME, S_LIMIT, V_LIMIT } from './voice.js?v=10967b45';
 
 export const COLORS = { sp: '#e9e4ff', i: '#ffe14d', a: '#c4f56a', o: '#ffc58f', u: '#ff9d42', ou: '#8ff0d2', slurp: '#ffb0c8' };
 // A straight pull is sup at any easy depth; sop is all the way down, or down and pursed.
@@ -265,8 +265,9 @@ export async function poster(entries, date) {
 export const SEND_LIMIT = 40;
 
 export function pack(takes) {
-  const bytes = [1];
-  for (const t of takes.slice(-SEND_LIMIT)) {
+  const sent = takes.slice(-SEND_LIMIT);
+  const bytes = [2, sent.length];       // the count shows a cut-off link for what it is
+  for (const t of sent) {
     bytes.push(Math.round(t.s / 25), Math.round(t.v / 50), (Math.round(t.peak * 15) << 1) | (t.slurp ? 1 : 0), t.frames.length);
     for (const [a, b] of t.frames) bytes.push((Math.round(a * 15) << 4) | Math.round(b * 15));
   }
@@ -279,9 +280,9 @@ export function unpack(text) {
   let bytes;
   try { bytes = Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (ch) => ch.charCodeAt(0)); }
   catch { return []; }
-  if (bytes[0] !== 1) return [];
+  if (bytes[0] !== 2) return [];
   const takes = [];
-  for (let i = 1; i < bytes.length;) {
+  for (let i = 2; i < bytes.length;) {
     const [s, v, flags, n] = bytes.subarray(i, i + 4);
     i += 4;
     if (n === undefined || n > V_LIMIT || i + n > bytes.length || s * 25 > S_LIMIT || flags > 31 || takes.length >= SEND_LIMIT) return [];
@@ -289,5 +290,5 @@ export function unpack(text) {
     i += n;
     takes.push(quantize({ s: s * 25, v: v * 50, frames, slurp: flags & 1, peak: (flags >> 1) / 15 }));
   }
-  return takes;
+  return takes.length === bytes[1] ? takes : [];
 }

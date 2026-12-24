@@ -1,5 +1,5 @@
 // The mouth and its spoon, drawn from a few numbers. Units are its own; centre is 0,0.
-import { el } from './glyphs.js?v=c7faa457';
+import { el } from './glyphs.js?v=10967b45';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const f = (n) => Math.round(n * 10) / 10;
@@ -128,7 +128,8 @@ export function createMouth(parent, { id = 'aperture-clip', spoon: fed = true } 
     // the spoon waits clear of the lips, comes in to the teeth to feed, and goes away again
     const away = Math.max(open * 1.2, gone);
     const restX = sides ? W * .8 + 40 : W * .74 + 34, restY = hl + tl + (sides ? 52 : 78);
-    const sx = lerp(restX + away * 170, 74, feed), sy = lerp(restY + away * 130, hl + 92, feed);
+    // after the p it goes right off the table to be filled
+    const sx = lerp(restX + away * 170 + gone * 900, 74, feed), sy = lerp(restY + away * 130 + gone * 450, hl + 92, feed);
     spoon.setAttribute('transform', `translate(${f(sx)} ${f(sy)}) rotate(${f(52 - feed * 6)}) scale(.86)`);
     broth.setAttribute('transform', `scale(${f(Math.max(.001, level) * 100) / 100})`);
 

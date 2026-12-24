@@ -1,9 +1,9 @@
 // One mouth: hold for the s, pull open for the vowel, let go for the p.
-import { el, glyph, ink, place } from './glyphs.js?v=c7faa457';
-import { createMouth, halfWidth } from './lips.js?v=c7faa457';
-import { COLORS, SEND_LIMIT, compose, justify, liveLetters, pack, poster, quantize, unpack, vowelAt } from './score.js?v=c7faa457';
-import * as sound from './audio.js?v=c7faa457';
-import { FRAME, V_LIMIT, chew } from './voice.js?v=c7faa457';
+import { el, glyph, ink, place } from './glyphs.js?v=10967b45';
+import { createMouth, halfWidth } from './lips.js?v=10967b45';
+import { COLORS, SEND_LIMIT, compose, justify, liveLetters, pack, poster, quantize, unpack, vowelAt } from './score.js?v=10967b45';
+import * as sound from './audio.js?v=10967b45';
+import { FRAME, V_LIMIT, chew } from './voice.js?v=10967b45';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), score = $('score'), list = $('words'), hint = $('hint'), say = $('say');
@@ -55,6 +55,7 @@ const drops = [];
 const entries = [];
 let react = null, stain = 0;
 let show = null;              // the score being said back
+let swallowedScore = null;    // kept until the next mouthful, in case it was a mistake
 
 const unit = () => clamp(score.clientWidth * .043, 27, 56);
 const slurping = (t) => t.slurp || t.turns >= 4;
@@ -168,6 +169,7 @@ function unseal() {
 }
 
 function tools() {
+  $('undo').hidden = !swallowedScore || !!entries.length || !!take || !!show;
   // only a keyboard user needs their focus carried over
   const held = $('tools').contains(document.activeElement) && document.activeElement.matches(':focus-visible');
   $('tools').hidden = !entries.length || !!take || sealed();
@@ -179,8 +181,18 @@ function tools() {
   if (held && $('tools').hidden) stage.focus({ preventScroll: true });
 }
 
+// the first press is the moment to mention that it can be heard
+let soundSeen = false;
+function offerSound() {
+  if (soundSeen || sound.isOn()) return;
+  $('sound').classList.add('offer');
+  $('sound').textContent = 'turn sound on';
+}
+
 function begin() {
   if (take) return;
+  offerSound();
+  swallowedScore = null;
   react = null;
   stain = 0;
   const parts = figure();
@@ -189,6 +201,7 @@ function begin() {
   take = { t0: performance.now(), opened: 0, frames: [], nextAt: 0, peak: 0, turns: 0, slurp: false,
     ext: { open: 0, spread: now.spread }, dir: { open: 1, spread: 0 }, ...parts };
   target.open = 0;
+  broth = 1;                 // a fresh spoonful every time
   fit();
   tools();
 }
@@ -268,6 +281,7 @@ function light(entry, ms) {
 function drink() {
   const letters_ = entries.flatMap((e) => e.nodes).slice(-240);
   const flying = letters_.map((n) => ({ body: n.body.cloneNode(true), m: n.body.getScreenCTM() })).reverse();
+  swallowedScore = entries.slice();
   rinse();
   const r = stage.getBoundingClientRect(), x = r.left + box.cx, y = r.top + box.cy;
   const over = el('svg', { id: 'gulp', 'aria-hidden': 'true' }, document.body);
@@ -296,6 +310,7 @@ function swallowed(time) {
   burst(.3);
   react = { kind: 'u', at: time };
   target.open = 0; target.spread = rest.spread;
+  tools();
 }
 
 function hush() {
@@ -338,6 +353,7 @@ function nextMouthful() {
   const buffer = sound.prepare(e.take);      // made first, so the mouth does not run ahead of it
   Object.assign(show, { t0: performance.now() + lead, popped: false });
   react = null;
+  broth = 1;
   sound.play(buffer, { at: sound.clock() + lead / 1000 });
   score.scrollTo({ top: e.fig.offsetTop - score.clientHeight / 2 + e.fig.offsetHeight / 2, behavior: reduced.matches ? 'auto' : 'smooth' });
   say.textContent = e.word;
@@ -502,14 +518,16 @@ function frame(time) {
     }
   }
   const hiss = stage_ === 's' ? 1 : 0;
-  broth = clamp(broth + (stage_ === 's' ? -dt * .42 : stage_ === 'vowel' ? -dt * .3 : time - snapAt < 1300 ? 0 : dt * 1.6), 0, 1);
+  broth = stage_ === 'idle' ? (gone > .9 ? 1 : broth) : clamp(broth - dt * (stage_ === 's' ? .3 : .12), .15, 1);
   phase -= dt * 190;
   const glide = reduced.matches ? 1 : Math.min(1, dt * 11);
   feed += ((stage_ === 's' ? 1 : 0) - feed) * glide;
   gone += ((!take && time - snapAt < 1300 ? 1 : 0) - gone) * glide * .6;
   if (!show) sound.update(stage_, now, take && slurping(take));
 
-  const words = show ? '' : stage_ === 's' ? 'sssss. Now pull it open.' : stage_ === 'vowel' ? 'Shape it. Shake it. Let go.' : '';
+  // for the first few, say that the other direction does something too
+  const shape = entries.length < 3 ? 'Sideways changes the vowel. Let go.' : 'Shape it. Shake it. Let go.';
+  const words = show ? '' : stage_ === 's' ? 'sssss. Now pull it open.' : stage_ === 'vowel' ? shape : '';
   if (words !== shown) { shown = words; hint.textContent = words; document.body.dataset.stage = stage_; }
 
   const moving = !reduced.matches;
@@ -521,7 +539,8 @@ function frame(time) {
   const rehearse = moving && !take && !entries.length && beat > 0 && beat < 750 ? Math.pow(beat / 750, 2) * .3 : 0;
   if (show?.kind !== 'chorus') mouth.draw({ spread: now.spread, open: Math.max(now.open, rehearse), hiss: stage_ === 's' ? 1 : 0, arrows: !show, broth, feed, gone, phase: moving ? phase : 0, sides: !box.narrow,
     licking: moving && react && !['ou', 'sp', 'slurp'].includes(react.kind) ? (after - .6) / .7 : 0,
-    dripping: stain && !take ? (moving ? clamp((time - stain) / 1100, .02, .3) : .25) : 0,
+    // it swells on the lip, then falls faster and faster until it is gone
+    dripping: stain && !take && time - stain < 1600 ? (moving ? clamp(((time - stain) / 1500) ** 3, .02, 1) : .25) : 0,
     pucker: moving && since < .55 ? Math.sin(Math.PI * since / .55) : 0 });
   mouthAt.setAttribute('transform', `translate(${box.cx} ${box.cy}) scale(${box.k * (1 + squash * .13)} ${box.k * (1 - squash * .3 + breath)})`);
 
@@ -646,10 +665,14 @@ addEventListener('blur', () => { down.clear(); hands.clear(); spent = false; end
 
 // ---------- buttons ----------
 function soundLabel(on) {
+  soundSeen = true;
+  $('sound').classList.remove('offer');
   $('sound').setAttribute('aria-pressed', on);
   $('sound').textContent = on ? 'sound on' : 'sound off';
 }
 $('sound').addEventListener('click', () => {
+  soundSeen = true;
+  $('sound').classList.remove('offer');
   soundLabel(sound.toggle());
   // a mouthful half said in silence starts over, so that it is heard whole
   if (show) { const { kind } = show; if (sound.isOn()) (kind === 'say' ? recite : chorus)(); }
@@ -672,6 +695,17 @@ $('rinse').addEventListener('click', (ev) => {
   drink();
   if (ev.detail === 0) stage.focus({ preventScroll: true });
   history.replaceState(null, '', location.pathname + location.search);
+});
+$('undo').addEventListener('click', (ev) => {
+  const back = swallowedScore;
+  if (!back) return;
+  swallowedScore = null;
+  hush();
+  for (const e of back) enter(e);
+  fit();
+  tools();
+  say.textContent = 'Back again.';
+  if (ev.detail === 0) $('recite').focus({ preventScroll: true });
 });
 $('recite').addEventListener('click', () => show?.kind === 'say' ? hush() : recite());
 $('chorus').addEventListener('click', () => show?.kind === 'chorus' ? hush() : chorus());
@@ -729,6 +763,7 @@ function receive() {
   const takes = unpack(/^#m=(.*)$/.exec(location.hash)?.[1]);
   if (!takes.length) return;
   for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  swallowedScore = null;
   rinse();
   for (const t of takes) enter({ ...newEntry(t), theirs: true });
   $('gift-count').textContent = takes.length === 1 ? 'a mouthful' : `${takes.length} mouthfuls`;
