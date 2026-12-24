@@ -419,7 +419,7 @@ function singRound(time, dt) {
     const ms = t - m.offset;
     const turn = Math.floor(ms / m.cycle), singing = ms >= 0 && turn < m.turns;
     const at = done >= 0 ? momentOf(FINAL, done) : singing ? { ...momentOf(m.entry.take, ms % m.cycle) } : { mode: 'idle', ...rest };
-    if (moving && done < 0 && at.mode === 'vowel') at.open *= .45 + .55 * chew(ms % m.cycle - m.entry.take.s);
+    if (moving && done < 0 && at.mode === 'vowel') at.open *= .1 + .9 * chew(ms % m.cycle - m.entry.take.s);
     // each time round, the word is written again
     if (singing && turn > 0 && turn !== m.turn) quiet(m.entry);
     if (singing) m.turn = turn;
@@ -462,7 +462,7 @@ function frame(time) {
     stage_ = at.mode;
     sFor = at.mode === 's' ? ms / 1000 : 0;
     if (at.mode !== 'idle') { target.spread = at.spread; target.open = at.open; react = null; }
-    if (at.mode === 'vowel' && !reduced.matches) target.open *= .45 + .55 * chew(ms - e.take.s);
+    if (at.mode === 'vowel' && !reduced.matches) target.open *= .1 + .9 * chew(ms - e.take.s);
     light(e, ms);
     if (ms >= length && !show.popped) {
       show.popped = true;
