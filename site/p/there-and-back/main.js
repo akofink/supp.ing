@@ -390,7 +390,7 @@ function fly(b, dt) {
 function events() {
   if (leg !== 2) return;
   const gone = boat.x / LEN;
-  if (!gull && gone > 0.36) { const prey = crew.find((l) => !l.heavy && l.mode === 'deck'); if (prey) { gull = { x: boat.x + 420, y: -260, t: 0, l: prey, mode: 'come', at: [prey.x, prey.y] }; titulus.say(story.gull(prey.ch)); sound.gull(); } else gull = { mode: 'done' }; }
+  if (!gull && gone > 0.28) { const prey = crew.find((l) => !l.heavy && l.mode === 'deck'); if (prey) { gull = { x: boat.x + 420, y: -260, t: 0, l: prey, mode: 'come', at: [prey.x, prey.y] }; titulus.say(story.gull(prey.ch)); sound.gull(); } else gull = { mode: 'done' }; }
   if (!whale && gone > 0.68) { whale = { x: boat.x + 40, y: 260, t: 0, up: 0 }; titulus.say(story.whale); sound.deep(); }
 }
 
@@ -568,7 +568,7 @@ water.still = still;
 measureUp();
 const jump = +new URLSearchParams(location.search).get('leg');
 begin();
-if (jump === 2) { leg = 0; folk = [{ ls: makeWord('sup', ['red', 'blue', 'red']), x: LEN + 190, y: 0, q: 0.86, home: true }]; crew = []; boat.x = LEN - HAUL; pushed = true; tale((ok) => landOne(ok, true)); }
+if (jump === 2) { sailing = false; leg = 0; folk = [{ ls: makeWord('sup', ['red', 'blue', 'red']), x: LEN + 190, y: 0, q: 0.86, home: true }]; crew = []; boat.x = LEN - HAUL; pushed = true; tale((ok) => landOne(ok, true)); }
 if (jump === 3) { pushed = true; crossAgain(); }
 for (const n of ['sea', 'boat', 'sail', 'man', 'hut', 'edge', 'hem']) pic(n);
 paint(0); requestAnimationFrame((t) => { last = t; frame(t); });
