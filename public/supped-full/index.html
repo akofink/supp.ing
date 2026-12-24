@@ -7,7 +7,7 @@
 <title>Supp’d Full · supp.ing</title>
 <link rel="icon" href="data:,">
 <link rel="preload" href="fraunces.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=4111b92f">
+<link rel="stylesheet" href="style-2.css?v=60a3e375">
 </head>
 <body>
 
@@ -15,13 +15,16 @@
 <article id="reading">
   <p class="plain">A plain note first: this piece is about overeating, and about being pressured to eat by someone who loves you.</p>
   <h1>Supp’d Full</h1>
-  <p>A host takes your coat, sits you down and asks whether you are hungry. There is soup, then bread to sop it up, then dumplings, something green, a roast they were up at five to make. The dishes pile over one another and the table grows. The voice goes from warm to wounded: “After all I made.” When there is nothing left in the house, the host asks what to do with their hands now.</p>
+  <p>A host takes your coat, sits you down and asks whether you are hungry. There is soup, then bread to sop it up, then dumplings, something green, a roast they were up at five to make. The dishes pile over one another and the table grows. The voice goes from warm to wounded: “After all I made.” When the food runs out the host serves the back of the cupboard, then the house: the clock, the good glasses, the spare key. When there is nothing left, the host asks what to do with their hands now.</p>
   <p>You were allowed to say “enough” at any point, and nothing was owed.</p>
   <h2>The word</h2>
   <p>To <em>sup</em> can mean to sip, from the Old English verb <em>sūpan</em>. <em>Supper</em> came into English from Old French <em>soper</em>, a verb, “to have the evening meal”, which grew from <em>soupe</em>: a piece of bread soaked in broth. English <em>sop</em> is a relative.</p>
   <h2>The title</h2>
   <blockquote><p>I have supp’d full with horrors.</p></blockquote>
   <p>Macbeth, Act 5, Scene 5. He has had so much dread that nothing startles him any more.</p>
+  <h2>If it is close to home</h2>
+  <p>To someone who keeps serving you can say: <q>No more for me. I’d still like to sit with you.</q> If you are the one serving: <q>Come over. You don’t have to be hungry.</q></p>
+  <p>If eating is hard right now, talk to someone you trust, or a doctor. You can also <a href="https://findahelpline.com/topics/eating-body-image" rel="noreferrer">find a free, confidential helpline in your country</a> (findahelpline.com).</p>
   <p><a href="../../">Back to supp.ing</a></p>
 </article>
 
@@ -43,25 +46,51 @@
   </div>
 </main>
 
-<a class="back" href="../../">supp.ing</a>
+<div class="corner">
+  <button type="button" id="sound">Sound: off</button>
+  <a class="back" href="../../">supp.ing</a>
+</div>
+
+<!-- A second visit: what was packed to take home. -->
+<section id="packed" hidden aria-labelledby="packed-title">
+  <div class="words">
+    <h2 id="packed-title" tabindex="-1">Packed for you.</h2>
+    <p class="said">You left your bag.</p>
+    <p class="lead">From last time, kept only in this browser. Open one, or don’t.</p>
+  </div>
+  <ul class="boxes" id="boxes"></ul>
+  <div class="quiet">
+    <p class="after"><button type="button" class="leave" id="sit">Sit down again</button> <button type="button" class="plain-button" id="forget">Clear the bag</button> <a href="../../">Leave</a></p>
+    <p class="care">If eating is hard right now, talk to someone you trust, or a doctor. You can also <a href="https://findahelpline.com/topics/eating-body-image" rel="noreferrer">find a free, confidential helpline in your country</a> (findahelpline.com).</p>
+  </div>
+</section>
 
 <section id="cleared" hidden aria-labelledby="cleared-title">
   <div class="words">
     <h2 id="cleared-title" tabindex="-1">Enough.</h2>
     <p class="said" id="said"></p>
     <p class="lead" id="verdict"></p>
+    <button type="button" id="wash" hidden>Stay and wash up</button>
   </div>
   <div class="setting" id="setting" role="img"></div>
   <div class="quiet">
-    <p class="after"><a class="leave" href="../../">Leave the table</a> <button type="button" id="again">Set the table again</button></p>
-    <p class="care">If eating is hard right now, talk to someone you trust, or a doctor.</p>
+    <p class="after"><a class="leave" href="../../">Leave the table</a> <button type="button" class="plain-button" id="again">Set the table again</button></p>
+    <p class="kept" id="kept" hidden><span id="kept-text">A bag is packed for next time, kept only in this browser.</span> <button type="button" class="plain-button" id="unpack">Don’t keep it</button></p>
+    <p class="care">If eating is hard right now, talk to someone you trust, or a doctor. You can also <a href="https://findahelpline.com/topics/eating-body-image" rel="noreferrer">find a free, confidential helpline in your country</a> (findahelpline.com).</p>
+    <details class="borrow"><summary>Words you can borrow</summary>
+      <p>To someone who keeps serving: <q>No more for me. I’d still like to sit with you.</q></p>
+      <p>If you’re the one serving: <q>Come over. You don’t have to be hungry.</q></p>
+    </details>
     <p class="title-note">The title is Macbeth’s: “I have supp’d full with horrors” (Act 5, Scene 5).</p>
   </div>
 </section>
 
 <p class="sr" role="status" id="status"></p>
 
-<script src="dishes.js?v=4111b92f"></script>
-<script src="table.js?v=4111b92f"></script>
+<script src="dishes-2.js?v=60a3e375"></script>
+<script src="house.js?v=60a3e375"></script>
+<script src="sound.js?v=60a3e375"></script>
+<script src="after.js?v=60a3e375"></script>
+<script src="table-2.js?v=60a3e375"></script>
 </body>
 </html>
