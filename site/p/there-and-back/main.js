@@ -197,13 +197,16 @@ async function ashore(x, ok) {
 /* ---------- the crossings ---------- */
 function setOff(n) {
   leg = n; dir = n === 1 ? -1 : 1; sailing = true; camTo = null; seaNote = ''; gull = null; whale = null; trace[n] = [boat.x];
-  seaBtn.setAttribute('aria-label', story.push[n]); document.body.dataset.scene = `sea${n}`;
+  seaBtn.setAttribute('aria-label', (still ? story.press : story.push)[n]); document.body.dataset.scene = `sea${n}`;
   water.rough = [4.5, 7, 9.5][n];
 }
 function arrive() {
   sailing = false; hands.clear(); document.body.dataset.scene = `land${leg}`;
   for (const l of crew) if (l.mode === 'sea' && l.wild) l.gone = true;
   crew = crew.filter((l) => !l.gone); flot = flot.filter((f) => f.kind !== 'letter');
+  if (gull && gull.mode !== 'done') { // it does not come ashore: it leaves, with whatever it has
+    if (gull.mode === 'take') { gull.l.gone = true; crew = crew.filter((l) => l !== gull.l); } else { gull.mode = 'off'; gull.t = 0; }
+  }
   tale([landOne, landTwo, landThree][leg]);
 }
 const push = (line) => titulus.say(line);
@@ -215,12 +218,13 @@ function begin() {
   crew = makeWord(story.first, 'red'); dir = 1; crew.forEach((l) => { l.mode = 'deck'; });
   folk = [{ ls: makeWord(story.cousin, 'red'), x: -106, y: 0, q: 0.64, stay: true }]; layFolk(0);
   setOff(0); titulus.say(story.open, true); cam = cx();
+  setTimeout(() => { if (titulus.text === story.open) live.textContent = story.open; }, 900); // a live region is only heard when it changes
 }
-async function landOne(ok) {
+async function landOne(ok, short) {
   titulus.say(story.ashore1); const w = await ashore(LEN + 190, ok); w.home = true;
   camTo = LEN + 40;
   await beat(1500); ok();
-  for (const s of story.wear) { titulus.say(s.say); await respell(w, s.to, 'blue', ok); await beat(s.hold ?? 1900); ok(); }
+  if (!short) for (const s of story.wear) { titulus.say(s.say); await respell(w, s.to, 'blue', ok); await beat(s.hold ?? 1900); ok(); }
   left = 'tower'; folk = folk.filter((o) => !o.stay);
   folk.push({ ls: makeWord(story.french, ['red', 'gold', 'red', 'gold', 'gold']), x: -180, y: 0, q: 0.86, other: true }); layFolk(0);
   flot = [['loaf', 2950], ['fish', 2650, 1], ['onion', 2330], ['fish2', 2020, 1], ['cheese', 1700], ['fish3', 1360, 1], ['cask', 960], ['fish', 620, 1]].map(([kind, x, swim]) => ({ kind, x, swim, y: 0, vx: 0, vy: 0, mode: 'sea', t: Math.random() * 6 }));
@@ -237,8 +241,8 @@ async function landTwo(ok) {
   await beat(300); ok(); board3();
 }
 function board3() {
-  trip = { lost: 0, gull: 0, stray: 0 };
-  flot = [['u', 780], ['p', 1300], ['e', 1980], ['u', 2280], ['p', 2960]].map(([kind, x]) => { const l = new Letter(kind, 'blue', x, 0); l.mode = 'sea'; l.wild = true; return { kind: 'letter', l }; });
+  trip = { lost: 0, gull: 0, stray: 0 }; strain = 0;
+  flot = [['u', 740], ['p', 1300], ['e', 1980], ['u', 2400], ['p', 2960]].map(([kind, x]) => { const l = new Letter(kind, 'blue', x, 0); l.mode = 'sea'; l.wild = true; return { kind: 'letter', l }; });
   setOff(2); titulus.say(story.leave2);
 }
 async function landThree(ok) {
@@ -258,8 +262,11 @@ async function landThree(ok) {
   for (const [o, x] of [[w, tx - 80], [home, tx + 80]]) { o.x = x; o.y = -26; o.q = 0.95; o.seated = true; }
   await beat(2600); ok();
   titulus.say(story.last); sound.spoon(); document.body.dataset.scene = 'end'; await beat(900); ok();
-  $('after').hidden = false; tally(); lift(); if (document.activeElement === seaBtn) $('again').focus({ preventScroll: true });
+  $('after').hidden = false; shown = performance.now(); tally(); lift(); if (document.activeElement === seaBtn) $('after').focus({ preventScroll: true });
 }
+// Whoever was hurrying the story along may still be pressing when the buttons arrive under them.
+let shown = 0;
+$('after').addEventListener('click', (e) => { if (performance.now() - shown < 800) { e.preventDefault(); e.stopPropagation(); } }, true);
 function lift() { riseTo = $('after').hidden ? 0 : Math.max(0, Math.min(seaY - 98 * S - top - titulus.size * 1.9, seaY + 76 * S - $('forms').getBoundingClientRect().top + 8)); if (still) rise = riseTo; dirty = true; }
 function crossAgain() {
   run++; waits = []; busy.clear(); $('after').hidden = true; riseTo = rise = 0; supper = null; duskTo = 0; right = 'hall'; left = 'tower'; camTo = null; hold = hold.slice(); dir = 1;
@@ -271,12 +278,12 @@ function crossAgain() {
 
 /* ---------- the spellings brought home ---------- */
 const KEY = 'supping-there-and-back';
-let kept = []; try { kept = JSON.parse(localStorage.getItem(KEY)) || []; } catch { /* a private window */ }
+let kept = []; try { const k = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(k)) kept = k; } catch { /* a private window */ }
 function keep(form) { if (!kept.includes(form)) kept.push(form); try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* fine */ } }
 function tally() {
   const got = story.forms.filter((f) => kept.includes(f.form)).map((f) => f.form), more = story.forms.length - got.length;
   $('forms').replaceChildren(...got.map((f) => { const li = document.createElement('li'); li.textContent = f; if (f === trip.form) li.className = 'now'; return li; }));
-  $('more').textContent = story.more(more); $('count').textContent = story.tip(trip, more);
+  $('more').textContent = story.more(more); $('count').textContent = story.tip(trip, more, still);
 }
 
 /* ---------- the visitor behind the cloth ---------- */
@@ -284,16 +291,16 @@ const hands = new Map();
 const worldX = (px) => (px - W / 2) / S + cam;
 function press(id, h) {
   pushed = true; if (!sailing) { hurry = true; return; }
-  if (still) { stepStill(h.px === undefined ? boat.x - (h.side ?? dir) * 130 : worldX(h.px)); return; }
+  if (still) { trip.key = h.px === undefined; stepStill(trip.key ? boat.x - h.side * 250 : worldX(h.px)); return; }
   hands.set(id, { a: 0, ...h });
 }
 seaBtn.addEventListener('pointerdown', (e) => { if (e.button) return; try { seaBtn.setPointerCapture(e.pointerId); } catch { /* synthetic */ } press(e.pointerId, { px: e.clientX }); });
-seaBtn.addEventListener('pointermove', (e) => { const h = hands.get(e.pointerId); if (h) h.px = e.clientX; });
+seaBtn.addEventListener('pointermove', (e) => { const h = hands.get(e.pointerId); if (h) h.px = e.clientX; else if (e.buttons & 1 && sailing && !still) press(e.pointerId, { px: e.clientX }); });
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) seaBtn.addEventListener(t, (e) => hands.delete(e.pointerId));
 $('back').hidden = true;
 seaBtn.addEventListener('contextmenu', (e) => e.preventDefault());
 const KEYS = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 0, ' ': null, Enter: null };
-seaBtn.addEventListener('keydown', (e) => { if (!(e.key in KEYS) || e.metaKey || e.ctrlKey || e.altKey) return; e.preventDefault(); if (!e.repeat) press(e.key, { side: KEYS[e.key] ?? dir, key: true }); });
+seaBtn.addEventListener('keydown', (e) => { if (!(e.key in KEYS) || e.metaKey || e.ctrlKey || e.altKey) return; e.preventDefault(); if (!e.repeat || (sailing && !still && !hands.has(e.key))) press(e.key, { side: KEYS[e.key] ?? dir, key: true }); });
 seaBtn.addEventListener('keyup', (e) => { if (e.key in KEYS) { e.preventDefault(); hands.delete(e.key); } });
 seaBtn.addEventListener('blur', () => { for (const k of Object.keys(KEYS)) hands.delete(k); });
 // A press with no pointer and no key is assistive technology: give it one good push.
@@ -316,6 +323,7 @@ function sail(dt) {
     const x = h.key ? boat.x - h.side * 128 : worldX(h.px);
     h.a = Math.min(60, h.a + dt * 180); list.push({ x, a: h.a, w: 74 });
   }
+  if (gull && gull.mode !== 'done') fly(gull, dt);
   if (whale) { whale.t += dt; const k = Math.sin(Math.min(1, whale.t / 5) * Math.PI); whale.up = Math.max(0, k * 1.15 - 0.15); whale.x += ((boat.x - 30 - whale.x) * 1.4 + 30) * dt; whale.y = 270 - 215 * Math.max(0, k); }
   if (whale?.up) list.push({ x: whale.x, a: 84 * whale.up, w: 190 });
   water.step(dt, list);
@@ -336,7 +344,7 @@ function sail(dt) {
   for (const f of flot) floatOn(f, dt);
   flot = flot.filter((f) => !f.done);
   for (const c of hold) if (c.t < 1) c.t = Math.min(1, c.t + dt * 2);
-  if (sailing) { events(dt); if (Math.abs(boat.x - (trace[leg].at(-1) ?? 0)) > 12) trace[leg].push(boat.x); if (dir > 0 ? boat.x >= LEN - HAUL - 2 : boat.x <= HAUL + 2) arrive(); }
+  if (sailing) { events(); if (Math.abs(boat.x - (trace[leg].at(-1) ?? 0)) > 12) trace[leg].push(boat.x); if (dir > 0 ? boat.x >= LEN - HAUL - 2 : boat.x <= HAUL + 2) arrive(); }
 }
 // Shoulder to shoulder: nobody stands in anybody else.
 function jostle(m, q) {
@@ -360,30 +368,43 @@ function floatOn(f, dt) {
     if (f.vy > 0 && f.y > boat.y - 16 && Math.abs(f.x - boat.x) < 130 && f.fresh < 0) { f.done = true; hold.push({ kind: f.kind, t: 0 }); sound.thud(); titulus.say(story.caught(f.kind, hold.length)); } else if (f.vy > 0 && f.y > water.at(f.x) + 8) { f.mode = 'sea'; f.vx *= 0.3; sound.splash(); }
   }
 }
-function events(dt) {
+// The gull keeps up with the letter it wants, however fast the boat goes, so it always arrives. Bounce it off, or feed it.
+function fly(b, dt) {
+  b.t += dt; const l = b.l, px = l.x, py = l.y - 74 * l.q;
+  const off = (say) => { b.mode = 'off'; b.t = 0; if (say) { titulus.say(story.shoo); sound.gull(); } };
+  if (b.mode === 'come') {
+    if (l.gone || l.mode === 'sea') { const next = crew.find((o) => !o.heavy && o.mode === 'deck'); if (next) { b.l = next; b.at = [next.x, next.y]; } else off(); return; }
+    const k = Math.min(1, dt * 1.7); b.x += l.x - b.at[0]; b.y += l.y - b.at[1]; b.at = [l.x, l.y];
+    b.x += (px - b.x) * k; b.y += (py - b.y) * k;
+    if (Math.hypot(px - b.x, py - b.y) < 14) { b.mode = 'sit'; b.t = 0; }
+  } else if (b.mode === 'sit') {
+    b.x = px; b.y = py;
+    if (l.gone || l.mode === 'sea') off(); else if (b.t > 0.7 && (l.mode !== 'deck' || Math.abs(boat.vy) > 70 || Math.abs(boat.rot) > 0.3)) off(true);
+    else if (b.t > 3.6) { b.mode = 'take'; b.t = 0; l.mode = 'beak'; trip.gull++; titulus.say(story.taken(l.ch)); sound.gull(); }
+  } else {
+    b.x += (b.mode === 'take' ? 130 : 190) * dt; b.y -= 120 * dt;
+    if (b.mode === 'take') { l.x = b.x; l.y = b.y + 74 * l.q; l.rot = Math.sin(b.t * 9) * 0.2; }
+    if (b.t > 4) { if (b.mode === 'take') { l.gone = true; crew = crew.filter((o) => o !== l); } b.mode = 'done'; }
+  }
+}
+function events() {
   if (leg !== 2) return;
   const gone = boat.x / LEN;
-  if (!gull && gone > 0.36) { const prey = crew.find((l) => !l.heavy && l.mode === 'deck'); if (prey) { gull = { x: boat.x + 420, y: -260, t: 0, l: prey, mode: 'come' }; titulus.say(story.gull(prey.ch)); sound.gull(); } else gull = { mode: 'done' }; }
-  if (gull && gull.mode !== 'done') {
-    const b = gull; b.t += dt; const l = b.l, px = l.x, py = l.y - 74 * l.q;
-    if (b.mode === 'come') { b.x += (px - b.x) * Math.min(1, dt * 1.7) ; b.y += (py - b.y) * Math.min(1, dt * 1.7); if (l.mode !== 'deck') { b.mode = 'off'; b.t = 0; } else if (Math.hypot(px - b.x, py - b.y) < 14) { b.mode = 'sit'; b.t = 0; } }
-    else if (b.mode === 'sit') { b.x = px; b.y = py; if (l.mode !== 'deck' || Math.abs(boat.vy) > 95 || Math.abs(boat.rot) > 0.3) { b.mode = 'off'; b.t = 0; titulus.say(story.shoo); sound.gull(); } else if (b.t > 3.6) { b.mode = 'take'; b.t = 0; l.mode = 'beak'; trip.gull++; titulus.say(story.taken(l.ch)); sound.gull(); } }
-    else { b.x += (b.mode === 'take' ? 130 : 190) * dt; b.y -= 120 * dt; if (b.mode === 'take') { l.x = b.x; l.y = b.y + 74 * l.q; l.rot = Math.sin(b.t * 9) * 0.2; } if (b.t > 4) { if (b.mode === 'take') { l.gone = true; crew = crew.filter((o) => o !== l); } b.mode = 'done'; } }
-  }
+  if (!gull && gone > 0.36) { const prey = crew.find((l) => !l.heavy && l.mode === 'deck'); if (prey) { gull = { x: boat.x + 420, y: -260, t: 0, l: prey, mode: 'come', at: [prey.x, prey.y] }; titulus.say(story.gull(prey.ch)); sound.gull(); } else gull = { mode: 'done' }; }
   if (!whale && gone > 0.68) { whale = { x: boat.x + 40, y: 260, t: 0, up: 0 }; titulus.say(story.whale); sound.deep(); }
 }
 
 /* ---------- the same crossing without movement: each push is a stage ---------- */
-let stage = 0;
+let strain = 0; // hard pushes in a row
 function stepStill(x) {
   const near = Math.abs(x - boat.x) < 190, wrong = (x - boat.x) * dir > 40, go = wrong ? -300 : near ? 620 : 330;
-  const from = boat.x; boat.x = Math.max(HAUL, Math.min(LEN - HAUL, boat.x + dir * go)); trace[leg].push(boat.x); stage++;
+  const from = boat.x; boat.x = Math.max(HAUL, Math.min(LEN - HAUL, boat.x + dir * go)); trace[leg].push(boat.x); strain = near && !wrong ? strain + 1 : 0;
   water.calm(); const a = near ? 40 : 24; for (let i = 0; i < water.n; i++) { const d = water.x0 + i * 8 - (boat.x - dir * (near ? 120 : 200)); water.h[i] = a * Math.exp(-((d / 80) ** 2)); }
   boat.y = water.at(boat.x); boat.rot = near ? dir * 0.16 : dir * 0.05;
   const between = (p) => (p - from) * (p - boat.x) <= 0;
   let said = false;
-  const [vowel] = crew.filter((l) => !l.heavy).slice(-1);
-  if (near && !wrong && vowel && leg !== 1 && stage % 2 === 0) { crew = crew.filter((l) => l !== vowel); trip.lost++; titulus.say(story.lost(vowel.ch)); said = true; }
+  const light = crew.filter((l) => !l.heavy), vowel = boat.x > 1700 ? light[0] : light.at(-1); // the bow, then the stern: with the strays, this puts all ten spellings in reach
+  if (near && !wrong && vowel && leg !== 1 && strain && strain % 2 === 0) { crew = crew.filter((l) => l !== vowel); trip.lost++; titulus.say(story.lost(vowel.ch)); said = true; }
   for (const f of flot) if (between(f.kind === 'letter' ? f.l.x : f.x) && !near) { if (f.kind === 'letter') { const i = order(f.l.ch); if (i >= 0) { f.l.mode = 'deck'; f.l.off = 0; crew.splice(i, 0, f.l); trip.stray++; titulus.say(story.found(f.l.ch)); f.done = said = true; } } else { f.done = said = true; hold.push({ kind: f.kind, t: 1 }); titulus.say(story.caught(f.kind, hold.length)); } }
   flot = flot.filter((f) => !f.done); hold.forEach((h) => { h.t = 1; });
   if (!said) titulus.say(story.step(Math.round((dir > 0 ? boat.x : LEN - boat.x) / LEN * 4), leg));
@@ -436,7 +457,7 @@ function paint(dt) {
   linenOver(0, seaY + 60 * S);
   g.save(); g.translate(W / 2, seaY - rise); g.scale(S, S); g.translate(-cam, 0);
   const x0 = cam - vis / 2 - 10, x1 = cam + vis / 2 + 10;
-  if (comet) { const x = cam + (comet.x - cam) * 0.35; pic('comet').at(g, x, -(seaY - top) / S * (H > W ? 0.6 : 0.62)); }
+  if (comet) { const x = cam + (comet.x - cam) * 0.35; pic('comet').at(g, x, -(seaY - top) / S * (H > W ? 0.6 : H < 500 ? 0.42 : 0.62)); }
   // boat and crew, in the water and in the air
   const c = Math.cos(boat.rot), sn = Math.sin(boat.rot);
   for (const l of crew) if (l.mode === 'sea') l.draw(g);
@@ -507,6 +528,7 @@ function hintWave() { const k = (now % 2.6) / 2.6; if (k < 0.45) water.step(0, [
 /* ---------- the rest of the page ---------- */
 $('again').addEventListener('click', crossAgain);
 $('start').addEventListener('click', () => { run++; waits = []; busy.clear(); $('after').hidden = true; riseTo = rise = 0; begin(); seaBtn.focus({ preventScroll: true }); });
+addEventListener('visibilitychange', () => sound.rest(document.hidden || !back.hidden));
 $('sound').addEventListener('click', (e) => { const on = sound.toggle(); e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.textContent = on ? 'Sound: on' : 'Sound: off'; });
 // The wrong side of whatever is on the front: the same picture the other way round, paler, with its knots and ends hanging.
 function wrongSide() {
@@ -533,7 +555,7 @@ function wrongSide() {
 }
 const turn = $('turn'), back = $('back');
 function flip(to) {
-  document.body.classList.toggle('turned', to); back.hidden = !to; turn.setAttribute('aria-expanded', to); turn.textContent = to ? 'The front' : 'The back'; $('cloth').inert = to;
+  document.body.classList.toggle('turned', to); back.hidden = !to; turn.setAttribute('aria-expanded', to); turn.textContent = to ? 'The front' : 'The back'; $('cloth').inert = to; sound.rest(to);
   if (to) { wrongSide(); back.scrollTop = 0; $('backhead').focus({ preventScroll: true }); } else { hands.clear(); turn.focus({ preventScroll: true }); }
 }
 turn.addEventListener('click', () => flip(back.hidden));
@@ -546,7 +568,7 @@ water.still = still;
 measureUp();
 const jump = +new URLSearchParams(location.search).get('leg');
 begin();
-if (jump === 2) { leg = 0; folk = [{ ls: makeWord('sup', ['red', 'blue', 'red']), x: LEN + 190, y: 0, q: 0.86, home: true }]; crew = []; boat.x = LEN - HAUL; pushed = true; tale(async (ok) => { story.wear = []; await landOne(ok); }); }
+if (jump === 2) { leg = 0; folk = [{ ls: makeWord('sup', ['red', 'blue', 'red']), x: LEN + 190, y: 0, q: 0.86, home: true }]; crew = []; boat.x = LEN - HAUL; pushed = true; tale((ok) => landOne(ok, true)); }
 if (jump === 3) { pushed = true; crossAgain(); }
 for (const n of ['sea', 'boat', 'sail', 'man', 'hut', 'edge', 'hem']) pic(n);
 paint(0); requestAnimationFrame((t) => { last = t; frame(t); });

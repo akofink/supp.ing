@@ -1,7 +1,12 @@
 // Off until asked for. Everything is made here: water from noise, the rest from short tones.
-let ac, out, surf, gain;
+let ac, out, surf, gain, later;
 export const sound = {
-  on: false,
+  on: false, asleep: false,
+  rest(yes) { this.asleep = yes; this.settle(); },
+  settle() { // nothing runs in a hidden tab, behind the cloth, or once it is turned off
+    if (!ac) return; clearTimeout(later);
+    if (this.on && !this.asleep) ac.resume().catch(() => {}); else later = setTimeout(() => ac.suspend().catch(() => {}), document.hidden ? 0 : 350);
+  },
   toggle() {
     this.on = !this.on;
     if (this.on && !ac) {
@@ -13,12 +18,12 @@ export const sound = {
       surf = ac.createBiquadFilter(); surf.type = 'lowpass'; surf.frequency.value = 420; gain = ac.createGain(); gain.gain.value = 0.12;
       s.connect(surf); surf.connect(gain); gain.connect(out); s.start();
     }
-    if (ac) { ac.resume(); out.gain.setTargetAtTime(this.on ? 0.8 : 0, ac.currentTime, 0.08); }
+    if (ac) { this.settle(); out.gain.setTargetAtTime(this.on ? 0.8 : 0, ac.currentTime, 0.08); }
     return this.on;
   },
   water(push) { if (this.on && ac) { gain.gain.setTargetAtTime(0.1 + push * 0.5, ac.currentTime, 0.2); surf.frequency.setTargetAtTime(380 + push * 900, ac.currentTime, 0.2); } },
   tone(f, to, len, type = 'triangle', v = 0.16, late = 0) {
-    if (!this.on || !ac) return;
+    if (!this.on || this.asleep || !ac) return;
     const t = ac.currentTime + late, o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
