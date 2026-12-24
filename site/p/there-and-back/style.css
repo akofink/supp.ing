@@ -52,5 +52,5 @@ html:not(.js) .page { padding-top: 1.5rem; }
   .big { font-size: 1.0625rem; padding: 9px 10px 10px; } .row { gap: 6px; }
   #after { padding-bottom: 8px; } #after p { font-size: 1rem; } #after ul { font-size: 1.125rem; gap: 0 10px; } #after .row { margin-top: 7px; }
 }
-@media (max-height: 480px) { #after ul { max-width: none; } #more, #count { display: inline; } }
+@media (max-height: 480px) { #after ul, #after ul li, #count { display: inline; } #more { display: none; } #after, #after p, #after ul { line-height: 1.15; } #after ul li + li::before { content: ' '; } #after ul, #after #count { font-size: 1rem; } #after { padding-bottom: 6px; } #after .row { margin-top: 6px; } }
 @media (prefers-reduced-motion: reduce) { .js #back { animation: none; } }

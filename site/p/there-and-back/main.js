@@ -138,7 +138,7 @@ const until = (f) => new Promise((ok) => waits.push({ f, ok }));
 let hurry = false;
 function clock() {
   const go = waits.filter((w) => (w.f ? w.f() : now >= w.at || hurry)); hurry = false;
-  if (go.length) { waits = waits.filter((w) => !go.includes(w)); go.forEach((w) => w.ok()); }
+  if (go.length) { dirty = true; waits = waits.filter((w) => !go.includes(w)); go.forEach((w) => w.ok()); }
 }
 let run = 0; // starting a crossing abandons whatever was being told
 const tale = async (f) => { const mine = ++run; waits = []; await f(() => { if (mine !== run) throw 0; }).catch((e) => { if (e !== 0) throw e; }); };
@@ -260,7 +260,7 @@ async function landThree(ok) {
   titulus.say(story.last); sound.spoon(); document.body.dataset.scene = 'end'; await beat(900); ok();
   $('after').hidden = false; tally(); lift(); if (document.activeElement === seaBtn) $('again').focus({ preventScroll: true });
 }
-function lift() { riseTo = $('after').hidden ? 0 : Math.max(0, seaY + 74 * S - $('after').getBoundingClientRect().top); if (still) rise = riseTo; dirty = true; }
+function lift() { riseTo = $('after').hidden ? 0 : Math.max(0, Math.min(seaY - 98 * S - top - titulus.size * 1.9, seaY + 76 * S - $('forms').getBoundingClientRect().top + 8)); if (still) rise = riseTo; dirty = true; }
 function crossAgain() {
   run++; waits = []; busy.clear(); $('after').hidden = true; riseTo = rise = 0; supper = null; duskTo = 0; right = 'hall'; left = 'tower'; camTo = null; hold = hold.slice(); dir = 1;
   folk = [{ ls: makeWord('sup', ['red', 'blue', 'red']), x: LEN + 360, y: 0, q: 0.86, home: true }];
@@ -493,7 +493,7 @@ function frame(t) {
   const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; now += dt;
   clock();
   for (const b of busy) { b.t += dt * 1000; b.f(Math.min(1, b.t / b.ms)); if (b.t >= b.ms) { busy.delete(b); b.ok(); } }
-  if (still) { layFolk(0); dusk = duskTo; if (sailing) { const { m, q } = slots(); for (const l of crew) if (l.mode !== 'beak') { l.mode = 'deck'; l.q = q; const u = m.get(l); l.x = boat.x + Math.cos(boat.rot) * u; l.y = boat.y - 1 + Math.sin(boat.rot) * u; l.rot = boat.rot; } } const to = cx(); if (cam !== to || waits.length) dirty = true; cam = to; if (dirty) { dirty = false; paint(dt); } return; }
+  if (still) { layFolk(0); if (dusk !== duskTo) dirty = true; dusk = duskTo; if (sailing) { const { m, q } = slots(); for (const l of crew) if (l.mode !== 'beak') { l.mode = 'deck'; l.q = q; const u = m.get(l); l.x = boat.x + Math.cos(boat.rot) * u; l.y = boat.y - 1 + Math.sin(boat.rot) * u; l.rot = boat.rot; } } const to = cx(); if (cam !== to) dirty = true; cam = to; if (dirty) { dirty = false; paint(dt); } return; }
   keepUp(dt); spare += dt; const ambient = sailing && !pushed;
   while (spare >= 1 / 120) { if (ambient) hintWave(); sail(1 / 120); spare -= 1 / 120; }
   layFolk(dt); dusk += (duskTo - dusk) * Math.min(1, dt * 0.9);
