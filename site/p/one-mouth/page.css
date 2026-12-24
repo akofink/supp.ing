@@ -67,6 +67,8 @@ figcaption b { color: #fff3c4; }
 #bar { height: 3.4rem; display: grid; align-items: center; justify-items: center; }
 #bar > * { grid-area: 1 / 1; }
 #hint { white-space: nowrap; overflow: hidden; font-size: 1.15rem; color: #ffe14d; padding: 0 1rem; }
+/* narrower than the longest hint: let it take two lines */
+@media (max-width: 383px) { #hint { white-space: normal; text-align: center; text-wrap: balance; } }
 #tools { display: flex; gap: .4rem; }
 #tools[hidden] { display: none; }
 .showing #words figcaption { visibility: hidden; }
@@ -132,6 +134,22 @@ dialog :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   figure.latest figcaption span { font-size: 1rem; }
 }
 @media (max-height: 560px) { .opening h1 { font-size: 2.2rem; } .opening p { font-size: .95rem; margin-top: .3rem; } }
+/* a narrow and short screen: keep the whole instruction above the mouth */
+@media (max-height: 640px) and (max-width: 389px) {
+  .opening h1 { font-size: 2.6rem; padding-top: 0; }
+  .opening p { font-size: 1.05rem; margin-top: .5rem; }
+  .opening .touch { font-size: .88rem; margin-top: .3rem; }
+}
+/* Where an unopened gift would not all show, it takes the room of the empty bar and draws itself closer. */
+.tight #bar { height: 0; }
+.tight #gift p { margin-top: .7rem; }
+@media (max-width: 389px) {
+  .tight #gift h2 { font-size: 1.75rem; }
+  .tight #gift p { gap: .4rem; }
+  .tight #gift #hear, .tight #gift #watch { font-size: .76rem; padding: 0 .75rem; }
+}
+@media (min-width: 700px) { .tight #gift h2 { font-size: min(3.5rem, 8vh); } }
+@media (max-height: 500px) { .tight #gift h2 { font-size: min(2.2rem, 9vh); } .tight #gift p { margin-top: .5rem; } }
 
 .credit { text-align: center; font-size: .85rem; line-height: 1.2; color: #c3ccff; padding: 0 .75rem max(.25rem, env(safe-area-inset-bottom)); }
 .credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; display: inline-block; padding: 5px 2px; }

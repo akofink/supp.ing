@@ -132,7 +132,8 @@ function fit() {
     }
     if (list.offsetHeight <= room) break;
   }
-  if (!show) score.scrollTop = score.scrollHeight;
+  // the newest is at the foot; an unopened gift is never scrolled past its heading
+  if (!show) score.scrollTop = sealed() ? Math.min(score.scrollHeight, giftTop()) : score.scrollHeight;
 }
 
 function figure() {
@@ -162,7 +163,7 @@ const newEntry = (data) => compose(data, entries.length, entries.every((e) => e.
 const sealed = () => document.body.classList.contains('sealed');
 function unseal() {
   if (!sealed()) return;
-  document.body.classList.remove('sealed');
+  document.body.classList.remove('sealed', 'tight');
   $('gift').hidden = true;
   fit();
   tools();
@@ -713,6 +714,8 @@ $('chorus').addEventListener('click', () => show?.kind === 'chorus' ? hush() : c
 let picture = '';
 $('keep').addEventListener('click', async () => {
   hush();
+  // disabling the button drops the keyboard's place, which the dialog should hand back on closing
+  const held = document.activeElement === $('keep') && $('keep').matches(':focus-visible');
   $('keep').disabled = true;
   $('keep').textContent = 'setting…';
   await new Promise((ok) => setTimeout(ok, 30));
@@ -726,6 +729,7 @@ $('keep').addEventListener('click', async () => {
     picture = URL.createObjectURL(blob);
     $('picture').src = $('save').href = picture;
     $('picture').alt = `A poster of your score: ${entries.map((e) => e.word).join(', ')}.`;
+    if (held && document.activeElement === document.body) $('keep').focus({ preventScroll: true });
     $('sheet').showModal();
   });
 });
@@ -770,8 +774,23 @@ function receive() {
   document.body.classList.add('sealed');
   $('gift').hidden = false;
   tools();
+  fitGift();
   say.textContent = `Someone sent you ${$('gift-count').textContent}.`;
 }
+// how far the score can scroll before the gift's heading starts to leave it
+function giftTop() {
+  return $('gift').firstElementChild.offsetTop;
+}
+// an unopened gift is drawn closer only where it would not otherwise all show
+function fitGift() {
+  document.body.classList.remove('tight');
+  if (!sealed()) return;
+  const [head, last] = [$('gift').firstElementChild, $('gift').lastElementChild].map((el) => el.getBoundingClientRect());
+  document.body.classList.toggle('tight', last.bottom - head.top > score.clientHeight + 1);
+  score.scrollTop = Math.min(score.scrollHeight, giftTop());
+}
+addEventListener('resize', fitGift);
+document.fonts.ready.then(fitGift);
 // the first time through, each letter appears only as the mouth says it
 function open_(ev) {
   unseal();
