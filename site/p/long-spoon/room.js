@@ -6,7 +6,7 @@ import { drawGuest, drawHand, roll, yourHat, theirHat } from './guest.js';
 const K = 0.5;
 export const GUEST = 0.88;
 // how large the guest's end of the table looks, for each length of spoon
-const FAR = [0.6, 0.53, 0.445, 0.375, 0.315, 0.262, 0.218, 0.178];
+const FAR = [0.6, 0.53, 0.43, 0.35, 0.29, 0.243, 0.207, 0.176];
 const at = (a, L) => { const i = clamp(Math.floor(L), 0, a.length - 2); return lerp(a[i], a[i + 1], L - i); };
 export const depthOf = (L) => (1 / Math.max(0.12, at(FAR, L)) - 1) / K;
 
@@ -64,7 +64,7 @@ export function drawRoom(c, v, st) {
   if (st.doorOpen > 0) poly(c, INK, [[dx - 60 * u, bot], [dx - 60 * u, v.far - 288 * u], [dx - 60 * u + 120 * u * st.doorOpen, v.far - 288 * u], [dx - 60 * u + 120 * u * st.doorOpen, bot]]);
   else { oval(c, C.gold, dx - 50 * u, v.far - 110 * u, 6 * u); line(c, INK, 2 * u, [[dx - 44 * u, v.far - 280 * u], [dx + 44 * u, v.far - 280 * u], [dx + 44 * u, v.far - 160 * u], [dx - 44 * u, v.far - 160 * u], [dx - 44 * u, v.far - 280 * u]]); }
   const px = cx - Math.min(255 * u, bx * 0.72);
-  line(c, INK, 7 * u, [[px - 34 * u, v.far - 262 * u], [px + 34 * u, v.far - 262 * u]]);
+  oval(c, INK, px + 3 * u, v.far - 277 * u, 6 * u);
   if (st.hatOnPeg) { c.save(); c.translate(px, v.far - 262 * u); c.rotate(0.12); c.scale(u * 0.72, u * 0.72); c.translate(0, 372); yourHat(c, {}, null); c.restore(); }
   c.restore();
 }
@@ -206,11 +206,11 @@ export function drawSpoon(c, v, b, hand, len, L, knops, load, o = {}) {
   c.textAlign = 'center'; c.textBaseline = 'middle';
   w.forEach((n, i) => {
     const kd = d - 0.2 * per;
-    if (kd < tot && i > 0) { const p = P(kd); knop(c, p.x, p.y, Math.max(0.16, v.U * p.s * 1.02), knops[i - 1]); }
+    if (kd < tot && i > 0) { const p = P(kd); knop(c, p.x, p.y, Math.max(0.16, v.U * p.s * 1.02) * (i === segs - 1 && o.fresh ? 1 + Math.sin(o.fresh * Math.PI) * 1.3 : 1), knops[i - 1]); }
     [...WORDS[i]].forEach((ch, j) => {
       const e = d + (j + 1.5) * per; if (e > tot || j > n - 1.5) return;
       const p = P(e), q = P(e + per), a = Math.atan2(q.y - p.y, q.x - p.x), step = Math.hypot(q.x - p.x, q.y - p.y), fs = hw(p.s) * 1.72; if (fs < 5) return;
-      c.save(); c.translate(p.x, p.y); c.rotate(a); c.scale(clamp(step / (fs * 0.5), 0.3, 1.9), 1); c.font = `900 ${fs}px "Londrina Solid", sans-serif`; c.fillStyle = INK; c.fillText(ch, 0, fs * 0.04); c.restore();
+      c.save(); c.translate(p.x, p.y); c.rotate(a); c.scale(clamp(step / (fs * 0.5), 0.3, 1.9), 1); c.font = `900 ${fs}px "Londrina Solid", sans-serif`; c.fillStyle = o.fresh > 0.05 && i === segs - 1 ? C.band : INK; c.fillText(ch, 0, fs * 0.04); c.restore();
     });
     d += n * per;
   });

@@ -61,12 +61,12 @@ const mood = (m, dur) => { g.mood = m; g.moodT = dur; };
 // ---------- the spoon ----------
 function grow(kind) {
   if (g.L >= FULL) return;
-  g.knops[g.L - 1] = kind; g.L++; g.shake = 1; sound.grow(g.L);
-  if (g.L > g.best) { g.best = g.L; g.bestKnops = g.knops.slice(0, g.L - 1); }
+  g.knops[g.L] = kind; g.L++; g.shake = 1; g.fresh = 1; if (g.mode === 'pull') g.mode = 'back'; sound.grow(g.L);
+  if (g.L > g.best) { g.best = g.L; g.bestKnops = g.knops.slice(0, g.L); }
   if (!g.told[g.L]) { g.told[g.L] = 1; const [who, text] = NOTCH[g.L]; say(who, text, 2.6, 1.5); if (g.L === 5) later(0.7, () => sound.crash()); }
   if (g.L === FULL) { g.phase = 'far'; g.deed = null; g.p = 0; g.mode = 'back'; g.soup = Math.max(g.soup, 5); g.hold = null; g.latch = false; say('them', 'Hello?', 2.4, 4.4); }
 }
-function shrink() { if (g.L > 0 && g.phase === 'supper') { g.L--; g.knops.length = Math.max(0, g.L - 1); sound.shrink(); if (!g.told.s) { g.told.s = 1; say('', 'Your spoon is a little shorter.', 2.4, 1.9); } } }
+function shrink() { if (g.L > 0 && g.phase === 'supper') { g.L--; g.knops.length = Math.min(g.knops.length, g.L); sound.shrink(); if (!g.told.s) { g.told.s = 1; say('', 'Your spoon is a little shorter.', 2.4, 1.9); } } }
 
 function press(what) {
   if (g.end || g.hold) { if (g.latch) release(true); return; }
@@ -117,13 +117,13 @@ function step(dt) {
   g.t += dt; g.mt += dt; g.idle += dt;
   // spring for the length of everything
   if (still.matches) { g.Lv += (aim() - g.Lv) * Math.min(1, dt * 14); }
-  else { const n = 4; for (let i = 0; i < n; i++) { g.Ls += ((aim() - g.Lv) * 70 - g.Ls * 9) * dt / n; g.Lv += g.Ls * dt / n; } }
+  else { const n = 4; for (let i = 0; i < n; i++) { g.Ls += ((aim() - g.Lv) * 70 - g.Ls * 7) * dt / n; g.Lv += g.Ls * dt / n; } }
   g.Lv = clamp(g.Lv, -0.1, 7.35);
   for (const l of g.later.filter((q) => q.at <= g.t)) { g.later.splice(g.later.indexOf(l), 1); l.fn(); }
   tickLines();
   if (g.moodT > 0 && (g.moodT -= dt) <= 0) { if (g.mood === 'startled') mood('innocent', 1.5); else g.mood = null; }
   if (g.rap && (g.rap.t += dt) > 0.42) g.rap = null;
-  g.gulp = Math.max(0, g.gulp - dt * 3); g.shake = Math.max(0, g.shake - dt * 2.4);
+  g.gulp = Math.max(0, g.gulp - dt * 3); g.fresh = Math.max(0, (g.fresh || 0) - dt * 0.9); g.shake = Math.max(0, g.shake - dt * 2.4);
   g.pops = g.pops.filter((p) => (p.t += dt) < 1.1);
   if (g.end) return endStep(dt);
 
@@ -141,8 +141,8 @@ function step(dt) {
   } else if (g.q > 0) { g.q = Math.max(0, g.q - dt * 2.2); if (!g.q) g.mode = g.load < 0.5 ? 'back' : 'rest'; }
   if (!pulling) sound.pull(false);
   // after a mouthful the spoon goes home and fills itself
-  if (g.mode === 'back') { g.p = Math.max(0, g.p - dt * (far ? 1.1 : 1.9)); if (!g.p && !g.q) { if (g.load < 0.5) { g.mode = 'dip'; g.mt = 0; } else g.mode = 'rest'; } }
-  if (g.mode === 'dip') { if (g.mt > 0.26) { if (g.load < 0.5) sound.dip(); g.load = 1; } if (g.mt > 0.5) { g.mode = 'rest'; if (g.latch) { g.hold = null; g.latch = false; } } }
+  if (g.mode === 'back') { g.p = Math.max(0, g.p - dt * (far ? 1.1 : g.load < 0.5 ? 1.9 : 2.6)); if (!g.p && !g.q) { if (g.load < 0.5) { g.mode = 'dip'; g.mt = 0; } else g.mode = 'rest'; } }
+  if (g.mode === 'dip') { if (g.mt > 0.26) { if (g.load < 0.5) sound.dip(); g.load = 1; } if (g.mt > 0.5) g.mode = 'rest'; }
   if (!far) deeds(dt, pulling && g.mode === 'pull'); else farStep(dt);
   g.ears = lerp(g.ears, g.gulp > 0 ? 1 : g.offer ? 0.8 : far && g.clonks ? -0.6 : pulling ? 0.35 : 0, 1 - Math.exp(-dt * 9));
   g.lean = lerp(g.lean, 0, 1 - Math.exp(-dt * 6));
@@ -311,7 +311,7 @@ function draw(dt) {
   R.drawYou(c, v, { ...y, part: 'coat' });
   const b = bowlAt(), len = zp + 0.32, wob = still.matches || g.mode !== 'pull' || !g.hold ? 0 : Math.sin(g.t * 11) * 0.006 * (1 + g.Lv);
   const hand = { x: HAND.x + wob, z: HAND.z };
-  R.drawSpoon(c, v, b, hand, len, clamp(g.Lv, 0, 7), g.knops, g.load, { t: g.t });
+  R.drawSpoon(c, v, b, hand, len, clamp(Math.min(g.Lv, g.end ? 7 : Math.max(g.L, 0)), 0, 7), g.knops, g.load, { t: g.t, fresh: g.fresh });
   R.drawFist(c, v, hand, g);
   R.drawYou(c, v, y);
   // the word it makes
@@ -323,7 +323,7 @@ function draw(dt) {
 function cue(v) {
   const u = v.U, k = still.matches ? 0 : (Math.sin(g.t * 3.4) + 1) / 2, x = Math.min(v.x(0.72, 0.3), v.w - 40 * u), y = v.y(0.33) + k * 7 * u;
   c.save(); c.translate(x, y); c.font = `900 ${31 * u}px "Londrina Solid", sans-serif`; c.textAlign = 'center'; c.fillStyle = C.white; c.fillText('hold', 0, 0);
-  line(c, C.white, 5.5 * u, [[0, 9 * u], [0, 33 * u]]); c.beginPath(); c.moveTo(-10 * u, 23 * u); c.lineTo(0, 34 * u); c.lineTo(10 * u, 23 * u); c.stroke(); c.restore();
+  line(c, C.white, 5.5 * u, [[0, 13 * u], [0, 36 * u]]); c.beginPath(); c.moveTo(-10 * u, 27 * u); c.lineTo(0, 38 * u); c.lineTo(10 * u, 27 * u); c.stroke(); c.restore();
 }
 function raised(v, a, gu) {
   const sh = [v.cx + 128 * gu, v.far - 62 * gu], el = [v.cx + 236 * gu, v.far - 130 * gu], wr = [a.sx + 4 * gu, a.sy + 30 * gu];
