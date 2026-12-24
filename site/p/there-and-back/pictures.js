@@ -51,6 +51,20 @@ export function boat(c) {
     c.restore();
   }
 }
+// Mast and striped sail, clear of the heads of the crew. `up` is how high there is room to go.
+export function sail(c, up) {
+  reseed(14);
+  satin(c, `M0,-4L0,${-up + 6}`, W.brown, 6);
+  const a = -92, b = -up + 16, n = 6, at = (t, y) => { const k = (y - b) / (a - b), half = 62 + 34 * k, bow = Math.sin(k * Math.PI) * 9; return -half + bow * 0.4 + (half * 2 + bow) * t; };
+  const cols = [W.red, W.buff, W.blue, W.gold, W.red, W.buff];
+  for (let i = 0; i < n; i++) {
+    const l = i / n, r = (i + 1) / n, m = (a + b) / 2, hem = (t) => a + Math.sin(t * Math.PI) * 8;
+    laid(c, `M${at(l, b)},${b}Q${at(l, m) + 7},${m} ${at(l, a)},${hem(l)}L${at(r, a)},${hem(r)}Q${at(r, m) + 7},${m} ${at(r, b)},${b}Z`, cols[i], { angle: 1.57, couch: 15, w: 2.6 });
+  }
+  satin(c, `M-70,${b - 2}L70,${b - 2}`, W.brown, 6);
+  stem(c, `M-90,${a + 1}L-112,-30M93,${a + 1}L112,-30`, W.ink, 2);
+  laid(c, `M0,${-up - 6}L30,${-up + 1}L0,${-up + 9}Z`, W.gold, { angle: 0, couch: 0, w: 2 });
+}
 // The steersman stands at the stern (left) with the oar over the side.
 export function steersman(c) {
   reseed(5);
@@ -106,10 +120,9 @@ function tree(c, x, y, a = W.sage, b = W.red) {
 // Ground: bands of laid wool, sloping into the water on the side the sea is.
 function ground(c, w, depth) {
   const bands = [[W.sage, 0], [W.gold, 26], [W.sage, 50], [W.teal, 82], [W.brown, 124]];
-  const top = (y) => `M-70,${y + 64}C-20,${y + 40} 30,${y + 6} 90,${y}C180,${y - 8} 300,${y + 6} ${w},${y}`;
+  const low = depth + 30, top = (y) => `M-${200 - y * 0.6},${low}C-${110 - y * 0.5},${low * 0.62 + y * 0.3} -40,${y + 6} 90,${y}C180,${y - 8} 300,${y + 6} ${w},${y}`;
   bands.forEach(([col, y], i) => {
-    const end = i === bands.length - 1 ? depth : bands[i + 1][1] + 70;
-    laid(c, `${top(y)}L${w},${end}L-70,${end}Z`, col, { angle: 0.03, couch: 15, edge: null });
+    laid(c, `${top(y)}L${w},${low}Z`, col, { angle: 0.03, couch: 15, edge: null });
     stem(c, top(y), W.ink, 3);
   });
 }
@@ -132,11 +145,11 @@ export function towerShore(c, w, depth) {
 }
 export function hallShore(c, w, depth) {
   reseed(63); ground(c, w, depth);
-  for (const x of [470, 548, 626]) { laid(c, `M${x},0L${x},-96L${x + 12},-96L${x + 12},0Z`, W.red, { angle: 1.57, couch: 0, w: 2.4 }); if (x < 620) stem(c, `M${x + 12},-92Q${x + 45},-134 ${x + 78},-92`, W.ink, 3.4); }
-  laid(c, 'M452,-116L664,-116L648,-168L468,-168Z', W.blue, { angle: 1.57, couch: 13 });
-  laid(c, 'M452,-116L664,-116L664,-100L452,-100Z', W.gold, { angle: 0, couch: 0 });
-  for (const x of [468, 648]) satin(c, `M${x},-168Q${x + (x > 500 ? 10 : -10)},-190 ${x + (x > 500 ? 22 : -22)},-186`, W.gold, 6);
-  tree(c, 408, 2, W.teal, W.brown);
+  for (const x of [610, 688, 766]) { laid(c, `M${x},0L${x},-96L${x + 12},-96L${x + 12},0Z`, W.red, { angle: 1.57, couch: 0, w: 2.4 }); if (x < 760) stem(c, `M${x + 12},-92Q${x + 45},-134 ${x + 78},-92`, W.ink, 3.4); }
+  laid(c, 'M592,-116L804,-116L788,-168L608,-168Z', W.blue, { angle: 1.57, couch: 13 });
+  laid(c, 'M592,-116L804,-116L804,-100L592,-100Z', W.gold, { angle: 0, couch: 0 });
+  for (const x of [608, 788]) satin(c, `M${x},-168Q${x + (x > 700 ? 10 : -10)},-190 ${x + (x > 700 ? 22 : -22)},-186`, W.gold, 6);
+  tree(c, 880, 2, W.teal, W.brown);
 }
 
 // The table for two, half round, as they had it. Cloth top at y -44.
