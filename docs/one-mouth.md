@@ -12,10 +12,11 @@ Path: `site/p/one-mouth/`.
 - Shake it while open for a slurp.
 - On a phone, put a thumb on each corner of the lips.
 - With keys (listed under "keys"): hold S, add I, A, O or U (O and U together for soup), let go. Arrows shape, R slurps, P snaps, Escape drops the mouthful or stops playback.
-- **say it back**: the sound poem. The mouth performs each mouthful at the speed you made it and the letters light as they sound.
-- **all at once**: each of the last twelve mouthfuls gets its own small mouth in its own color. They come in one after another, sing twice, then all swallow together.
+- **say it back**: the sound poem. The mouth performs each mouthful at the speed you made it, chewing once for every letter as it lights and sounds.
+- **all at once**: each of the last twelve mouthfuls gets its own small mouth in its own color. They come in one after another, the short ones coming round again until the long ones are done, then all swallow together.
 - **poster**: every mouthful set to fill one page, with a row of lip prints, one for each, in the widest shape that mouth took.
 - **send**: a link that carries your mouthfuls. Whoever opens it gets "Someone sent you 7 mouthfuls.", and the letters appear only as the mouth says them. Then they can answer with their own.
+- **swallow**: drinks the whole poem back into the mouth, last letter first, with a gulp. It does not come back.
 - Hold one vowel far too long, and watch the word run on over several lines.
 
 ## How it works

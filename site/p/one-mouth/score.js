@@ -220,7 +220,7 @@ export async function poster(entries, date) {
   const top = 420, room = printsTop - 40 - top, gap = 46;
   const sets = entries.map((e) => e.set);
   const tall = (rows) => rows.reduce((a, r) => a + (r.bottom - r.top) * r.k * (1 + .92 * (r.parts[0].lines.length - 1)), 0);
-  const set_ = (k) => justify(sets, inner, k, gap, .72);
+  const set_ = (k) => justify(sets, inner, k, gap, .5);
   let lo = .05, hi = 8;
   for (let n = 0; n < 24; n++) {
     const mid = (lo + hi) / 2;

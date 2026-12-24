@@ -3,7 +3,7 @@ import { el, glyph, ink, place } from './glyphs.js';
 import { createMouth, halfWidth } from './lips.js';
 import { COLORS, SEND_LIMIT, compose, justify, liveLetters, pack, poster, quantize, unpack, vowelAt } from './score.js';
 import * as sound from './audio.js';
-import { FRAME, V_LIMIT } from './voice.js';
+import { FRAME, V_LIMIT, chew } from './voice.js';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), score = $('score'), list = $('words'), hint = $('hint'), say = $('say');
@@ -100,6 +100,19 @@ function setLarge(svg, nodes, set, wide) {
   arrange(svg, nodes, set, row.parts[0], row);
 }
 
+// while it is being made a word keeps one size, and runs on to a new line when it must
+function setLive(svg, nodes, set, wide) {
+  const k = unit() * (wide < 600 ? 1.25 : 1.7) / 100;
+  const lines = [];
+  let from = 0;
+  for (let j = 2; j <= set.length; j++) {
+    if (place(set.slice(from, j)).width * k > wide) { lines.push(place(set.slice(from, j - 1))); from = j - 1; }
+  }
+  lines.push(place(set.slice(from)));
+  const row = { k, top: Math.min(-125, ...lines.map((l) => l.top)), bottom: Math.max(70, ...lines.map((l) => l.bottom)) };
+  arrange(svg, nodes, set, { lines, width: wide / k }, row);
+}
+
 // older mouthfuls fill their rows from edge to edge and shrink as they gather,
 // so that they all stay in view for as long as they can
 function fit() {
@@ -154,7 +167,8 @@ function unseal() {
 }
 
 function tools() {
-  const held = $('tools').contains(document.activeElement);
+  // only a keyboard user needs their focus carried over
+  const held = $('tools').contains(document.activeElement) && document.activeElement.matches(':focus-visible');
   $('tools').hidden = !entries.length || !!take || sealed();
   $('rinse').disabled = !entries.length;
   $('chorus').hidden = entries.length < 2 || show?.kind === 'say';
@@ -250,8 +264,44 @@ function light(entry, ms) {
   }
 }
 
+// every letter on the page is drunk down, the last one first
+function drink() {
+  const letters_ = entries.flatMap((e) => e.nodes).slice(-240);
+  const flying = letters_.map((n) => ({ body: n.body.cloneNode(true), m: n.body.getScreenCTM() })).reverse();
+  rinse();
+  const r = stage.getBoundingClientRect(), x = r.left + box.cx, y = r.top + box.cy;
+  const over = el('svg', { id: 'gulp', 'aria-hidden': 'true' }, document.body);
+  const gap = Math.min(45, 1300 / flying.length), still = reduced.matches;
+  flying.forEach(({ body, m }, i) => {
+    if (!m) return;
+    const fly = el('g', {}, over);
+    body.setAttribute('class', 'ink');
+    el('g', { transform: `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})` }, fly).append(body);
+    fly.style.transformOrigin = `${x}px ${y}px`;
+    const swirl = (i % 2 ? 1 : -1) * (14 + i % 5 * 4);
+    fly.animate(still ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'none' }, { transform: `rotate(${swirl}deg) scale(.6)`, offset: .55 }, { transform: 'rotate(0deg) scale(.03)' }],
+      { duration: still ? 300 : 620, delay: i * gap, easing: 'ease-in', fill: 'forwards' });
+  });
+  show = { kind: 'drink', t0: performance.now(), length: flying.length * gap + (still ? 300 : 620), over };
+  document.body.classList.add('drinking');
+  say.textContent = 'Swallowed.';
+}
+
+function swallowed(time) {
+  show.over.remove();
+  show = null;
+  document.body.classList.remove('drinking');
+  snapAt = time;
+  sound.pop(1);
+  burst(.3);
+  react = { kind: 'u', at: time };
+  target.open = 0; target.spread = rest.spread;
+}
+
 function hush() {
   if (!show) return;
+  show.over?.remove();
+  document.body.classList.remove('drinking');
   show = null;
   sound.stop();
   for (const e of entries) {
@@ -301,7 +351,10 @@ async function chorus() {
   hush();
   if (entries.length < 2) return;
   const singers = entries.slice(-12).map((entry, i) => ({ entry, offset: i * 430, cycle: Math.max(1100, entry.take.s + entry.take.v + 420), now: { ...rest } }));
-  const finale = Math.max(...singers.map((m) => m.offset + 2 * m.cycle)) + 250;
+  // short mouthfuls come round again until the longest is done
+  const once = Math.max(...singers.map((m) => m.offset + m.cycle));
+  const finale = (once < 6000 ? Math.max(...singers.map((m) => m.offset + 2 * m.cycle)) : once) + 250;
+  for (const m of singers) m.turns = Math.max(1, Math.floor((finale - m.offset) / m.cycle));
   const round = show = { kind: 'chorus', t0: Infinity, singers, finale, popped: false };
   document.body.classList.add('showing');
   art.style.display = 'none';
@@ -334,7 +387,7 @@ async function chorus() {
   const last = sound.prepare(FINAL), lead = 120, start = sound.clock() + lead / 1000;
   round.t0 = performance.now() + lead;
   singers.forEach((m, i) => {
-    for (const turn of [0, 1]) sound.play(voices[i], { at: start + (m.offset + turn * m.cycle) / 1000, pan: m.pan, level });
+    for (let turn = 0; turn < m.turns; turn++) sound.play(voices[i], { at: start + (m.offset + turn * m.cycle) / 1000, pan: m.pan, level });
     if (i < 6) sound.play(last, { at: start + finale / 1000 + i * .012, pan: m.pan, level: .5 });
   });
 }
@@ -364,9 +417,13 @@ function singRound(time, dt) {
   const done = t - show.finale;
   for (const m of show.singers) {
     const ms = t - m.offset;
-    const singing = ms >= 0 && ms < 2 * m.cycle;
-    const at = done >= 0 ? momentOf(FINAL, done) : singing ? momentOf(m.entry.take, ms % m.cycle) : { mode: 'idle', ...rest };
-    light(m.entry, ms);
+    const turn = Math.floor(ms / m.cycle), singing = ms >= 0 && turn < m.turns;
+    const at = done >= 0 ? momentOf(FINAL, done) : singing ? { ...momentOf(m.entry.take, ms % m.cycle) } : { mode: 'idle', ...rest };
+    if (moving && done < 0 && at.mode === 'vowel') at.open *= .45 + .55 * chew(ms % m.cycle - m.entry.take.s);
+    // each time round, the word is written again
+    if (singing && turn > 0 && turn !== m.turn) quiet(m.entry);
+    if (singing) m.turn = turn;
+    light(m.entry, done >= 0 ? 1e9 : singing ? ms % m.cycle : ms < 0 ? -1 : 1e9);
     const ease = moving ? Math.min(1, dt * 20) : 1;
     m.now.spread += (at.spread - m.now.spread) * ease;
     m.now.open += (at.open - m.now.open) * ease;
@@ -405,6 +462,7 @@ function frame(time) {
     stage_ = at.mode;
     sFor = at.mode === 's' ? ms / 1000 : 0;
     if (at.mode !== 'idle') { target.spread = at.spread; target.open = at.open; react = null; }
+    if (at.mode === 'vowel' && !reduced.matches) target.open *= .45 + .55 * chew(ms - e.take.s);
     light(e, ms);
     if (ms >= length && !show.popped) {
       show.popped = true;
@@ -413,6 +471,13 @@ function frame(time) {
       react = { kind: e.key, at: time };
     }
     if (ms > length + 850) nextMouthful();
+  } else if (show?.kind === 'drink') {
+    stage_ = 'vowel';
+    target.open = .62 + (reduced.matches ? 0 : .12 * Math.sin(time / 55));
+    target.spread = .55;
+    react = null;
+    sound.update('vowel', now, true);
+    if (performance.now() - show.t0 > show.length) { swallowed(time); stage_ = 'idle'; }
   } else if (show) singRound(performance.now(), dt);
   if (take) {
     if (!take.opened && now.open > OPEN_AT) { take.opened = performance.now(); take.nextAt = take.opened + 110; }
@@ -432,7 +497,7 @@ function frame(time) {
       const t = performance.now();
       const set = liveLetters((take.opened || t) - take.t0, take.frames, take.opened ? now : null, slurping(take), take.peak);
       const key = !take.opened ? 'sp' : slurping(take) ? 'slurp' : vowelAt(now.spread, now.open);
-      setLarge(take.svg, inkLetters(take.svg, set, COLORS[key]), set, measure() - 1);
+      setLive(take.svg, inkLetters(take.svg, set, COLORS[key]), set, measure() - 1);
       score.scrollTop = score.scrollHeight;
     }
   }
@@ -590,9 +655,12 @@ function rinse() {
   document.body.classList.remove('performed');
   tools();
 }
-$('rinse').addEventListener('click', () => {
-  rinse();
-  stage.focus({ preventScroll: true });
+$('rinse').addEventListener('click', (ev) => {
+  if (sealed()) return;
+  hush();
+  cancel();
+  drink();
+  if (ev.detail === 0) stage.focus({ preventScroll: true });
   history.replaceState(null, '', location.pathname + location.search);
 });
 $('recite').addEventListener('click', () => show?.kind === 'say' ? hush() : recite());
@@ -655,19 +723,19 @@ function receive() {
   say.textContent = `Someone sent you ${$('gift-count').textContent}.`;
 }
 // the first time through, each letter appears only as the mouth says it
-function open_() {
+function open_(ev) {
   unseal();
   recite();
   document.body.classList.add('fresh');
-  $('recite').focus({ preventScroll: true });
+  if (ev.detail === 0) $('recite').focus({ preventScroll: true });
 }
-$('hear').addEventListener('click', () => {
+$('hear').addEventListener('click', (ev) => {
   if (!sound.isOn()) soundLabel(sound.toggle());
-  open_();
+  open_(ev);
 });
-$('watch').addEventListener('click', () => {
+$('watch').addEventListener('click', (ev) => {
   if (sound.isOn()) soundLabel(sound.toggle());
-  open_();
+  open_(ev);
 });
 addEventListener('hashchange', receive);
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });

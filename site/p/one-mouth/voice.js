@@ -53,7 +53,8 @@ export function createVoice(sr, seed = 7) {
   const F = [0, 1, 2, 3, 4].map(() => resonator(sr));
   const airA = resonator(sr, true), airB = resonator(sr, true);
   const hissA = resonator(sr, true), hissB = resonator(sr, true), draw = resonator(sr, true), gurgle = resonator(sr, true);
-  let want = { mode: 'idle', spread: .5, open: 0, slurp: false };
+  let want = { mode: 'idle', spread: .5, open: 0, slurp: false, press: 1 };
+  let press = 1;
   let f1 = 500, f2 = 1300, f3 = 2500, gain = 1;
   let voice = 0, hiss = 0, phase = 0, period = 1, jitter = 1, shimmer = 1, vowelTime = 0, sTime = 0;
   let drift = .5, driftTo = .5, driftIn = 0, lastD = 0;
@@ -134,6 +135,7 @@ export function createVoice(sr, seed = 7) {
         voice += ((mode === 'vowel' ? 1 : 0) - voice) * glide(mode === 'vowel' ? 28 : 14);
         hiss += ((mode === 's' ? 1 : 0) - hiss) * glide(mode === 's' ? 45 : 18);
         if (closing >= 0) closing++;
+        press += ((want.press ?? 1) - press) * glide(9);
 
         if (--wobbleIn <= 0) { wobbleTo = rnd(); wobbleIn = sr * (.012 + rnd() * .03); }
         wobble += (wobbleTo - wobble) * glide(7);
@@ -161,7 +163,7 @@ export function createVoice(sr, seed = 7) {
           if (slurp) src = src * .5 + white * .2;
           for (const r of F) src = r.run(src);
           const flutter = slurp ? .25 + 1.1 * wobble * Math.abs(Math.sin(2 * Math.PI * 27 * t)) : 1;
-          x += src * voice * shut * gain * flutter * (slurp ? .3 : .18) * (.86 + .28 * drift);
+          x += src * voice * shut * gain * press * flutter * (slurp ? .3 : .18) * (.86 + .28 * drift);
           // breath that leaks round the voice, strongest while the folds are apart
           x += (airA.run(white) * .09 + airB.run(white) * .05) * voice * shut * (.45 + g);
           if (slurp) x += gurgle.run(white) * voice * shut * wobble * 1.6;
@@ -214,6 +216,12 @@ export function createVoice(sr, seed = 7) {
 // The longest a mouthful is played back for.
 export const S_LIMIT = 4000, V_LIMIT = 96;
 
+// Said back, the jaw chews once for every letter: 0.55 as a letter starts, 1 in its middle.
+export function chew(vowelMs) {
+  const phase = (((vowelMs - FRAME) / (2 * FRAME)) % 1 + 1) % 1;
+  return .55 + .45 * Math.sin(Math.PI * phase) ** .6;
+}
+
 // A mouthful {s: ms of s, v: ms of vowel, frames: [[spread, open]...], slurp, peak} as samples.
 export function renderTake(take, sr, seed = 7) {
   const sMs = Math.min(S_LIMIT, take.s), vMs = Math.min(V_LIMIT * FRAME, take.v);
@@ -228,7 +236,8 @@ export function renderTake(take, sr, seed = 7) {
     if (ms < sMs) voice.set({ mode: 's', spread, open: 0, slurp: false });
     else if (ms < end && take.frames.length) {
       const [sp, op] = take.frames[Math.min(take.frames.length - 1, Math.floor((ms - sMs) / FRAME))];
-      voice.set({ mode: 'vowel', spread: sp, open: op, slurp: take.slurp });
+      const bite = chew(ms - sMs);
+      voice.set({ mode: 'vowel', spread: sp, open: op * (.7 + .3 * bite), slurp: take.slurp, press: bite });
     } else if (!snapped) { snapped = true; voice.snap(take.peak); }
     voice.render(out, n, Math.min(out.length, n + step));
   }
