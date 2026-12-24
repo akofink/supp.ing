@@ -53,10 +53,11 @@ function tickLines() {
   const i = g.lines.findIndex((l) => l.at <= g.t);
   if (i >= 0 && (!g.line || g.t - g.line.on > Math.min(g.line.dur, 1.1))) {
     const l = g.lines.splice(i, 1)[0]; l.on = g.t; g.line = l;
-    sayEl.className = `on ${l.who}`; sayEl.firstElementChild.textContent = l.who ? `“${l.text}”` : l.text; live.textContent = l.text;
+    l.low = !!g.deed && g.deed.id === 'thread'; sayEl.className = `on ${l.who}${l.low ? ' low' : g.side && w / h < 0.85 ? ' left' : ''}`; sayEl.firstElementChild.textContent = l.who ? `“${l.text}”` : l.text; live.textContent = l.text;
     if (l.who) sound.mutter(l.text.length);
   }
-  sayEl.classList.toggle('low', !!g.deed && g.deed.id === 'thread'); sayEl.classList.toggle('left', !!g.side && w / h < 0.85);   // off the hat
+  // a line keeps the place it started in; one that is over the hat makes way when they lean in
+  if (g.line && !g.line.low && g.deed && g.deed.id === 'thread' && g.deed.state !== 'caught' && g.deed.q > 0.4 && g.t - g.line.on > 1.2) g.line.dur = 0;
   if (g.line && g.t - g.line.on > g.line.dur) { g.line = null; sayEl.className = ''; }
 }
 const later = (s, fn) => g.later.push({ at: g.t + s, fn });
@@ -341,7 +342,7 @@ function draw(dt) {
 }
 // One word until the first mouthful, and two for whoever has not yet looked up.
 function cue(v, word, to) {
-  const u = v.U, k = still.matches ? 0 : (Math.sin(g.t * 3.4) + 1) / 2, x = Math.min(v.x(0.72, 0.3), v.w - 40 * u), y = Math.max(v.y(0.33), to ? Math.min(to.y + 118 * u, v.h - 120 * u) : 0) + k * 7 * u;
+  const u = v.U, k = still.matches ? 0 : (Math.sin(g.t * 3.4) + 1) / 2, x = to && to.x < v.cx ? Math.max(v.x(-0.66, 0.2), 54 * u) : Math.min(v.x(0.72, 0.3), v.w - 40 * u), y = Math.max(to && to.x < v.cx ? v.y(0.27) + 62 * u : v.y(0.33), to ? Math.min(to.y + 118 * u, v.h - 120 * u) : 0) + k * 7 * u;
   c.save(); c.translate(x, y); c.font = `900 ${31 * u}px "Londrina Solid", sans-serif`; c.textAlign = 'center'; c.fillStyle = C.white; c.lineWidth = 7 * u; c.lineJoin = 'round'; if (to) { c.strokeStyle = INK; c.strokeText(word, 0, 0); } c.fillText(word, 0, 0);
   if (to) { c.translate(0, -11 * u); const a = Math.atan2(to.y - y, to.x - x) - Math.PI / 2; c.rotate(a); c.translate(0, Math.abs(Math.sin(a)) * 30 * u + 6 * u); }
   c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 13 * u); c.lineTo(0, 38 * u); c.moveTo(-10 * u, 27 * u); c.lineTo(0, 38 * u); c.lineTo(10 * u, 27 * u);
@@ -405,7 +406,7 @@ snd.addEventListener('click', async () => { const on = await sound.toggle(); snd
 
 function size() {
   const b = view.getBoundingClientRect(); w = b.width; h = b.height; dpr = Math.min(2, devicePixelRatio || 1); ptr.x = w / 2;
-  view.width = Math.round(w * dpr); view.height = Math.round(h * dpr); const top = getComputedStyle(sayEl); capY = parseFloat(top.top) + parseFloat(top.fontSize) * 1.5; cam = R.camera(w, h, g ? g.Lv : 1, capY);
+  view.width = Math.round(w * dpr); view.height = Math.round(h * dpr); const was = sayEl.className; sayEl.className = ''; const top = getComputedStyle(sayEl); capY = parseFloat(top.top) + parseFloat(top.fontSize) * 1.5; sayEl.className = was; cam = R.camera(w, h, g ? g.Lv : 1, capY);
   if (g && !endEl.hidden) drawKeepsake($('keep'), g.best + 1, g.bestKnops);
 }
 fresh(); size(); addEventListener('resize', size);
