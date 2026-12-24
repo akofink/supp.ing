@@ -49,7 +49,7 @@ html:not(.js) :is(#table, #host, .corner, #cleared, #packed) { display: none; }
 .dish {
   position: absolute;
   transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, 0px)) rotate(calc(var(--r) + var(--j, 0deg)));
-  transition: transform .55s cubic-bezier(.25, 1.5, .45, 1) var(--td, 0ms), filter .9s linear;
+  transition: transform .55s cubic-bezier(.25, 1.5, .45, 1) var(--td, 0ms);
 }
 .dish svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
 /* Weight: a soft dark under everything that has any, deepest where it lies on something else. */
@@ -58,7 +58,7 @@ html:not(.js) :is(#table, #host, .corner, #cleared, #packed) { display: none; }
   position: absolute;
   inset: -4%;
   background: radial-gradient(closest-side, rgb(24 3 2 / .72) 55%, rgb(24 3 2 / 0));
-  transform: translate(5%, 8%);
+  transform: translate(var(--sx, 5%), var(--sy, 8%));
 }
 /* A dish drops, strikes, rocks on its rim and settles, while its shadow comes up to meet it. */
 .dish.lands svg { animation: land .72s var(--d) both; }
@@ -76,8 +76,28 @@ html:not(.js) :is(#table, #host, .corner, #cleared, #packed) { display: none; }
   0% { opacity: 0; transform: translate(26%, 46%) scale(.8); }
   36% { opacity: 1; transform: translate(4%, 6%) scale(1.04); }
   52% { transform: translate(7%, 11%) scale(1); }
-  100% { opacity: 1; transform: translate(5%, 8%); }
+  100% { opacity: 1; transform: translate(var(--sx, 5%), var(--sy, 8%)); }
 }
+/* Cold: each course lays one thin dark sheet over everything already there. */
+.veil { position: absolute; inset: 0; background: rgb(34 6 4 / .075); animation: chill .9s linear both; }
+.veil.deep { background: rgb(52 8 22 / .34); }
+.crowded .veil { animation: none; }
+.crowded .dish:not(.ladle) { transition: none; }
+.crowded .dish::before { animation: none !important; }
+@keyframes chill { from { opacity: 0; } }
+/* The first course is ladled: the plate fills from the middle while the ladle passes over. */
+.dish.fills::before { display: none; }
+.dish.fills svg { animation: fill 1s ease-out .45s both; }
+@keyframes fill { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+.dish.ladle { animation: ladle 1.7s ease-in-out both; }
+@keyframes ladle {
+  0% { opacity: 0; transform: translate(10%, -90%) rotate(14deg); }
+  18% { opacity: 1; }
+  34%, 66% { transform: translate(-50%, -50%) rotate(-12deg); }
+  84% { opacity: 1; }
+  100% { opacity: 0; transform: translate(10%, -90%) rotate(14deg); }
+}
+.stepped .ladle { display: none; }
 /* What spills keeps creeping after the dish has stopped. */
 .dish.seeps.lands svg { animation: seep 2.6s cubic-bezier(.15, .7, .3, 1) var(--d) both; }
 @keyframes seep {
@@ -172,7 +192,7 @@ button {
   font-weight: calc(650 + var(--k) * 250);
   font-variation-settings: 'SOFT' calc(var(--k) * 100), 'WONK' 1;
   box-shadow: 6px 8px 0 rgb(29 5 3 / .4);
-  margin-left: calc(var(--shove, 0) * 1px);
+  margin-left: calc(var(--shove, 0) * 17px);
   transform: rotate(calc(var(--tilt, 0) * 1deg)) translateY(calc(var(--nudge, 0) * -1px));
 }
 #enough {
@@ -198,7 +218,7 @@ button {
 
 /* the house is empty: one door left, and it is wide */
 .last #more { display: none; }
-.last #enough { height: 96px; width: min(100%, 22rem); font-size: 2.6rem; background: #fffdf6; color: var(--dark); border-color: var(--dark); }
+.last #enough { height: 96px; width: 18rem; font-size: 2.4rem; background: #fffdf6; color: var(--dark); border-color: var(--dark); }
 .last .speech { max-width: min(100%, 52rem); }
 .last .ask { font-size: min(13vw, 14vh); text-wrap: balance; line-height: .96; }
 
@@ -263,8 +283,12 @@ html.is-cleared { transition: none; }
 button.leave { border: 0; font-family: var(--plain); cursor: pointer; }
 #wash { margin-top: .9rem; min-height: 56px; padding: 0 1.4rem; background: var(--butter); color: var(--dark); font-size: 1.25rem; font-weight: 700; box-shadow: 5px 7px 0 rgb(29 5 3 / .35); }
 #cleared .setting .dish { transition: left .7s ease-in-out, top .7s ease-in-out, width .7s ease-in-out, height .7s ease-in-out; }
-.sink { position: absolute; left: 2%; right: -2%; bottom: -5%; }
-.sink svg { display: block; width: 100%; height: auto; }
+.sink { position: absolute; left: 0; width: 42%; bottom: -4%; }
+.sink.suds { z-index: 4; pointer-events: none; }
+.sink svg, .towel svg { display: block; width: 100%; height: 100%; }
+.towel { position: absolute; transform: translate(-50%, -50%); }
+.towel.wiping { z-index: 30; }
+#cleared .setting .wet { z-index: 2; }
 .setting .came svg { animation: land .72s .5s both; }
 
 /* the bag */
@@ -290,6 +314,7 @@ button.leave { border: 0; font-family: var(--plain); cursor: pointer; }
 
 /* narrow and tall */
 @media (max-aspect-ratio: 9/10) {
+  #more { margin-left: calc(var(--shove, 0) * 4px); }
   .speech { padding-top: 34px; }
   .note { margin-bottom: .8rem; font-size: .9rem; }
   .line { font-size: calc(1.1rem + var(--k) * .75rem); }
@@ -299,7 +324,7 @@ button.leave { border: 0; font-family: var(--plain); cursor: pointer; }
   #more { flex: 1 1 0; min-width: 0; padding: 0; font-size: min(calc(1.5rem + var(--k) * 1.9rem), 11vw); min-height: calc(68px + var(--k) * 66px); }
   #enough { width: 9.75rem; font-size: 1.15rem; padding: 0 .5rem; }
   .last .ask { font-size: min(15vw, 9vh); }
-  .last #enough { width: 100%; }
+  .last #enough { width: 11.25rem; font-size: 1.8rem; }
   #cleared, #packed { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; grid-template-areas: 'words' 'setting' 'quiet'; gap: 1vh; padding: 3vh 16px 16px; }
   #cleared h2, #packed h2 { font-size: 3rem; margin-bottom: .5rem; }
   #wash { margin-top: .5rem; min-height: 48px; font-size: 1.1rem; }

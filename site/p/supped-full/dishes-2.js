@@ -232,10 +232,13 @@
       return s + line('M-84 -28A88 88 0 0 1 -36 -80', '#fff', 6);
     },
 
-    ownPlate: () => `${shade(92)}<rect x="-98" y="-90" width="196" height="180" rx="8" fill="#fffdf6" ${ink()}/>${line('M-90 -82H90V82H-90Z', BLUE, 3)}<g transform="scale(.68)">${china(94, 94, 'rings')}${circle(0, 0, 62, '#f3ecdc', ink(1.2))}${line('M-44 -22A50 50 0 0 1 -12 -48', '#fff', 5)}</g><g transform="translate(-78 0) scale(.72)">${fork()}</g><g transform="translate(78 0) scale(.72)">${spoon()}</g>`,
+    // Seen from above, held by its long handle.
+    ladle: () => `${line('M14 -8L92 -86q10 -8 6 8', INK, 15)}${line('M14 -8L92 -86q10 -8 6 8', '#d9dde0', 9)}${circle(0, 4, 34, '#d9dde0', ink())}${circle(0, 4, 25, '#eda92c', ink(1.4))}${line('M-16 -4q8 -10 20 -10', '#fff6cf', 4)}`,
+
+    ownPlate: (alone) => `${shade(92)}<rect x="-98" y="-90" width="196" height="180" rx="8" fill="#fffdf6" ${ink()}/>${line('M-90 -82H90V82H-90Z', BLUE, 3)}<g transform="scale(.68)">${china(94, 94, 'rings')}${circle(0, 0, 62, '#f3ecdc', ink(1.2))}${line('M-44 -22A50 50 0 0 1 -12 -48', '#fff', 5)}</g><g transform="translate(-78 0) scale(.72)">${fork()}</g>${alone === true ? '' : `<g transform="translate(78 0) scale(.72)">${spoon()}</g>`}`,
 
     // The same place, once the host has sat down to it.
-    sitting: () => draw.ownPlate() + `<g transform="scale(.68)">${circle(0, 0, 60, '#eda92c', ink())}${circle(-20, -12, 9, '#e4641d', ink(1.4))}${circle(18, 16, 9, '#e4641d', ink(1.4))}${line('M-28 22q12 -8 22 2M6 -26q10 8 22 2', '#ffe08a', 4)}${sprig(16, -12, 30, 0.6)}<g transform="translate(-4 22) rotate(34) scale(.8)">${spoon()}</g></g>`,
+    sitting: () => draw.ownPlate(true) + `<g transform="scale(.68)">${circle(0, 0, 60, '#eda92c', ink())}${circle(-20, -12, 9, '#e4641d', ink(1.4))}${circle(18, 16, 9, '#e4641d', ink(1.4))}${line('M-28 22q12 -8 22 2M6 -26q10 8 22 2', '#ffe08a', 4)}${sprig(16, -12, 30, 0.6)}<g transform="translate(-4 22) rotate(34) scale(.8)">${spoon()}</g></g>`,
 
     tureen: () => {
       let s = shade(86, 86, 14, 22) + circle(5, 9, 81, '#c9c0ab', ink());
@@ -387,7 +390,7 @@
     });
     s += line('M-52 -30L-14 -44L2 -20M20 36L48 18L60 30M-40 38L-22 22', '#fff', 3) + path(shape, 'none', ink());
     const word = tapes[pick % tapes.length];
-    return s + `<g transform="rotate(${n(rand() * 30 - 15)})">${path('M-62 -17L60 -20L64 -8L58 2L65 14L60 20L-60 18L-65 8L-58 -2L-64 -10Z', '#f1dfae', ink(1.6))}<text y="9" text-anchor="middle" font-family="Fraunces, serif" font-style="italic" font-weight="700" font-size="${word.length > 8 ? 23 : 28}" fill="#21305f">${word}</text></g>`;
+    return s + `<g transform="rotate(${n(rand() * 30 - 15)})">${path('M-62 -17L60 -20L64 -8L58 2L65 14L60 20L-60 18L-65 8L-58 -2L-64 -10Z', '#f1dfae', ink(1.6))}<text y="9" text-anchor="middle" font-family="Fraunces, serif" font-style="italic" font-weight="700" font-size="${word.length > 8 ? 23 : 28}" ${word.length > 6 ? 'textLength="102" lengthAdjust="spacingAndGlyphs"' : ''} fill="#21305f">${word}</text></g>`;
   };
 
   // Warmed up once too often: a skin, then a black corner, still smoking.
@@ -421,14 +424,15 @@
 
   // Each piece slides out from the point of impact and stays where it stops.
   const fly = (x, y, inner) => `<g class="fly" style="--x:${n(-x)}px;--y:${n(-y)}px">${inner}</g>`;
+  // Liquid lies flat: no shadow and no outline, only its color and the light on it.
   const spill = (color, seed) => {
     const rand = rng(seed);
-    let s = blob(0, 0, 66, 0.42, '#1d0503', seed, 'opacity=".22"') + blob(-3, -3, 56, 0.42, color, seed, `stroke="${INK}" stroke-width="1.2" stroke-opacity=".5"`);
-    s += blob((rand() - 0.5) * 50, (rand() - 0.5) * 50, 22, 0.4, color, seed + 1) + line('M-34 -16Q-24 -34 -4 -38', '#fff', 4, 'opacity=".5"');
+    let s = blob(-3, -3, 56, 0.42, color, seed, 'opacity=".82"');
+    s += blob((rand() - 0.5) * 50, (rand() - 0.5) * 50, 22, 0.4, color, seed + 1, 'opacity=".9"') + line('M-34 -16Q-24 -34 -4 -38', '#fff', 4, 'opacity=".65"') + circle(14, -30, 3, '#fff', 'opacity=".65"');
     for (let i = 0; i < 9; i++) {
       const a = rand() * Math.PI * 2, r = 66 + rand() * 32;
       const x = Math.cos(a) * r, y = Math.sin(a) * r;
-      s += fly(x, y, circle(x, y, 2.5 + rand() * 6, color, `stroke="${INK}" stroke-width=".9" stroke-opacity=".5"`));
+      s += fly(x, y, circle(x, y, 2.5 + rand() * 6, color, 'opacity=".85"'));
     }
     return s;
   };
@@ -442,7 +446,7 @@
   };
   // A glass that did not survive the elbow room.
   const tipped = (color, seed) =>
-    `<g transform="translate(20 8)">${spill(color, seed)}</g><g transform="translate(-44 -20) rotate(24)">${path('M-44 -20L30 -28Q44 0 30 28L-44 20Q-52 0 -44 -20Z', '#cfe8ee', `opacity=".7" ${ink()}`)}${oval(31, 0, 11, 28, '#e8f4f7', ink(1.8))}${oval(31, 0, 6, 20, color)}${line('M-34 -13L18 -18', '#fff', 5)}</g>`;
+    `<g transform="translate(34 14) scale(.7)">${spill(color, seed)}</g><g transform="translate(-44 -20) rotate(24)">${path('M-44 -20L30 -28Q44 0 30 28L-44 20Q-52 0 -44 -20Z', '#cfe8ee', `opacity=".7" ${ink()}`)}${oval(31, 0, 11, 28, '#e8f4f7', ink(1.8))}${oval(31, 0, 6, 20, color)}${line('M-34 -13L18 -18', '#fff', 5)}</g>`;
 
   const kinds = { half, foil: true, burnt: ['soup', 'mash', 'casserole', 'sausages', 'pie', 'dumplings'], wrong };
   const has = (name, kind) => (kind === 'foil' ? name in half : kind === 'burnt' ? kinds.burnt.includes(name) : name in kinds[kind]);

@@ -130,6 +130,7 @@
     course(i, course, lands) {
       if (!ctx) return;
       if (i === 0 || i === 4 || i === 8 || i === 11) play('chair', 0);
+      if (i === 0) { play('ladle', .45); return; }
       for (let n = 0; n < Math.min(1 + i, 7); n++) play('china', lands - .2 + n * some(.04, .09), .35 + Math.random() * .4);
       play('thud', lands, .5 + Math.min(i, 9) * .07);
       play('china', lands + .01, 1);

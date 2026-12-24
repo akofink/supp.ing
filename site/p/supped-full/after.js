@@ -45,7 +45,7 @@
     <rect x="-74" y="-74" width="148" height="148" rx="${round ? 74 : 22}" fill="none" stroke="${CHINA}" stroke-width="3" opacity=".6"/>
     ${line('M-62 -44Q-56 -62 -36 -66', '#fff', 7)}
     <g transform="rotate(-7)">${path('M-76 -22L74 -25L79 -10L72 2L80 20L74 26L-74 24L-80 10L-72 -2L-79 -14Z', '#f1dfae', ink(1.6))}
-    <text y="11" text-anchor="middle" font-family="Fraunces, serif" font-style="italic" font-weight="700" font-size="${word.length > 7 ? 29 : 36}" fill="#21305f">${word}</text></g></svg>`;
+    <text y="11" text-anchor="middle" font-family="Fraunces, serif" font-style="italic" font-weight="700" font-size="${word.length > 7 ? 29 : 36}" ${word.length > 6 ? 'textLength="128" lengthAdjust="spacingAndGlyphs"' : ''} fill="#21305f">${word}</text></g></svg>`;
 
   function open(had) {
     const list = goods.slice(0, Math.min(had, goods.length));
@@ -83,15 +83,21 @@
     'I never learned how to have someone over without feeding them.',
     'This is all right, though. Isn’t it.',
   ];
+  // Cloth and flowers are not washing.
+  const stays = ['napkin', 'flowers', 'ownPlate'];
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let batches = null; // what is still to be washed, a press at a time
   let step = 0;
-  let steps = 0;
-  let share = 1;
+  let racked = 0;
+  let towel = null;
 
   function offer(had) {
     const wash = $('wash');
     wash.hidden = had === 0;
     wash.textContent = 'Stay and wash up';
+    batches = null;
     step = 0;
+    racked = 0;
   }
 
   // Washed things keep their own shapes.
@@ -100,61 +106,101 @@
     const name = spec.split(':')[0];
     if (name === 'sausages') return `<g transform="rotate(38)">${path('M70 -14L150 -10Q162 0 150 10L70 14Z', '#2c2a2b', ink())}</g>${circle(0, 0, 84, '#565253', ink())}${circle(0, 0, 70, '#2a2728')}${line('M-56 -30A64 64 0 0 1 -18 -62', '#a7a1a4', 5)}`;
     if (name === 'casserole') return `<rect x="-86" y="-66" width="172" height="132" rx="30" fill="#2b8a93" ${ink(4)}/><rect x="-68" y="-48" width="136" height="96" rx="20" fill="${CHINA}" ${ink(2)}/>`;
-    if (name === 'napkin' || name === 'spoon' || name === 'finished') return svg(name === 'finished' ? 'emptyBowl' : name).replace(/^<svg[^>]*>|<\/svg>$/g, '');
-    return `${circle(5, 8, 94, '#1d0503', 'opacity=".3"')}${circle(0, 0, 94, CHINA, ink(4))}${circle(0, 0, 70, 'none', 'stroke="#21459b" stroke-width="9"')}${circle(0, 0, 54, 'none', `stroke="${INK}" stroke-width="2" opacity=".4"`)}`;
+    if (name === 'finished') return svg('emptyBowl').replace(/^<svg[^>]*>|<\/svg>$/g, '');
+    return `${circle(0, 0, 94, CHINA, ink(4))}${circle(0, 0, 70, 'none', 'stroke="#21459b" stroke-width="9"')}${circle(0, 0, 54, 'none', `stroke="${INK}" stroke-width="2" opacity=".4"`)}`;
   };
+  const drawn = (inner) => `<svg viewBox="-100 -100 200 200" aria-hidden="true">${inner}</svg>`;
   const cup = () => `<svg viewBox="-100 -100 200 200" aria-hidden="true">${circle(7, 10, 92, '#1d0503', 'opacity=".3"')}${circle(0, 0, 92, CHINA, ink(3))}${circle(0, 0, 76, 'none', `${rim} stroke-width="7"`)}<rect x="40" y="-14" width="52" height="28" rx="14" fill="${CHINA}" ${ink(3)}/>${circle(0, 0, 52, CHINA, ink(3))}${circle(0, 0, 40, '#e8e0cc')}</svg>`;
-  const basin = `<svg viewBox="0 0 400 110" aria-hidden="true">
+  const basin = `<svg viewBox="0 0 310 110" aria-hidden="true">
     <rect x="10" y="14" width="300" height="92" rx="40" fill="#1d0503" opacity=".35"/>
-    <rect x="4" y="4" width="300" height="92" rx="40" fill="#c3cad0" ${ink(3)}/><rect x="18" y="16" width="272" height="68" rx="30" fill="#5fa8c8" ${ink(2)}/>
-    ${[[48, 34, 16], [70, 26, 10], [78, 44, 12], [236, 64, 18], [262, 52, 11], [214, 70, 9], [150, 28, 7]].map(([x, y, r]) => circle(x, y, r, '#f4fbff', ink(1))).join('')}
-    <g transform="rotate(9 350 56)">${path('M318 14H384V98H318Z', '#f4efe2', ink(3))}${line('M332 14V98M370 14V98', '#c0392b', 6)}</g></svg>`;
+    <rect x="4" y="4" width="300" height="92" rx="40" fill="#c3cad0" ${ink(3)}/><rect x="18" y="16" width="272" height="68" rx="30" fill="#5fa8c8" ${ink(2)}/></svg>`;
+  // Suds float above whatever is in the water.
+  const suds = `<svg viewBox="0 0 310 110" aria-hidden="true">${[[46, 66, 17], [70, 78, 11], [96, 74, 7], [236, 70, 19], [262, 56, 11], [210, 80, 9], [256, 30, 7], [56, 34, 8]].map(([x, y, r]) => circle(x, y, r, '#f4fbff', ink(1))).join('')}</svg>`;
+  const cloth = `<svg viewBox="-60 -80 120 160" aria-hidden="true"><rect x="-44" y="-62" width="96" height="134" fill="#1d0503" opacity=".3"/>${path('M-50 -70H46V64H-50Z', '#f4efe2', ink(3))}${line('M-30 -70V64M26 -70V64', '#c0392b', 8)}</svg>`;
 
-  $('wash').addEventListener('click', () => {
-    const setting = $('setting');
-    const dirty = [...setting.querySelectorAll('.dish:not(.washed)')];
-    if (!step) {
-      steps = Math.min(talk.length, dirty.length);
-      share = Math.ceil(dirty.length / steps);
-      steps = Math.ceil(dirty.length / share);
-      document.documentElement.classList.add('is-washing');
-      const sink = document.createElement('div');
-      sink.className = 'sink';
-      sink.innerHTML = basin;
-      setting.prepend(sink);
+  function piece(setting, cls, html, box) {
+    const el = document.createElement('div');
+    el.className = cls;
+    el.innerHTML = html;
+    Object.assign(el.style, box);
+    setting.append(el);
+    return el;
+  }
+
+  // Positions on the square of cloth, in percent: [across, down, size].
+  const IN_WATER = [20, 90, 19];
+  const ON_TOWEL = [52, 89, 19];
+  const onRack = (n) => [70 + (n % 4) * 7.5, 93 - Math.floor(n / 4) * 6, 15];
+  const box = ([x, y, s]) => ({ left: `${x}%`, top: `${y}%`, width: `${s}%`, height: `${s}%` });
+
+  function begin(setting) {
+    const all = [...setting.querySelectorAll('.dish')];
+    // Make room below for the sink.
+    all.forEach((el) => { el.style.top = `${parseFloat(el.style.top) * .74}%`; });
+    const dirty = all.filter((el) => !stays.includes(el.dataset.spec.split(':')[0])).reverse();
+    const share = Math.max(1, Math.ceil(dirty.length / (talk.length - 1)));
+    batches = [];
+    for (let i = 0; i < dirty.length; i += share) batches.push(dirty.slice(i, i + share));
+    document.documentElement.classList.add('is-washing');
+    piece(setting, 'sink', basin, {});
+    towel = piece(setting, 'towel', cloth, box([ON_TOWEL[0], ON_TOWEL[1], 17]));
+    piece(setting, 'sink suds', suds, {});
+  }
+
+  // Off the cloth and into the water. A wrapped one is unwrapped first, and the foil is left behind.
+  function soak(el, n) {
+    const [name, kind] = el.dataset.spec.split(':');
+    if (kind === 'foil') {
+      piece($('setting'), 'dish came foil', drawn(path('M-52 -8L-30 -46L6 -34L38 -52L56 -10L40 14L52 40L10 52L-22 36L-50 42Z', '#c3cad0', ink(4)) + line('M-30 -20L4 2L30 -26M-24 22L8 16L22 36', '#fff', 5)), { left: el.style.left, top: el.style.top, width: '9%', height: '9%' });
+      el.innerHTML = svg(`${name}:half`);
     }
-    dirty.slice(-share).forEach((el) => {
-      const n = setting.querySelectorAll('.washed').length;
-      el.classList.add('washed');
-      // Clean and stacked along the bottom of the cloth.
-      el.innerHTML = `<svg viewBox="-100 -100 200 200" aria-hidden="true">${clean(el.dataset.spec)}</svg>`;
-      // Stacked along the bottom, over the basin.
-      el.style.setProperty('--r', '0deg');
-      Object.assign(el.style, { left: `${12 + (n % 8) * 8.4}%`, top: `${91 - Math.floor(n / 8) * 8}%`, width: '17%', height: '17%', zIndex: String(n + 1) });
-    });
+    el.style.setProperty('--r', '0deg');
+    el.classList.add('wet');
+    Object.assign(el.style, box([IN_WATER[0] + n * 6, IN_WATER[1] - n * 2, IN_WATER[2]]));
+  }
+
+  // Out of the water, across the towel, onto the stack.
+  function dry(el) {
+    const to = box(onRack(racked));
+    el.style.zIndex = String(10 + racked);
+    racked += 1;
+    const shine = () => { el.innerHTML = drawn(clean(el.dataset.spec)); el.classList.remove('wet'); };
+    if (still.matches || !el.animate) {
+      shine();
+      Object.assign(el.style, to);
+      return;
+    }
+    const from = { left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height };
+    Object.assign(el.style, to);
+    el.animate([from, { ...box(ON_TOWEL), offset: .3 }, { ...box(ON_TOWEL), offset: .7 }, to], { duration: 1100, easing: 'ease-in-out' });
+    towel.animate([{ transform: 'translate(-50%, -50%) rotate(0deg)' }, { transform: 'translate(-70%, -56%) rotate(-14deg)' }, { transform: 'translate(-30%, -44%) rotate(12deg)' }, { transform: 'translate(-50%, -50%) rotate(0deg)' }], { delay: 300, duration: 460 });
+    // While it is under the towel it comes clean.
+    towel.classList.add('wiping');
+    setTimeout(() => { shine(); towel.classList.remove('wiping'); }, 700);
+  }
+
+  let busy = 0;
+  $('wash').addEventListener('click', () => {
+    const now = performance.now();
+    if (now - busy < 500) return; // one plate at a time
+    busy = now;
+    const setting = $('setting');
+    const first = !batches;
+    if (first) begin(setting);
+    else batches[step - 1].forEach(dry);
+    const done = !first && step === batches.length;
+    if (!done) batches[step]?.forEach(soak);
     window.Sound.washed();
-    const done = step === steps - 1;
-    $('said').textContent = done ? 'Oh. So you can just come over.' : talk[step];
+    $('said').textContent = done ? 'Oh. So you can just come over.' : talk[Math.min(step, talk.length - 1)];
     $('verdict').textContent = done ? 'No supper required.' : '';
     $('verdict').hidden = !done;
     $('wash').textContent = 'Dry the next one';
     step += 1;
-    if (done) {
-      const flowers = document.createElement('div');
-      flowers.className = 'dish came';
-      Object.assign(flowers.style, { left: '50%', top: '42%', width: '30%', height: '30%' });
-      flowers.style.setProperty('--r', '0deg');
-      flowers.innerHTML = svg('flowers');
-      setting.append(flowers);
-      [28, 72].forEach((x, i) => {
-        const el = document.createElement('div');
-        el.className = 'dish came';
-        Object.assign(el.style, { left: `${x}%`, top: '44%', width: '24%', height: '24%' });
-        el.style.setProperty('--r', `${i ? -24 : 204}deg`);
-        el.innerHTML = cup();
-        setting.append(el);
-      });
-      setting.setAttribute('aria-label', 'A clean cloth, the washing stacked by the basin, the flowers, and two empty cups.');
+    if (done || !batches.length) {
+      piece(setting, 'dish came', svg('flowers'), box([50, 36, 28])).style.setProperty('--r', '0deg');
+      [28, 72].forEach((x, i) => piece(setting, 'dish came', cup(), box([x, 38, 22])).style.setProperty('--r', `${i ? -24 : 204}deg`));
+      setting.querySelectorAll('.foil, [data-spec="flowers"]').forEach((el) => el.remove());
+      setting.setAttribute('aria-label', 'A clean cloth, the dry washing stacked by the sink, the flowers, and two empty cups.');
       $('wash').hidden = true;
       $('again').focus({ preventScroll: true });
     }

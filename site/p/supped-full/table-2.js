@@ -1,4 +1,5 @@
-// The host. Nothing here happens unless the visitor asks for it: there are no timers that serve.
+// The host. Nothing is served unless the visitor asks for it. The one timer only lets the host
+// fill a silence with words; it never serves.
 (() => {
   const root = document.documentElement;
   const $ = (id) => document.getElementById(id);
@@ -24,6 +25,16 @@
     { dish: 'trifle', name: 'a trifle', line: 'Take the clock. Take my good glasses. After all I made.', d: [.42, .48, .68], p: [.42, .76, .76], cloth: '#4e1026', spill: '#f6c33f', rolls: true, ask: 'Had enough of me?' },
     { dish: 'ownPlate', name: 'the host’s own plate, empty', line: 'That’s everything. There’s nothing left in the house.', d: [.73, .55, .56], p: [.5, .62, .72], cloth: '#400d22', ask: 'Now what do I do with my hands?' },
   ];
+  // What the host does with a pause, by number of courses served.
+  const pauses = {
+    2: { line: 'You’re letting it go cold.' },
+    3: { line: 'Are they not good? You can say. I’ll cry, but you can say.' },
+    4: { line: 'I’ll wait. I’m very good at waiting.' },
+    5: { line: '…Was it the oregano? It was the oregano.' },
+    6: { line: 'I’ll just move it a bit closer to you.', closer: true },
+    7: { line: 'You’ve gone quiet. I’ll talk. I can talk all night.' },
+    8: { line: 'Don’t look at the door. Look at the pie.', closer: true },
+  };
   // Second helpings and clutter that arrive with each course.
   const extras = [0, 0, 0, 0, 1, 2, 3, 4, 6, 8, 11, 0];
   const sundries = ['scraped', 'gravy', 'milk', 'pickles', 'scraped', 'glass', 'spoon', 'crumbs', 'stain'];
@@ -32,12 +43,17 @@
   const flat = ['spoon', 'fork', 'crumbs', 'stain', 'strew', 'peas', 'spill', 'tipped', 'napkin'];
   // From this course on, nothing is served that has been seen before.
   const DEEP = 6;
+  const PAUSE = 7000;
+  let waiting = 0;
+  let latest = null; // the course dish most recently set down
   // When a course hits the cloth, in milliseconds after the press.
   const IMPACT = 460;
   // What has been on this table tonight: "soup:half", "keys", "spill:eda92c:12".
   const used = new Map(); // spec -> how many times
   let scraps = 0;
   const key = (spec) => (/^(spill|tipped|peas|strew):?/.test(spec) ? spec : spec.split(':').slice(0, 2).join(':'));
+  // What the host names on the eleventh course, set down where it can be seen: [wide], [tall].
+  const SAVED = [['clock', [.87, .3, .3], [.24, .6, .38]], ['spectacles', [.86, .72, .3], [.75, .64, .38]]];
   // How long the table is after each course, in screens.
   const leaves = [1, 1.12, 1.28, 1.45, 1.65, 1.9, 2.15, 2.45, 2.75, 3.1, 3.5, 3.5];
 
@@ -59,7 +75,7 @@
 
   // What is left on the table, after `had` courses.
   function aftermath(had) {
-    const scene = [[had === courses.length ? 'sitting' : 'ownPlate', .5, .17, .34, 180]];
+    const scene = [[had === courses.length ? 'sitting' : 'ownPlate', .5, .17, .34, 0]];
     if (had <= 2) scene.push(['flowers', .15, .4, .19, 0], ['tureen', .68, .48, .36, -14]);
     if (had === 2) scene.push(['bread:half', .3, .55, .3, 10]);
     if (had > 2) {
@@ -86,7 +102,7 @@
     const el = document.createElement('div');
     const kind = thing.name.split(':')[0];
     const liquid = kind === 'spill' || kind === 'tipped';
-    el.className = ['dish', flat.includes(kind) ? '' : 'heavy', liquid ? 'seeps' : '', lands && !still.matches ? 'lands' : ''].filter(Boolean).join(' ');
+    el.className = ['dish', flat.includes(kind) ? '' : 'heavy', liquid ? 'seeps' : '', lands && !still.matches ? (thing.fills ? 'fills' : 'lands') : ''].filter(Boolean).join(' ');
     el.dataset.spec = key(thing.name);
     el.style.setProperty('--d', `${delay}ms`);
     el.innerHTML = svg(thing.name, thing.steam && !still.matches);
@@ -94,7 +110,8 @@
     if (thing.course !== undefined) el.dataset.course = thing.course;
     thing.el = el;
     position(thing);
-    table.append(el);
+    if (kind === 'spill') table.prepend(el);
+    else table.append(el);
   }
 
   const unit = () => Math.min(innerWidth, screenH());
@@ -112,6 +129,9 @@
     thing.el.style.setProperty('--dx', `${((thing.dx || 0) * unit()).toFixed(1)}px`);
     thing.el.style.setProperty('--dy', `${((thing.dy || 0) * unit()).toFixed(1)}px`);
     thing.el.style.setProperty('--j', `${(thing.j || 0).toFixed(1)}deg`);
+    const turn = (-((thing.r || 0) + (thing.j || 0)) * Math.PI) / 180;
+    thing.el.style.setProperty('--sx', `${(5 * Math.cos(turn) - 8 * Math.sin(turn)).toFixed(1)}%`);
+    thing.el.style.setProperty('--sy', `${(5 * Math.sin(turn) + 8 * Math.cos(turn)).toFixed(1)}%`);
   }
 
   // A heavy arrival shoulders its neighbors aside, and they stay where they end up.
@@ -150,12 +170,38 @@
     );
   }
 
+  // Only words, and sometimes a dish nudged nearer. Once for each course.
+  function linger() {
+    clearTimeout(waiting);
+    const pause = pauses[served];
+    if (!pause) return;
+    const at = served;
+    waiting = setTimeout(() => {
+      if (at !== served || root.classList.contains('is-cleared')) return;
+      if (document.hidden) { linger(); return; }
+      lineEl.textContent = pause.line;
+      fitLine();
+      status.textContent = pause.line;
+      if (pause.closer && latest) {
+        // Toward the visitor: down the screen, and a little toward the middle.
+        const [x] = spot(latest);
+        latest.dx = (latest.dx || 0) + (x > .5 ? -.07 : .07);
+        latest.dy = (latest.dy || 0) + .06;
+        latest.el.style.setProperty('--td', '0ms');
+        nudged(latest);
+      }
+    }, PAUSE);
+  }
+
   function setTable() {
+    clearTimeout(waiting);
+    latest = null;
     served = 0;
     lastServed = 0;
     things = [];
     used.clear();
     scraps = 0;
+    SAVED.forEach(([name]) => used.set(name, 1));
     table.getAnimations?.().forEach((a) => a.cancel());
     table.textContent = '';
     delete table.dataset.h;
@@ -215,10 +261,12 @@
 
     if (!stepped) table.style.height = `${leaves[i] * h}px`;
 
+    // The soup goes into the plate that is already there, which stays until it has been filled.
+    let bowl = null;
     if (i === 0) {
-      const bowl = things.find((t) => t.name === 'emptyBowl');
-      bowl.el.remove();
+      bowl = things.find((t) => t.name === 'emptyBowl');
       things.splice(things.indexOf(bowl), 1);
+      if (stepped) bowl.el.remove();
     }
 
     // Second helpings go down first, so the new course sits on top of them.
@@ -255,7 +303,7 @@
     // Very wide screens get bigger places rather than more of them, so the house does not run out.
     const cell = Math.max(unit() * .3, innerWidth / 5.3);
     const swell = Math.min(1.35, cell / (unit() * .3));
-    const add = (name, x, y, s) => fresh.push({ name, x, y: y - from, s: swell * (little.includes(name) ? s * .65 : s), r: house.includes(name) || cupboard.includes(name) ? Math.round(rand() * 70 - 35) : Math.round(rand() * 360), from });
+    const add = (name, x, y, s) => fresh.push({ name, x, y: y - from, s: swell * (little.includes(name) ? s * .65 : s), r: flat.includes(name.split(':')[0]) ? Math.round(rand() * 360) : Math.round(rand() * 70 - 35), from });
 
     // The new leaf of the table is never left bare.
     const before = i ? leaves[i - 1] : 1;
@@ -284,6 +332,7 @@
     const lean = rand() * 6.28;
     if (c.spill) fresh.push(beside(`spill:${c.spill.slice(1)}:${served * 13}`, lean, .48, .62));
     if (c.tips) fresh.push({ ...beside(`tipped:${c.tips.slice(1)}:${served * 29}`, lean + 2.4, .66, .5), r: Math.round(rand() * 60 - 30) });
+    if (i === 0) main.fills = true;
     fresh.push(main);
     if (c.rolls) fresh.push(beside(`peas:${served * 41}`, lean + 3.6, .42, .8));
     // Later on the table closes in from the left, behind the words.
@@ -304,26 +353,45 @@
       above.forEach((t) => fresh.splice(fresh.indexOf(t), 1));
       fresh.push(...above);
     }
+    if (i === 10) SAVED.forEach(([name, wide, narrow], n) => fresh.push({ name, d: wide, p: narrow, r: n ? 8 : -6, from }));
     // Steam belongs to the latest hot thing only.
     table.querySelectorAll('.steam').forEach((el) => el.remove());
     const old = things.slice();
-    // The food goes cold. When there is nothing left, only the host's own place stays bright.
     fresh.forEach((thing) => { thing.course = last && thing !== main ? served - 1 : served; });
+    // What was already there goes cold: one veil over all of it, and the new course on top.
+    if (i) {
+      const veil = document.createElement('div');
+      veil.className = last ? 'veil deep' : 'veil';
+      table.append(veil);
+    }
+    // Once the cloth is crowded, every moving thing makes the machine redraw the pile under it, so
+    // only the course and a few things around it move; the rest are simply there.
+    const crowded = i >= 5;
+    table.classList.toggle('crowded', crowded);
     fresh.forEach((thing, n) => {
       things.push(thing);
+      // Nothing that starts below the screen drops in; it is simply already there.
+      const seen = thing.fills || thing === main || ((thing.d || thing.y < 1.04) && (!crowded || n >= fresh.length - 4));
       // The course itself comes last and lands hardest.
-      place(thing, true, thing === main || thing.name.startsWith('peas') ? 200 : thing.name.startsWith('spill') || thing.name.startsWith('tipped') ? IMPACT - 80 : Math.max(0, 200 - (fresh.length - 1 - n) * 35));
+      place(thing, seen, thing === main || thing.name.startsWith('peas') ? 200 : thing.name.startsWith('spill') || thing.name.startsWith('tipped') ? IMPACT - 80 : Math.max(0, 200 - (fresh.length - 1 - n) * 35));
     });
     // Let the styles settle first, so the neighbors slide rather than jump.
     void table.offsetWidth;
-    shove(main, old, rand);
-    if (!stepped) thud(Math.min(1, i / 9));
+    if (!bowl) {
+      shove(main, old, rand);
+      if (!stepped && !crowded) thud(Math.min(1, i / 5));
+    }
 
-    things.forEach((thing) => {
-      const age = served - (thing.course || 0);
-      // The things from the house stay a little warmer than the food, so they can still be made out.
-      thing.el.style.filter = !age ? '' : last ? (house.includes(thing.name) ? 'brightness(.8) sepia(.35)' : 'brightness(.56) sepia(.6) hue-rotate(-32deg) saturate(1.7)') : `brightness(${Math.max(.7, 1 - age * .05)}) saturate(${Math.max(.6, 1 - age * .07)})`;
-    });
+    latest = main;
+    if (bowl && !stepped) {
+      const ladle = document.createElement('div');
+      ladle.className = 'dish ladle';
+      ladle.innerHTML = svg('ladle');
+      Object.assign(ladle.style, { left: main.el.style.left, top: main.el.style.top, width: main.el.style.width, height: main.el.style.height });
+      table.append(ladle);
+      ladle.addEventListener('animationend', (e) => { if (e.target === ladle) ladle.remove(); });
+      main.el.querySelector('svg').addEventListener('animationend', () => bowl.el.remove(), { once: true });
+    }
 
     scale(Math.min(1, i / 10));
     root.style.setProperty('--cloth', c.cloth);
@@ -332,7 +400,7 @@
     more.style.setProperty('--tilt', last ? 0 : ((rand() - .5) * Math.min(i, 8)).toFixed(1));
     more.style.setProperty('--nudge', Math.round(rand() * i * 3));
     // Shoved along, always away from Enough.
-    more.style.setProperty('--shove', last ? 0 : Math.round((i % 2 ? .35 + rand() * .25 : .75 + rand() * .25) * Math.min(i, 9) * (tall() ? 4 : 17)));
+    more.style.setProperty('--shove', last ? 0 : ((i % 2 ? .35 + rand() * .25 : .75 + rand() * .25) * Math.min(i, 9)).toFixed(2));
 
     lineEl.textContent = c.line;
     ask.textContent = c.ask || 'Had enough?';
@@ -340,18 +408,21 @@
     more.textContent = 'More';
     enoughLabel.textContent = 'Enough';
     note.hidden = true;
-    count.textContent = stepped ? `Page ${served} of ${courses.length}` : '';
+    // The table has grown past the screen, and nothing else would say so.
+    count.textContent = stepped ? `Page ${served} of ${courses.length}` : served >= 4 && !last ? 'The table goes on below ↓' : '';
     const also = i < 8 ? '' : i < 9 ? ' Also things from the back of the cupboard.' : ' Also things from around the house.';
     window.Sound.course(i, c, stepped ? .1 : IMPACT / 1000);
     status.textContent = `Served: ${c.name}.${also} ${c.line} ${ask.textContent}`;
     // Do not move focus onto Enough: a held or repeated key must not decide for the visitor.
     if (last) ask.focus({ preventScroll: true });
+    linger();
   }
 
   // Honored at once: no animation, no reply from the host.
   function stop() {
     if (root.classList.contains('is-cleared') || root.classList.contains('is-packed')) return;
     window.Sound.hush();
+    clearTimeout(waiting);
     table.getAnimations?.().forEach((a) => a.cancel());
     const had = served;
     things = [];
