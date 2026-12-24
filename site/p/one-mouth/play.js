@@ -55,6 +55,7 @@ const drops = [];
 const entries = [];
 let react = null, stain = 0;
 let show = null;              // the score being said back
+let swallowedScore = null;    // kept until the next mouthful, in case it was a mistake
 
 const unit = () => clamp(score.clientWidth * .043, 27, 56);
 const slurping = (t) => t.slurp || t.turns >= 4;
@@ -168,6 +169,7 @@ function unseal() {
 }
 
 function tools() {
+  $('undo').hidden = !swallowedScore || !!entries.length || !!take || !!show;
   // only a keyboard user needs their focus carried over
   const held = $('tools').contains(document.activeElement) && document.activeElement.matches(':focus-visible');
   $('tools').hidden = !entries.length || !!take || sealed();
@@ -190,6 +192,7 @@ function offerSound() {
 function begin() {
   if (take) return;
   offerSound();
+  swallowedScore = null;
   react = null;
   stain = 0;
   const parts = figure();
@@ -278,6 +281,7 @@ function light(entry, ms) {
 function drink() {
   const letters_ = entries.flatMap((e) => e.nodes).slice(-240);
   const flying = letters_.map((n) => ({ body: n.body.cloneNode(true), m: n.body.getScreenCTM() })).reverse();
+  swallowedScore = entries.slice();
   rinse();
   const r = stage.getBoundingClientRect(), x = r.left + box.cx, y = r.top + box.cy;
   const over = el('svg', { id: 'gulp', 'aria-hidden': 'true' }, document.body);
@@ -306,6 +310,7 @@ function swallowed(time) {
   burst(.3);
   react = { kind: 'u', at: time };
   target.open = 0; target.spread = rest.spread;
+  tools();
 }
 
 function hush() {
@@ -691,6 +696,17 @@ $('rinse').addEventListener('click', (ev) => {
   if (ev.detail === 0) stage.focus({ preventScroll: true });
   history.replaceState(null, '', location.pathname + location.search);
 });
+$('undo').addEventListener('click', (ev) => {
+  const back = swallowedScore;
+  if (!back) return;
+  swallowedScore = null;
+  hush();
+  for (const e of back) enter(e);
+  fit();
+  tools();
+  say.textContent = 'Back again.';
+  if (ev.detail === 0) $('recite').focus({ preventScroll: true });
+});
 $('recite').addEventListener('click', () => show?.kind === 'say' ? hush() : recite());
 $('chorus').addEventListener('click', () => show?.kind === 'chorus' ? hush() : chorus());
 
@@ -747,6 +763,7 @@ function receive() {
   const takes = unpack(/^#m=(.*)$/.exec(location.hash)?.[1]);
   if (!takes.length) return;
   for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  swallowedScore = null;
   rinse();
   for (const t of takes) enter({ ...newEntry(t), theirs: true });
   $('gift-count').textContent = takes.length === 1 ? 'a mouthful' : `${takes.length} mouthfuls`;

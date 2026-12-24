@@ -8,15 +8,15 @@ Path: `site/p/one-mouth/`.
 
 - Turn **sound on** first, then make a few mouthfuls. The s is air drawn past the teeth, the vowel is a buzzing voice whose resonances move with the lips, and the p shuts, holds its breath and peels open wetly.
 - Press the lips and wait: the spoon comes in and the soup is drawn up, one s for each moment.
-- Pull down to open, sideways to shape. Narrow and barely open is soup, wide is sip, wider still is sap, far down is sop, in between is sup.
+- Pull straight down for sup. Sideways one way widens to sip (or sap, further down), the other way purses to soup; all the way down is sop.
 - Shake it while open for a slurp.
 - On a phone, put a thumb on each corner of the lips.
 - With keys (listed under "keys"): hold S, add I, A, O or U (O and U together for soup), let go. Arrows shape, R slurps, P snaps, Escape drops the mouthful or stops playback.
 - **say it back**: the sound poem. The mouth performs each mouthful at the speed you made it, chewing once for every letter as it lights and sounds.
 - **all at once**: each of the last twelve mouthfuls gets its own small mouth in its own color. They come in one after another, the short ones coming round again until the long ones are done, then all swallow together.
 - **poster**: every mouthful set to fill one page, with a row of lip prints, one for each, in the widest shape that mouth took.
-- **send**: a link that carries your mouthfuls. Whoever opens it gets "Someone sent you 7 mouthfuls.", and the letters appear only as the mouth says them. Then they can answer with their own.
-- **swallow**: drinks the whole poem back into the mouth, last letter first, with a gulp. It does not come back.
+- **send**: a link that carries your mouthfuls. Whoever opens it gets "Someone sent you 7 mouthfuls.", and the letters appear only as the mouth says them. Then they can answer with their own, and their link carries only those.
+- **swallow**: drinks the whole poem back into the mouth, last letter first, with a gulp. **bring it back up** undoes it until you start the next mouthful.
 - Hold one vowel far too long, and watch the word run on over several lines.
 
 ## How it works
@@ -37,8 +37,10 @@ Path: `site/p/one-mouth/`.
 - Nobody has listened to the sound yet. It was rendered and measured: the five vowels' first two resonances land within a few percent of their targets, the s sits mostly between 3 and 10 kHz about 10 dB under the vowels, the lips are silent before the release, and nothing clips. Whether it sounds like a mouth is for ears to judge.
 - Not tried on a real touch screen, a real phone, Safari, Firefox or with a screen reader. Two-thumb input is tested with synthetic touch only.
 - The vowel is read from two numbers (jaw and spread), so it is a cartoon of phonetics, not a model of it.
-- The score lives only until the page is closed, unless you send yourself the link. A link opened in the same tab replaces the score there.
+- A link opened in the same tab replaces the score there.
 - On a phone a wide-open mouth covers part of the big s and p.
+- The soup still climbs from the spoon over the lower lip to the teeth, as no liquid would.
+- A score you have not sent is lost on reload; nothing is stored on the device.
 
 ## Sources checked
 
