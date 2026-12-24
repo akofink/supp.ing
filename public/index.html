@@ -46,10 +46,27 @@
 
   .cap { position: absolute; left: 50%; top: calc(296 * var(--u)); translate: -50% 0; white-space: nowrap; font: 600 max(11px, calc(8.4 * var(--u)))/1.2 "Avenir Next", Avenir, "Century Gothic", Futura, "Segoe UI", "Helvetica Neue", Arial, sans-serif; letter-spacing: .16em; text-indent: .16em; text-transform: uppercase; }
 
+  /* The opening: the old page for a moment, then four letters are served, one at a time. */
+  .g-mouth { --at: .8s; } .g-sop { --at: 1.1s; } .g-full { --at: 1.4s; } .g-light { --at: 1.7s; }
+  a.g .body:not(.v, .lay), .g-light .spot { animation: unserved var(--at); }
+  a.g .ink { animation: land .36s var(--at) cubic-bezier(.3, 1.4, .5, 1); }
+  .cap, .pool, .lay.kept, .flame { animation: notyet var(--at); }
+  .shd { animation: notyet 1.7s; }
+  .l-was { animation: was 2.1s; }
+  .l-rest { animation: wait 2.1s; }
+  body:has(.g:is(:hover, :focus-visible, :active, .held)) .l-was { animation: none; }
+  @keyframes unserved { from, to { fill: transparent; stroke: var(--ink); stroke-width: 3px; paint-order: normal; } }
+  @keyframes notyet { from, to { opacity: 0; } }
+  @keyframes land { from { transform: translateY(calc(-9 * var(--u))); } }
+  @keyframes was { from, to { visibility: visible; } }
+  @keyframes wait { from, to { visibility: hidden; } }
+  /* While one letter has the floor, the others hold still. */
+  body:has(a.g:is(:hover, :focus-visible, :active, .held)) a.g:not(:hover, :focus-visible, :active, .held) :is(.mouth, .v, .dip, .stain, .lay.more) { animation: none; }
+
   /* i: Last Light. Its shadow follows the clock. After dark the dot is a flame. */
   .g-light .shd { opacity: 1; }
   body:has(.g-light:is(:hover, :focus-visible, :active, .held)) .shd { opacity: 1; }
-  .flame { display: none; fill: var(--dot); transform-origin: 14px -13px; animation: flick 1.3s ease-in-out infinite alternate; }
+  .flame { display: none; fill: var(--dot); transform-origin: 14px -13px; animation: flick 1.3s ease-in-out infinite alternate, notyet var(--at); }
   .night .flame { display: block; }
   .night .g-light .spot { display: none; }
   .night .shd { opacity: 1; }
@@ -57,13 +74,13 @@
   @keyframes flick { 0% { transform: scale(1, 1) skewX(0deg); } 35% { transform: scale(.93, 1.07) skewX(-4deg); } 70% { transform: scale(1.04, .95) skewX(3deg); } 100% { transform: scale(.97, 1.03) skewX(-1deg); } }
 
   /* u: One Mouth. It tries the other vowels. */
-  .mouth { transform-origin: 48px 100px; animation: chew-rest 24s linear -2s infinite; }
+  .mouth { transform-origin: 48px 100px; animation: chew-rest 24s linear 1s infinite; }
   .mouth .body, .mouth .tit { fill: var(--lips, var(--ink)); }
   .v { opacity: 0; }
-  .vu { opacity: 1; animation: u-rest 24s linear -2s infinite; }
-  .vi { animation: i-rest 24s linear -2s infinite; }
-  .vo { animation: o-rest 24s linear -2s infinite; }
-  .va { animation: a-rest 24s linear -2s infinite; }
+  .vu { opacity: 1; animation: u-rest 24s linear 1s infinite, unserved var(--at); }
+  .vi { animation: i-rest 24s linear 1s infinite; }
+  .vo { animation: o-rest 24s linear 1s infinite; }
+  .va { animation: a-rest 24s linear 1s infinite; }
   @keyframes u-rest { 0%, 18% { opacity: 1; } 18.01%, 23% { opacity: 0; } 23.01%, 50% { opacity: 1; } 50.01%, 55% { opacity: 0; } 55.01%, 82% { opacity: 1; } 82.01%, 87% { opacity: 0; } 87.01%, 100% { opacity: 1; } }
   @keyframes i-rest { 0%, 18% { opacity: 0; } 18.01%, 23% { opacity: 1; } 23.01%, 100% { opacity: 0; } }
   @keyframes o-rest { 0%, 50% { opacity: 0; } 50.01%, 55% { opacity: 1; } 55.01%, 100% { opacity: 0; } }
@@ -92,7 +109,7 @@
   .g-sop .cap { left: 14%; }
   .stain, .pool { fill: var(--wine); }
   .dip { animation: dip-rest 15s ease-in-out infinite; }
-  .stain { transform: translateY(118px); animation: wick-rest 15s ease-in-out infinite; }
+  .stain { transform: translateY(118px); animation: wick-rest 15s ease-in-out infinite, notyet var(--at); }
   @keyframes dip-rest { 0%, 58% { transform: none; } 63%, 72% { transform: translateY(30px); } 77%, 100% { transform: none; } }
   @keyframes wick-rest { 0%, 61% { transform: translateY(118px); } 72%, 88% { transform: translateY(66px); } 100% { transform: translateY(118px); } }
   .g-sop:is(:hover, :focus-visible, :active, .held) .dip { animation: dip-act 3.8s ease-in-out infinite; }
@@ -144,7 +161,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .mouth, .v, .dip, .stain, .flame, .lays, .lay.more, .nope .ink, .g-dot.nope .ink { animation: none !important; }
+    .mouth, .v, .dip, .stain, .flame, .lays, .lay.more, .nope .ink, .g-dot.nope .ink, a.g .body, .g-light .spot, a.g .ink, .cap, .pool, .lay.kept, .shd, .l-was, .l-rest { animation: none !important; }
     .lay { transition: none; }
     .g-mouth:is(:hover, :focus-visible, :active, .held) .vu { opacity: 0; }
     .g-mouth:is(:hover, :focus-visible, :active, .held) .vo { opacity: 1; }
@@ -248,6 +265,7 @@
 
   <p class="line">
     <span class="l l-rest">Half served.</span>
+    <span class="l l-was" aria-hidden="true">Not served yet.</span>
     <span class="l l-no" id="no">Not served yet.</span>
     <span class="l l-dot" id="dot">That is the dot.</span>
     <span class="l l-light" id="t-light"><b>Last Light.</b> <i>Legible at six.</i></span>
