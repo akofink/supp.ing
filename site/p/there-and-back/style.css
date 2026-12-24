@@ -33,8 +33,12 @@ footer { position: fixed; z-index: 3; inset: auto 0 0; height: var(--foot); disp
 /* The back: bare linen, seen from behind. */
 #back { background: var(--linen); }
 .page { max-width: 38rem; margin: 0 auto; padding: 4.5rem 1.25rem 4rem; }
-.js #back { position: fixed; z-index: 2; inset: 0; overflow: auto; -webkit-overflow-scrolling: touch; background: #c9b68d var(--weave, none); animation: turn .5s ease-out; transform-origin: 50% 50%; }
+.js #back { position: fixed; z-index: 2; inset: var(--top) 0 var(--foot); overflow: auto; overscroll-behavior: contain; background: #c9b68d; animation: turn .5s ease-out; transform-origin: 50% 50%; }
 @keyframes turn { from { transform: perspective(1600px) rotateY(80deg); opacity: .4; } }
+#wrong { width: 100%; height: clamp(150px, 38vh, 340px); }
+.js .page { padding-top: 1.25rem; }
+.turned nav, .turned footer { background: #bda87b; }
+.turned nav { border-bottom: 2px solid var(--ink); } .turned footer { border-top: 2px solid var(--ink); }
 html:not(.js) nav, html:not(.js) footer { position: static; height: auto; padding: 10px; }
 html:not(.js) .page { padding-top: 1.5rem; }
 .page h2 { font-size: clamp(1.75rem, 6vw, 2.5rem); line-height: 1.1; font-weight: 600; margin: 0 0 1rem; outline: none; text-wrap: balance; }

@@ -498,10 +498,29 @@ function hintWave() { const k = (now % 2.6) / 2.6; if (k < 0.45) water.step(0, [
 $('again').addEventListener('click', crossAgain);
 $('start').addEventListener('click', () => { run++; waits = []; busy.clear(); $('after').hidden = true; riseTo = rise = 0; begin(); seaBtn.focus({ preventScroll: true }); });
 $('sound').addEventListener('click', (e) => { const on = sound.toggle(); e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.textContent = on ? 'Sound: on' : 'Sound: off'; });
+// The wrong side of whatever is on the front: the same picture the other way round, paler, with its knots and ends hanging.
+function wrongSide() {
+  const el = $('wrong'), w = el.clientWidth, h = el.clientHeight; if (!w) return;
+  if (!back.style.backgroundImage) back.style.backgroundImage = `url(${linen(220, 1).toDataURL()})`;
+  el.width = Math.round(w * dpr); el.height = Math.round(h * dpr);
+  const c = el.getContext('2d'), k = Math.max(w / W, h / (H - top - foot)); c.scale(dpr, dpr); reseed(17);
+  const sy = Math.max(top, Math.min(H - foot - h / k, seaY - rise - h / k * 0.62));
+  c.save(); c.translate(w, 0); c.scale(-1, 1); c.globalAlpha = 0.62; c.drawImage(view, ((W - w / k) / 2) * res, sy * res, (w / k) * res, (h / k) * res, 0, 0, w, h); c.restore();
+  const wools = [WOOL.red, WOOL.blue, WOOL.gold, WOOL.teal, WOOL.sage, WOOL.ink], n = Math.round(w / 34);
+  c.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const x = (i + rnd()) * (w / n), y = h * (0.3 + rnd() * 0.6), l = 18 + rnd() * 52, q = (rnd() - 0.5) * 46, col = wools[Math.floor(rnd() * 6)];
+    const go = () => { c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + q, y + l * 0.3, x - q * 0.8, y + l * 0.7, x + q * 0.5, y + l); c.stroke(); };
+    c.save(); c.translate(1.5, 2.5); c.strokeStyle = 'rgba(48,30,16,.35)'; c.lineWidth = 3; go(); c.restore();
+    c.strokeStyle = tint(col, -0.12); c.lineWidth = 2.8; go(); c.strokeStyle = tint(col, 0.3, 0.6); c.lineWidth = 0.9; go();
+    c.fillStyle = tint(col, -0.3); c.beginPath(); c.arc(x, y, 3.6, 0, 7); c.fill(); c.fillStyle = tint(col, 0.05); c.beginPath(); c.arc(x - 0.8, y - 0.8, 2.3, 0, 7); c.fill();
+  }
+  const f = c.createLinearGradient(0, h * 0.72, 0, h); f.addColorStop(0, 'rgba(201,182,141,0)'); f.addColorStop(1, 'rgba(201,182,141,.95)'); c.globalCompositeOperation = 'destination-out'; f.addColorStop(1, '#000'); c.fillStyle = f; c.fillRect(0, h * 0.72, w, h * 0.28);
+}
 const turn = $('turn'), back = $('back');
 function flip(to) {
   document.body.classList.toggle('turned', to); back.hidden = !to; turn.setAttribute('aria-expanded', to); turn.textContent = to ? 'The front' : 'The back'; $('cloth').inert = to;
-  if (to) { back.scrollTop = 0; $('backhead').focus({ preventScroll: true }); } else { hands.clear(); turn.focus({ preventScroll: true }); }
+  if (to) { wrongSide(); back.scrollTop = 0; $('backhead').focus({ preventScroll: true }); } else { hands.clear(); turn.focus({ preventScroll: true }); }
 }
 turn.addEventListener('click', () => flip(back.hidden));
 $('turn2').addEventListener('click', () => flip(true));

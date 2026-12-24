@@ -1,5 +1,5 @@
 // Two alphabets drawn as strokes, so that they can be sewn.
-import { satin, stem, path, lineLength } from './thread.js';
+import { satin, stem, path, lineLength, tint } from './thread.js';
 
 // The cargo. x-height 52, baseline 0, strokes 14 wide. [width, path]
 export const LOW = {
@@ -65,7 +65,8 @@ export function inscribe(c, text, x, y, size, woolOf) {
   let i = 0;
   for (const ch of text.toUpperCase()) {
     const g = CAP[ch] ?? CAP['.'];
-    if (g[1]) stem(c, g[1], woolOf(i++), 3.1);
+    if (ch === '.' || ch === ':') for (const y of ch === '.' ? [-2] : [-3, -13]) { c.fillStyle = tint(woolOf(i), -0.3); c.beginPath(); c.arc(2.6, y, 2.5, 0, 7); c.fill(); c.fillStyle = tint(woolOf(i), 0.08); c.beginPath(); c.arc(2.3, y - 0.3, 1.7, 0, 7); c.fill(); }
+    else if (g[1]) stem(c, g[1], woolOf(i++), 3.1);
     c.translate(g[0] + SP, 0);
   }
   c.restore();
