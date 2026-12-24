@@ -569,9 +569,11 @@ function readHands() {
   const half = list_.length > 1
     ? Math.abs(list_[0].x - list_[1].x) / 2
     : Math.abs(list_[0].x - r.left - box.cx);
-  target.spread = clamp((half / box.k - 50) / 270);
+  // two thumbs hold the corners; one finger shapes from wherever it landed, outward for wider
+  const one = list_[0], side = one.x0 - r.left < box.cx - 8 ? -1 : 1;
+  target.spread = list_.length > 1 ? clamp((half / box.k - 50) / 270) : clamp(.5 + side * (one.x - one.x0) / (box.k * 230));
   const pull = list_.reduce((a, p) => a + Math.abs(p.y - p.y0), 0) / list_.length;
-  target.open = clamp((pull - 6) / clamp(box.h * .3, 110, 190));
+  target.open = clamp((pull - 6) / (clamp(box.h * .3, 110, 190) * 1.5));
 }
 
 stage.addEventListener('pointerdown', (e) => {
@@ -580,7 +582,7 @@ stage.addEventListener('pointerdown', (e) => {
   if (sealed()) { nudge(); return; }
   hush();
   stage.setPointerCapture(e.pointerId);
-  if (hands.size < 2) hands.set(e.pointerId, { x: e.clientX, y: e.clientY, y0: e.clientY });
+  if (hands.size < 2) hands.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
   begin();
   readHands();
 });

@@ -11,6 +11,7 @@ const VOWELS = [
   { at: [.30, .85], f: [720, 1060, 2500], gain: .8 },    // sop
   { at: [.08, .34], f: [320, 870, 2250], gain: 1.15 },   // soup
   { at: [.50, .36], f: [620, 1200, 2500], gain: .9 },    // sup
+  { at: [.50, .70], f: [640, 1190, 2450], gain: .9 },    // still sup, further down
 ];
 
 export function formantsAt(spread, open) {
