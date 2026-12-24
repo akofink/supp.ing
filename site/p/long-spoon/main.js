@@ -4,6 +4,7 @@ import { C, INK, cut, clamp, lerp, ease, fill, oval, line, limb, TAU } from './i
 import { drawGuest, face, drawHand } from './guest.js';
 import * as R from './room.js';
 import { drawStep, drawKeepsake, peg } from './ends.js';
+import { drawSide } from './side.js';
 import { sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -33,7 +34,7 @@ function fresh() {
   g = {
     t: 0, L: 1, Lv: 1, Ls: 0, knops: [], best: 1, bestKnops: [], phase: 'supper', soup: POT,
     hold: null, latch: false, held: 0, p: 0, q: 0, load: 1, mode: 'rest', mt: 0, armed: true,
-    queue: ['roll', 'thread', 'glass', 'shadow', 'napkin', 'key'], deed: null, wait: 0, doubts: 0, extra: 0, asked: {},
+    queue: ['roll', 'thread', 'glass', 'shadow', 'napkin', 'key'], deed: null, wait: 0, doubts: 0, grewAt: -9, falls: [], chew: 0, wave: 0, side: null, free: 0, extra: 0, asked: {},
     f: face('polite'), mood: null, moodT: 0, items: Object.fromEntries(Object.keys(ITEMS).map((k) => [k, { ...ITEMS[k], on: true, done: false }])),
     spills: [], gulp: 0, ears: 0, lean: 0, shake: 0, pops: [], lines: [], line: null, later: [], told: {}, rap: null, rabbit: 0, threadUp: 0,
     clonks: 0, fed: 0, theirs: 0, tz: 1, tzTo: 1, offer: false, stain: false, end: null, et: 0, hatLift: 0, under: 'none', gx: 0, door: 0, parcel: false, hinted: false, idle: 0, sups: 0, slide: 0,
@@ -61,12 +62,12 @@ const mood = (m, dur) => { g.mood = m; g.moodT = dur; };
 // ---------- the spoon ----------
 function grow(kind) {
   if (g.L >= FULL) return;
-  g.knops[g.L] = kind; g.L++; g.doubts++; g.shake = 1; g.fresh = 1; if (g.mode === 'pull') g.mode = 'back'; sound.grow(g.L);
+  g.knops[g.L] = kind; g.L++; g.doubts++; g.shake = 1; g.fresh = 1; g.grewAt = g.t; if (g.mode === 'pull') g.mode = 'back'; sound.grow(g.L);
   if (g.L > g.best) { g.best = g.L; g.bestKnops = g.knops.slice(0, g.L); }
   if (!g.told[g.L]) { g.told[g.L] = 1; const [who, text] = NOTCH[g.L]; say(who, text, 2.6, 1.5); if (g.L === 5) later(0.7, () => sound.crash()); }
-  if (g.L === FULL) { g.phase = 'far'; g.deed = null; g.p = 0; g.mode = 'back'; g.soup = Math.max(g.soup, 5); g.hold = null; g.latch = false; say('them', 'Hello?', 2.4, 4.4); }
+  if (g.L === FULL) { g.phase = 'far'; g.deed = null; g.p = 0; g.mode = 'back'; g.soup = Math.max(g.soup, 5); g.hold = null; g.latch = false; say('them', 'Hello?', 2.4, 4.4); later(4.4, () => { g.wave = 2.4; }); }
 }
-function shrink() { if (g.L > 0 && g.phase === 'supper') { g.L--; g.knops.length = Math.min(g.knops.length, g.L); sound.shrink(); if (!g.told.s) { g.told.s = 1; say('', 'Your spoon is a little shorter.', 2.4, 1.9); } } }
+function shrink() { if (g.L > 0 && g.phase === 'supper') { g.falls.push({ t: 0, kind: g.knops[g.L - 1] }); g.L--; g.knops.length = Math.min(g.knops.length, g.L); sound.shrink(); if (!g.told.s) { g.told.s = 1; say('', 'Your spoon is a little shorter.', 2.4, 1.9); } } }
 
 function press(what) {
   if (g.end || g.hold) { if (g.latch) release(true); return; }
@@ -78,8 +79,8 @@ function release(look) {
   if (!was || !look || g.end) return;
   if (was === 'me' && g.mode === 'pull') {
     const d = g.deed; spill();
-    if (d && d.state === 'go' && d.q > 0.08) catchDeed(d);
-  } else if (was === 'them' && g.q > 0.3 && g.mode === 'offer') {
+    if (d && d.state === 'go' && d.q > 0.16 && g.t - g.grewAt > 1) catchDeed(d);
+  } else if (was === 'them' && g.q > 0.3 && g.mode === 'offer' && g.t - g.grewAt > 1) {
     if (g.phase === 'supper') { mood('hurt', 1.8); hush(); say('them', 'Oh. I thought that was for me.', 2.2); grow('lips'); } else mood('hurt', 1.2);
   }
 }
@@ -100,13 +101,13 @@ function rap() {
   grow('shadow'); return true;
 }
 
-const potZ = () => cam.D - Math.min(0.62, cam.D * 0.4);
+const potZ = () => cam.D - Math.min(0.74, cam.D * 0.45);
 const HAND = { x: 0.46, z: -0.04 };
 function bowlAt() {
   const z0 = potZ(), stop = g.phase === 'far' ? 0.62 : 0.1, k = ease(g.p), zt = cam.D + 0.02;
-  let z = lerp(z0, stop, k), x = 0.02, lift = 66 + Math.sin(k * Math.PI) * 22 - k * 60;
-  if (g.mode === 'dip') lift = 66 - Math.sin(clamp(g.mt / 0.5) * Math.PI) * 52;
-  if (g.q > 0) { const j = ease(g.q); z = lerp(z0, zt, j); lift = lerp(66, 128, j); }
+  let z = lerp(z0 - 0.07, stop, k), x = 0.02, lift = 46 + Math.sin(k * Math.PI) * 30 - k * 40;
+  if (g.mode === 'dip') lift = 46 - Math.sin(clamp(g.mt / 0.5) * Math.PI) * 40;
+  if (g.q > 0) { const j = ease(g.q); z = lerp(z0 - 0.07, zt, j); lift = lerp(46, 104 * cam.G / 0.88, j); }
   if (g.rap) { const a = Math.sin(clamp(g.rap.t / 0.42) * Math.PI); z = lerp(z, g.rap.z, a); x = lerp(x, g.rap.x, a); lift = lerp(lift, g.rap.t < 0.2 ? 90 : 20, a); }
   return { x, z, lift };
 }
@@ -125,7 +126,10 @@ function step(dt) {
   if (g.rap && (g.rap.t += dt) > 0.42) g.rap = null;
   g.gulp = Math.max(0, g.gulp - dt * 3); g.fresh = Math.max(0, (g.fresh || 0) - dt * 0.9); g.shake = Math.max(0, g.shake - dt * 2.4);
   g.pops = g.pops.filter((p) => (p.t += dt) < 1.1);
+  g.chew = Math.max(0, g.chew - dt * 0.8); g.wave = Math.max(0, g.wave - dt); g.falls = g.falls.filter((q) => (q.t += dt) < 1.1);
   if (g.end) return endStep(dt);
+  if (g.side) return sideStep(dt);
+  if (g.ate) { g.hold = null; g.latch = false; }
 
   const far = g.phase === 'far', L = clamp(g.Lv, 0, 7);
   if (g.hold) g.held += dt;
@@ -135,7 +139,7 @@ function step(dt) {
     if (g.mode === 'rest') { g.mode = 'pull'; sound.pull(true); }
     g.p += dt / (far ? 3.1 : 1.45 + 0.46 * L);
     if (g.p >= 1) far ? clonk() : sup();
-  } else if (g.hold === 'them' && !g.rap && !g.offer) {
+  } else if (g.hold === 'them' && !g.rap && !g.offer && (g.p > 0 || g.mode === 'rest' || g.mode === 'offer')) {
     if (g.p > 0) { g.p = Math.max(0, g.p - dt * 1.7); if (!g.p) g.mode = 'rest'; }
     else if ((g.mode === 'rest' || g.mode === 'offer') && !(g.deed && g.deed.state !== 'go')) { g.mode = 'offer'; g.q += dt / 1.15; if (g.q >= 1) feed(); }
   } else if (g.q > 0) { g.q = Math.max(0, g.q - dt * 2.2); if (!g.q) g.mode = g.load < 0.5 ? 'back' : 'rest'; }
@@ -148,8 +152,14 @@ function step(dt) {
   g.lean = lerp(g.lean, 0, 1 - Math.exp(-dt * 6));
   if (g.t > 9 && !g.touched && !g.told.hint) { g.told.hint = 1; say('them', 'Do start. I will not look.', 3); }
 }
+// Both spoons at once, and only as far as both are held.
+function sideStep(dt) {
+  const q = g.side; if (g.hold) g.idle = 0;
+  if (q.k < 1) { if (g.hold) { q.k = Math.min(1, q.k + dt / 2.5); if (q.k === 1) { sound.sup(4); later(0.18, () => sound.sup(2)); g.hold = null; g.latch = false; } } else if (g.idle > 5 && !g.told.side) { g.told.side = 1; say('them', 'My arm is getting tired.', 3); } }
+  else if ((q.ate += dt / 2.3) >= 1) { g.side = null; g.tz = g.tzTo = 1; finish('fed'); }
+}
 function sup() {
-  g.p = 1; g.load = 0; g.soup--; g.sups++; g.gulp = 1; g.mode = 'back'; g.mt = 0; sound.sup(g.L);
+  g.p = 1; g.load = 0; g.soup--; g.sups++; g.gulp = 1; g.chew = 1; g.mode = 'back'; g.mt = 0; sound.sup(g.L);
   const n = Math.round(1 + g.L * 1.3); g.pops.push({ t: 0, s: `s${'u'.repeat(n)}p` });
   if (g.latch) { g.hold = null; g.latch = false; }
   if (g.soup <= 0) later(0.7, () => finish('rolls'));
@@ -158,12 +168,12 @@ function feed() {
   g.q = 1; g.load = 0; g.mode = 'fed'; g.hold = null; g.latch = false; g.soup--; g.stain = true; sound.munch();
   mood('joy', 2.4); hush();
   if (g.phase === 'supper') { say('them', ['Oh. That is good of you.', 'You do spoil me.', 'And for yourself?'][Math.min(2, g.fed)], 2.4); g.fed++; shrink(); if (g.soup <= 0) later(1.2, () => finish('rolls')); }
-  else { g.fed++; g.theirs = 1; say('them', g.fed === 1 ? 'Oh.' : 'You have a steady hand.', 1.7); later(still.matches ? 0.9 : 1.7, () => { if (g.end) return; g.offer = true; g.tzTo = 0.2; say('them', g.fed === 1 ? 'Now you.' : 'And you.', 6); }); }
+  else { g.fed++; g.theirs = 1; say('them', 'Oh.', 1.7); later(still.matches ? 0.9 : 1.7, () => { if (g.end) return; g.offer = true; g.tzTo = 0.2; say('them', 'Now you.', 6); }); }
 }
 function accept() {
   if (g.tz > 0.24) return;
-  g.offer = false; g.hold = null; g.latch = false; g.gulp = 1; g.lean = 1; g.ate = (g.ate || 0) + 1; sound.sup(3); g.pops.push({ t: 0, s: 'sup' }); g.tzTo = 1; g.theirLoad = 0; hush(); mood('tender', 2.5);
-  if (g.ate >= 2) later(1.3, () => finish('fed')); else say('', 'It is very good soup.', 2.4, 0.5);
+  g.offer = false; g.hold = null; g.latch = false; g.gulp = 1; g.chew = 1; g.lean = 1; g.ate = (g.ate || 0) + 1; sound.sup(3); g.pops.push({ t: 0, s: 'sup' }); g.tzTo = 1; g.theirLoad = 0; hush(); mood('tender', 2.5);
+  say('', 'It is very good soup.', 1.8, 0.5); later(still.matches ? 1.6 : 2.5, () => { g.side = { k: 0, ate: 0 }; g.zoom = 1; g.idle = 0; say('them', 'Together, then.', 3, 0.2); });
 }
 
 // ---------- what they do while you are not looking ----------
@@ -207,10 +217,10 @@ function farStep(dt) {
 
 // ---------- endings ----------
 const FIN = {
-  step: ['You are on the step with a teaspoon.', 'They gave you their hat. There are two holes in it.'],
-  alone: ['They lifted their hat to say good night.', 'From where you sat, you could not see what was under it.'],
-  rolls: ['They lifted their hat to say good night.', 'Two bread rolls. They had been meaning to offer.'],
-  fed: ['They took off their hat at the table.', 'Nobody has seen them do that. Nobody went hungry, either.'],
+  step: ['You are on the step with a teaspoon.', 'They have your hat, your key and the rest of the soup.'],
+  alone: ['They lifted their hat. It was too far to see.', 'They left you something. You cannot reach it.'],
+  rolls: ['They lifted their hat to say good night.', 'Two bread rolls. You were nearly right.'],
+  fed: ['They took off their hat at the table.', 'Horns, then. You passed them the bread.'],
 };
 function finish(id) {
   if (g.end) return;
@@ -223,11 +233,12 @@ function endStep(dt) {
   g.et += dt; const t = g.et, E = g.end;
   g.p = Math.max(0, g.p - dt * 1.5); g.q = Math.max(0, g.q - dt * 2); g.lean = lerp(g.lean, 0, dt * 5); g.ears = lerp(g.ears, E === 'fed' ? 0.7 : E === 'alone' ? -0.8 : 0.2, dt * 4);
   let last = 3.4;
+  g.free = g.free ? lerp(g.free, h - (endEl.hidden ? Math.min(300, h * 0.42) : endEl.offsetHeight), endEl.hidden ? 1 : 1 - Math.exp(-dt * 8)) : h - Math.min(300, h * 0.42);
   if (E === 'rolls') { g.hatLift = ease((t - 1.5) / 0.7); if (t > 1.5) g.under = 'rolls'; last = 3.3; if (t > 1.6 && !g.told.tada) { g.told.tada = 1; sound.tada(); } }
   if (E === 'fed') { g.tz = lerp(g.tz, 1, dt * 4); if (g.Lv < 2.5) g.theirs = 0; g.hatLift = ease((t - 1.6) / 0.8); if (t > 1.6) g.under = 'horns'; last = 4.4; if (t > 1.9 && !g.told.tada) { g.told.tada = 1; g.shake = 0.4; sound.shrink(8); } }
   if (E === 'alone') {
     g.hatLift = ease((t - 1.6) / 0.5) * (1 - ease((t - 2.9) / 0.5)); g.under = t > 1.6 && t < 3.4 ? 'horns' : 'none';
-    g.door = ease((t - 3.2) / 0.5) * (1 - ease((t - 6.1) / 0.4)); g.gx = ease((t - 3.7) / 1.9); g.parcel = t > 3.8; last = 6.8;
+    g.door = ease((t - 3.2) / 0.5) * (1 - ease((t - 6.1) / 0.4)); g.gx = ease((t - 3.7) / 1.9); g.parcel = t > 3.8; last = 9; if (t > 6.6) g.q = Math.min(0.3, g.q + dt * (2 + 0.55)); if (t > 6.6 && t < 8.2) g.q = Math.min(g.q, 0.3 * ease((t - 6.6) / 1.5));
     if (t > 6.2 && !g.told.shut) { g.told.shut = 1; sound.door(); }
   }
   if (E === 'step') last = 2.6;
@@ -237,14 +248,16 @@ function showEnd() {
   const E = g.end; seen.add(E); evenings++;
   try { localStorage.setItem('long-spoon-evenings', JSON.stringify([...seen])); } catch { /* private window */ }
   g.line = null; sayEl.className = '';
-  $('fin').textContent = FIN[E][0]; $('fin2').textContent = E === 'alone' ? `${FIN[E][1]} They left you something. You cannot reach it.` : FIN[E][1];
+  $('fin').textContent = FIN[E][0]; $('fin2').textContent = FIN[E][1];
   const n = g.best + 1, text = R.WORDS.slice(0, n).join(' ').toLowerCase();
-  $('cap').textContent = n === 8 ? 'Your spoon, at its longest. The words are Shakespeare’s, from The Comedy of Errors.' : g.L < 1 ? 'Your spoon, at its longest. It had more to say.' : 'Your spoon, at its longest. There was more to come.';
+  $('cap').textContent = n === 8 ? 'Your spoon, at its longest. The words are Shakespeare’s, from The Comedy of Errors.' : 'Your spoon, at its longest.';
   $('keep').setAttribute('aria-label', `A spoon engraved: ${text}`);
-  $('pegs').innerHTML = ['step', 'rolls', 'alone', 'fed'].map((k) => `<li>${peg(k, seen.has(k))}</li>`).join('');
-  endEl.hidden = false; drawKeepsake($('keep'), n, g.bestKnops); $('fin').focus({ preventScroll: true }); live.textContent = '';
+  $('pegs').innerHTML = ['step', 'rolls', 'alone', 'fed'].map((k) => `<li>${peg(k, seen.has(k))}</li>`).join('') + `<li aria-hidden="true">${seen.size} of 4</li>`;
+  endEl.hidden = false; againDown = false; drawKeepsake($('keep'), n, g.bestKnops); $('fin').focus({ preventScroll: true }); live.textContent = '';
 }
-$('again').addEventListener('click', () => { fresh(); if (document.activeElement === document.body || endEl.contains(document.activeElement)) $('me').focus({ preventScroll: true }); });
+// a finger that was already down when the evening ended is not asking for another
+let againDown = false; $('again').addEventListener('pointerdown', () => { againDown = true; });
+$('again').addEventListener('click', (e) => { if (e.detail && !againDown) return; fresh(); if (document.activeElement === document.body || endEl.contains(document.activeElement)) $('me').focus({ preventScroll: true }); });
 
 // ---------- drawing ----------
 let cam;
@@ -265,24 +278,26 @@ function guestFace(dt) {
 function draw(dt) {
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (g.end === 'step') { drawStep(c, w, h, g, still.matches); return; }
+  if (g.side) { drawSide(c, w, h, g.side.k, clamp(g.side.ate), still.matches ? 0.4 : g.t, g.stain); return; }
   const shake = still.matches ? 0 : g.shake * g.shake * 5;
   c.save(); c.translate(Math.sin(g.t * 71) * shake, Math.cos(g.t * 83) * shake);
   cam = R.camera(w, h, g.Lv);
   const v = cam, loom = guestFace(dt), f = { ...g.f }, d = g.deed;
   f.gape = Math.max(0, f.gape); if (g.mood === 'joy' && g.mode !== 'rest') f.dy += Math.sin(g.t * 18) * 3 * cut.w;
-  const zoomTo = g.phase !== 'far' || g.end || g.offer ? 1 : g.q > 0.04 || (g.mood === 'joy' && g.fed) ? 1 + 1.9 * (g.q > 0.04 ? ease(g.q * 1.5) : 1) : g.tryT || (g.clonks === 1 && g.theirs && g.mode === 'rest' && g.line && !g.hold) ? 1.75 : 1;
+  const zoomTo = g.end === 'alone' && g.et > 6.3 ? 2.5 : g.phase !== 'far' || g.end || g.offer ? 1 : g.q > 0.04 || (g.mood === 'joy' && g.fed) ? 1 + 1.9 * (g.q > 0.04 ? ease(g.q * 1.5) : 1) : g.tryT || (g.clonks === 1 && !g.fed && g.theirs && g.mode === 'rest' && g.line && !g.hold) ? 1.75 : 1;
   g.zoom = lerp(g.zoom || 1, zoomTo, still.matches ? 1 : 1 - Math.exp(-dt * 4.5));
-  if (g.zoom > 1.002) { const gy = v.far - 170 * v.U * v.s1 * R.GUEST; c.translate(v.cx, lerp(gy, h * 0.42, clamp((g.zoom - 1) / 1.9))); c.scale(g.zoom, g.zoom); c.translate(-v.cx, -gy); }
+  if (g.zoom > 1.002) { const gy = v.far - 170 * v.U * v.s1 * v.G; c.translate(v.cx, lerp(gy, h * 0.42, clamp((g.zoom - 1) / 1.9))); c.scale(g.zoom, g.zoom); c.translate(-v.cx, -gy); }
   const lift = g.hatLift; f.hatY -= lift * 104; f.hatTilt += lift * 0.34;
   const st = { pull: g.hold === 'me' ? g.p : 0, shadow: d && d.id === 'shadow' ? ease(d.q) : 0, doorOpen: g.door, hatOnPeg: true, under: g.under, spills: g.spills };
   R.drawRoom(c, v, st);
   if (g.gx < 1) R.drawShadow(c, v, f, st);
   if (g.rabbit) R.drawRabbit(c, v, g.rabbit);
   if (g.theirs && g.gx < 0.02) theirSpoon(v, true);
-  const gu = v.U * v.s1 * R.GUEST * (1 + loom * 0.7), gx = g.gx * (st.doorX - v.cx), hop = g.gx > 0 && g.gx < 1 ? Math.abs(Math.sin(g.gx * 22)) * 9 : 0;
+  const gu = v.U * v.s1 * v.G * (1 + loom * 0.7), gx = g.gx * (st.doorX - v.cx), hop = g.gx > 0 && g.gx < 1 ? Math.abs(Math.sin(g.gx * 22)) * 9 : 0;
   const guest = () => { if (g.gx >= 0.999) return; c.save(); c.translate(v.cx + gx, v.far - hop * gu + g.gx * 14 * gu); c.scale(gu * (1 - g.gx * 0.12), gu * (1 - g.gx * 0.12)); c.rotate(g.gx > 0 && g.gx < 1 ? Math.sin(g.gx * 44) * 0.05 : 0); drawGuest(c, f, { under: g.under, breath: Math.sin(g.t * 1.9), stain: g.stain, noChair: g.gx > 0 }); c.restore(); };
   if (g.gx > 0) { c.save(); c.translate(v.cx, v.far); c.scale(gu, gu); fill(c, INK, [[-118, 10, 1], [-124, -190], [-96, -214], [96, -214], [124, -190], [118, 10, 1]], 2, 1); c.restore(); }
   if (loom < 0.02) guest();
+  if (g.parcel) R.drawThing(c, v, 'parcel', 0, v.D - 0.02, { held: true, lift: 96, k: v.G * 1.1 });
   R.drawTable(c, v, st);
   if (loom >= 0.02) guest();
   // things on the table, far to near
@@ -290,24 +305,23 @@ function draw(dt) {
   const list = [];
   for (let i = 0; i < 9; i++) { const z = 1.5 + i * 1.25; if (z < v.D - 1.1) list.push([z, () => R.drawThing(c, v, 'candle', i % 2 ? -0.42 : 0.42, z, { t: g.t, sh: 24 })]); }
   list.push([v.D - 0.2, () => R.drawThing(c, v, 'salt', 0.72, v.D - 0.2, { sh: 14 })]);
-  list.push([zp, () => { if (g.t < 60 || g.soup > 3) R.drawSteam(c, v, zp, still.matches ? 1 : g.t, clamp(g.soup / 8)); R.drawPot(c, v, zp, clamp(g.soup / POT), still.matches ? 0 : g.t); }]);
-  if (g.parcel) list.push([zp - 0.4, () => R.drawThing(c, v, 'parcel', -0.62, zp - 0.4, { sh: 60 })]);
+  list.push([zp, () => { if (!g.parcel && g.soup > 2) R.drawSteam(c, v, zp, still.matches ? 1 : g.t, clamp(g.soup / 8)); R.drawPot(c, v, zp, clamp(g.soup / POT), still.matches ? 0 : g.t); }]);
   list.push([ITEMS.roll.z + 0.02, () => R.drawThing(c, v, 'plate', ITEMS.roll.x, ITEMS.roll.z, { sh: 56 })]);
   for (const n in g.items) { const it = g.items[n]; if (it.on) list.push([it.z, () => R.drawThing(c, v, n, it.x, it.z, { done: it.done })]); }
   // hands
   const rest = (s) => { if (g.gx > 0) return; R.drawArm(c, v, s, { x: s * 0.52, z: v.D - 0.1, pose: 0.25 }, { dx: f.dx }); };
-  const hat = lift > 0.02 && g.gx < 0.02, up = hat || g.threadUp > 0.05 || g.rabbit > 0.05;
+  const hat = lift > 0.02 && g.gx < 0.02, wave = clamp(g.wave * 3), up = hat || g.threadUp > 0.05 || g.rabbit > 0.05 || wave > 0.05;
   const hs = d && d.hand ? DEEDS[d.id].side : 0;
   if (g.gx === 0) list.push([v.D - 0.14, () => { if (hs !== -1) rest(-1); if (hs !== 1 && !up) rest(1); }]);
   if (d && d.hand) list.push([Math.min(d.hand.z, d.hand.z), () => { R.drawArm(c, v, hs, d.hand); if (d.hand.item) R.drawThing(c, v, d.hand.item, d.hand.x, d.hand.z - 0.03, { lift: d.hand.lift + 8, done: g.items[d.hand.item].done, held: true }); }]);
   list.sort((a, b) => b[0] - a[0]).forEach((q) => q[1]());
   if (up) {
-    const su = gu * 0.95, a = hat ? { sx: v.cx + (104 + lift * 26) * gu, sy: v.far - (324 + lift * 112) * gu, su } : { sx: v.cx + 178 * gu, sy: v.far - (120 + 120 * Math.max(g.threadUp, g.rabbit)) * gu, su };
+    const su = gu * 0.95, a = hat ? { sx: v.cx + (108 + lift * 4) * gu, sy: v.far - (336 + lift * 78) * gu, su } : wave ? { sx: v.cx + (170 + (still.matches ? 0 : Math.sin(g.t * 9) * 26)) * gu, sy: v.far - (90 + 230 * wave) * gu, su } : { sx: v.cx + 178 * gu, sy: v.far - (120 + 120 * Math.max(g.threadUp, g.rabbit)) * gu, su };
     raised(v, a, gu); if (!hat && g.threadUp) { c.save(); c.translate(a.sx, a.sy - 34 * gu); c.scale(gu, gu); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(24, 10, 20, 44, 0, 40); c.bezierCurveTo(-20, 36, 4, 70, 22, 84); c.lineWidth = 5; c.lineCap = 'round'; c.strokeStyle = '#12939a'; c.stroke(); c.restore(); }
   }
   if (g.theirs && g.gx < 0.02) theirSpoon(v, false);
   // you
-  const y = { ears: g.ears, gulp: Math.sin(g.gulp * Math.PI) , lean: Math.sin(g.lean * Math.PI) };
+  const y = { chew: Math.min(1, g.chew * 1.6), t: g.t, ears: g.ears, gulp: Math.sin(g.gulp * Math.PI) , lean: Math.sin(g.lean * Math.PI) };
   R.drawYou(c, v, { ...y, part: 'coat' });
   const b = bowlAt(), len = zp + 0.32, wob = still.matches || g.mode !== 'pull' || !g.hold ? 0 : Math.sin(g.t * 11) * 0.006 * (1 + g.Lv);
   const hand = { x: HAND.x + wob, z: HAND.z };
@@ -315,7 +329,9 @@ function draw(dt) {
   R.drawFist(c, v, hand, g);
   R.drawYou(c, v, y);
   // the word it makes
-  for (const p of g.pops) { const k = clamp(p.t / 1.1), s = 56 * v.U; c.save(); c.globalAlpha = 1 - Math.max(0, k - 0.6) / 0.4; c.translate(v.cx - 96 * v.U, v.h * 0.86 - ease(k) * 70 * v.U); c.rotate(-0.14); c.font = `900 ${s}px "Londrina Solid", sans-serif`; c.textAlign = 'right'; const tw = Math.min(1, (v.cx - 100 * v.U - 8) / c.measureText(p.s).width); c.scale(tw, 1); c.lineWidth = 9 * v.U; c.lineJoin = 'round'; c.strokeStyle = INK; c.strokeText(p.s, 0, 0); c.fillStyle = C.soup; c.fillText(p.s, 0, 0); c.restore(); }
+  for (const p of g.pops) { const k = clamp(p.t / 1.1), u = v.U; c.save(); c.translate(v.cx - 6 * u, v.h * 0.845 - ease(Math.min(1, k * 2)) * 34 * u); c.rotate(-0.07); c.font = `900 ${66 * u}px "Londrina Solid", sans-serif`; c.textAlign = 'center'; const s = Math.min(1, v.w * 0.86 / c.measureText(p.s).width) * (k < 0.15 ? 0.6 + k * 2.7 : k > 0.82 ? Math.max(0.02, (1 - k) / 0.18) : 1); c.scale(s, s); c.lineWidth = 12 * u; c.lineJoin = 'round'; c.strokeStyle = INK; c.strokeText(p.s, 0, 0); c.fillStyle = C.soup; c.fillText(p.s, 0, 0); c.restore(); }
+  // a doubt withdrawn drops off the spoon
+  for (const q of g.falls) { const k = q.t / 1.1, u = v.U; c.save(); c.translate(v.x(0.34, 0.3) + k * 190 * u, v.y(0.3) - Math.sin(Math.min(1, k * 1.3) * Math.PI) * 90 * u + k * k * 240 * u); c.rotate(k * 7); R.knop(c, 0, 0, u * 1.05, q.kind); c.restore(); }
   if (!g.touched && !g.end && g.t > 0.8) cue(v);
   c.restore();
 }
@@ -327,7 +343,7 @@ function cue(v) {
 }
 function raised(v, a, gu) {
   const sh = [v.cx + 128 * gu, v.far - 62 * gu], el = [v.cx + 236 * gu, v.far - 130 * gu], wr = [a.sx + 4 * gu, a.sy + 30 * gu];
-  limb(c, C.suit, sh, el, wr, 62 * gu, 44 * gu); c.save(); c.translate(a.sx, a.sy); c.rotate(-0.15); c.scale(1, -1); drawHand(c, a.su, { pose: 0.8, flip: -1 }); c.restore();
+  limb(c, C.suit, sh, el, wr, 62 * gu, 44 * gu); c.save(); c.translate(a.sx, a.sy); c.rotate(-0.15); c.scale(1, -1); drawHand(c, a.su, { pose: 0.25, flip: -1 }); c.restore();
 }
 function theirSpoon(v, behind) {
   const D = v.D, hx = -0.5, zb = g.tz, bx = g.tz < 0.6 ? lerp(0, -0.3, (g.tz - 0.2) / 0.4) : -0.3, P = (z) => { const k = (z - zb) / (D - 0.1 - zb), s = v.S(z), up = clamp(k) * 40 * v.U * v.s1 * (z > D ? 1 + (z - D) * 1.6 : 1) + (z < D ? 26 * v.U * s * Math.sin(clamp(k) * 3.1) * 0.6 : 0); return [v.x(lerp(bx, hx, k), z), v.y(z) - up, s]; };
@@ -338,7 +354,7 @@ function theirSpoon(v, behind) {
   if (behind) return;
   for (let i = 1; i < 8; i++) { const p = P(lerp(zb, D, Math.pow(i / 8, 1.3))); oval(c, C.silver, p[0], p[1], wd(p[2]) * 1.8, wd(p[2]) * 1.5); }
   const p = P(zb), q = P(zb + 0.04); R.bowl(c, p[0], p[1], Math.atan2(q[1] - p[1], q[0] - p[0]), v.U * p[2], g.theirLoad ?? 1, g.t);
-  c.save(); const hh = P(D - 0.12); c.translate(hh[0], hh[1]); drawHand(c, v.U * v.s1 * R.GUEST, { pose: 1 }); c.restore();
+  c.save(); const hh = P(D - 0.12); c.translate(hh[0], hh[1]); drawHand(c, v.U * v.s1 * v.G, { pose: 1 }); c.restore();
 }
 
 // ---------- hands on ----------
@@ -388,4 +404,4 @@ function frame(t) {
 }
 document.fonts.load('900 20px "Londrina Solid"').finally(() => requestAnimationFrame(frame));
 // for the checks: read-only view of the evening
-window.longSpoon = { get state() { return { phase: g.phase, L: g.L, soup: g.soup, sups: g.sups, end: g.end, done: !endEl.hidden, deed: g.deed && { id: g.deed.id, q: +g.deed.q.toFixed(2), state: g.deed.state }, mode: g.mode, p: +g.p.toFixed(2), clonks: g.clonks, fed: g.fed, offer: g.offer && g.tz < 0.24, line: g.line && g.line.text }; } };
+window.longSpoon = { get state() { return { phase: g.phase, L: g.L, soup: g.soup, sups: g.sups, end: g.end, done: !endEl.hidden, deed: g.deed && { id: g.deed.id, q: +g.deed.q.toFixed(2), state: g.deed.state }, mode: g.mode, p: +g.p.toFixed(2), clonks: g.clonks, fed: g.fed, offer: g.offer && g.tz < 0.24, side: g.side && +g.side.k.toFixed(2), line: g.line && g.line.text }; } };

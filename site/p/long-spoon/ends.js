@@ -1,10 +1,10 @@
 // The doorstep, the keepsake and the row of pegs.
 import { C, INK, cut, clamp, lerp, mix, ease, fill, oval, line, limb, TAU } from './ink.js';
 import { drawGuest, face, drawHand, roll } from './guest.js';
-import { drawYou, bowl, knop, WORDS, poly } from './room.js';
+import { drawYou, bowl, knop, WORDS, poly, HEAD } from './room.js';
 
 export function drawStep(c, w, h, g, still) {
-  const t = g.et, u = Math.min(w / 390, h / 800), cx = w / 2, gy = h * 0.475, wall = '#0f6f78', X = (x) => cx + x * u, Y = (y) => gy + y * u;
+  const t = g.et, free = g.free, u = Math.min(w / 390, free / 500), cx = w / 2, gy = free - 132 * u, wall = '#0f6f78', X = (x) => cx + x * u, Y = (y) => gy + y * u;
   c.fillStyle = wall; c.fillRect(0, 0, w, h);
   const br = mix(wall, INK, 0.16);
   for (let r = 0; r * 26 * u < gy; r++) for (let q = -1; q * 78 * u < w + 80; q++) if ((r * 7 + q * 3) % 4 === 0) { c.fillStyle = br; c.fillRect(q * 78 * u + (r % 2) * 39 * u, r * 26 * u, 72 * u, 20 * u); }
@@ -14,7 +14,7 @@ export function drawStep(c, w, h, g, still) {
   // the door, shut
   poly(c, INK, [[X(82), Y(0)], [X(82), Y(-262)], [X(188), Y(-262)], [X(188), Y(0)]]); poly(c, C.band, [[X(90), Y(0)], [X(90), Y(-254)], [X(180), Y(-254)], [X(180), Y(0)]]);
   for (const [a, b] of [[-236, -140], [-122, -24]]) poly(c, '#b81f49', [[X(104), Y(a)], [X(166), Y(a)], [X(166), Y(b)], [X(104), Y(b)]]);
-  oval(c, C.gold, X(102), Y(-130), 6 * u); poly(c, '#5b2a75', [[X(66), Y(16)], [X(204), Y(16)], [X(204), Y(0)], [X(66), Y(0)]]);
+  oval(c, C.gold, X(102), Y(-130), 6 * u); for (const i of [2, 1, 0]) poly(c, ['#8f3f86', '#74327a', '#5b2a6c'][i], [[X(70 - i * 26), Y(i * 15)], [X(200 + i * 16), Y(i * 15)], [X(200 + i * 16), Y(i * 15 + 18)], [X(70 - i * 26), Y(i * 15 + 18)]]);
   // the window, and who is in it
   c.save(); poly(c, C.white, [[X(-164), Y(-60)], [X(-164), Y(-344)], [X(50), Y(-344)], [X(50), Y(-60)]]);
   c.beginPath(); c.rect(X(-152), Y(-332), 190 * u, 260 * u); c.fillStyle = '#ffe14a'; c.fill(); c.clip();
@@ -38,17 +38,17 @@ export function drawStep(c, w, h, g, still) {
   oval(c, C.ear, hx, hy, 24 * u, 21 * u); for (const i of [-1, 0, 1]) line(c, '#e27b6c', 3 * u, [[hx - 14 * u, hy + i * 9 * u], [hx + 4 * u, hy + i * 9 * u]]);
   drawYou(c, v, st);
   const k = ease((t - 0.9) / 0.4);
-  if (k > 0) { c.save(); c.translate(v.cx + 3 * v.U, Y(112)); c.scale(v.U, v.U); for (const s of [-1, 1]) { c.save(); c.translate(s * 32, -186); c.scale(s, k); fill(c, C.mint, [[-9, 8, 1], [-12, -20], [-4, -48, 1], [4, -24], [16, -40, 1], [12, -12], [9, 8, 1]], 1.6, 140 + s); c.restore(); } c.restore(); }
+  if (k > 0) { c.save(); c.translate(v.cx + 3 * v.U, v.h * 0.963); c.scale(v.U * HEAD, v.U * HEAD); for (const s of [-1, 1]) { c.save(); c.translate(s * 32, -186); c.scale(s, k); fill(c, C.mint, [[-9, 8, 1], [-12, -20], [-4, -48, 1], [4, -24], [16, -40, 1], [12, -12], [9, 8, 1]], 1.6, 140 + s); c.restore(); } c.restore(); }
 }
 
 export function drawKeepsake(cv, n, knops) {
   const boxW = cv.parentElement.clientWidth, H = cv.clientHeight, sum = WORDS.slice(0, n).reduce((a, s) => a + s.length + 3.6, 0), all = WORDS.reduce((a, s) => a + s.length + 3.6, 0);
   const per = Math.max(8.4, (boxW - 100) / all), W = Math.max(boxW, Math.ceil(per * sum + 100)), d = Math.min(2, devicePixelRatio || 1);
   cv.style.width = `${W}px`; cv.width = W * d; cv.height = H * d;
-  const c = cv.getContext('2d'); c.scale(d, d); const y = H / 2, hw = H * 0.21, x0 = 62, x1 = x0 + per * sum + 14;
+  const c = cv.getContext('2d'); c.scale(d, d); const y = H / 2, hw = H * 0.21, x0 = 50, x1 = x0 + per * sum + 14;
   c.beginPath(); c.roundRect(x0, y - hw, x1 - x0, hw * 2, [0, hw, hw, 0]); c.fillStyle = C.silver; c.fill();
   c.fillStyle = C.silverDark; c.fillRect(x0, y + hw * 0.62, x1 - x0 - hw, hw * 0.38);
-  bowl(c, 38, y, 0, H / 92, 0); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${hw * 1.75}px "Londrina Solid", sans-serif`;
+  bowl(c, 40, y, 0, H / 92, 0); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${hw * 1.75}px "Londrina Solid", sans-serif`;
   let x = x0;
   WORDS.slice(0, n).forEach((s, i) => { if (i) knop(c, x, y, H / 74, knops[i - 1]); const wd = s.length * per; c.fillStyle = INK; const m = c.measureText(s).width, k = clamp(wd / m, 0.7, 1.5); c.save(); c.translate(x + (s.length + 3.6) * per / 2, y); c.scale(k, 1); c.fillText(s, 0, hw * 0.06); c.restore(); x += (s.length + 3.6) * per; });
 }

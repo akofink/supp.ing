@@ -12,7 +12,7 @@ export const MOODS = {
   hopeful: { open: 1.12, py: 0.4, pupil: 1.3, brow: 0.6, browY: -10, gape: 0.24, mw: 0.62, curve: 0.3, ears: 0.45, tongue: 0.6, dy: -3 },
   eating: { open: 0.9, py: 0.5, brow: 0.4, browY: -8, gape: 1, mw: 0.8, ears: 0.3, tongue: 1, dy: -5 },
   joy: { joy: 1, open: 0, browY: -12, brow: 0.35, curve: 1, mw: 1.12, blush: 1, ears: 0.5, cheeks: 1, tilt: 0.06, hatY: -4 },
-  hungry: { open: 0.88, py: 0.7, brow: 0.8, browY: -4, curve: -0.35, mw: 0.6, ears: -0.35, hatDroop: 0.5 },
+  hungry: { dy: 11, tilt: 0.06, open: 0.88, py: 0.7, brow: 0.8, browY: -4, curve: -0.35, mw: 0.6, ears: -0.35, hatDroop: 0.5 },
   tender: { open: 0.62, brow: 0.55, browY: -6, curve: 0.6, mw: 0.9, blush: 0.8, ears: 0.1, pupil: 1.35, tilt: 0.06 },
 };
 export const face = (m) => ({ ...base, ...MOODS[m] });
@@ -136,11 +136,11 @@ function drawUnder(c, under, flat) {
   }
   if (under === 'horns') {
     for (const s of [-1, 1]) {
-      c.save(); c.translate(s * 36, -326); c.scale(s, 1);
-      fill(c, p(C.crumb), [[-15, 6, 1], [-10, -22], [8, -44], [24, -60, 1], [22, -32], [14, 8, 1]], 1.4, 40 + s);
+      c.save(); c.translate(s * 40, -322); c.scale(s * 1.45, 1.45);
+      fill(c, p(C.band), [[-15, 6, 1], [-10, -22], [8, -44], [24, -60, 1], [22, -32], [14, 8, 1]], 1.4, 40 + s);
       // knitted covers
-      fill(c, p('#2aa6a0'), [[-19, 6], [-17, -15], [-9, -31], [15, -27], [20, -8], [18, 10]], 2, 42 + s);
-      if (!flat) { for (let i = 0; i < 3; i++) line(c, C.white, 2.6, [[-15 + i * 2, -2 - i * 9], [-8 + i * 2, -7 - i * 9], [-2 + i * 2, -2 - i * 9], [5 + i * 2, -7 - i * 9], [12 + i, -2 - i * 9]]); oval(c, C.band, 3, -32, 6.5); }
+      fill(c, p('#2aa6a0'), [[-19, 6], [-17, -9], [-12, -20], [14, -17], [20, -5], [18, 10]], 2, 42 + s);
+      if (!flat) { for (let i = 0; i < 2; i++) line(c, C.white, 2.4, [[-15 + i * 2, 1 - i * 9], [-8 + i * 2, -4 - i * 9], [-2 + i * 2, 1 - i * 9], [5 + i * 2, -4 - i * 9], [13 + i, 1 - i * 9]]); }
       c.restore();
     }
     line(c, INK, 3.5, [[-7, -343], [-13, -359], [-3, -367]]); line(c, INK, 3.5, [[3, -344], [7, -358], [16, -361]]);

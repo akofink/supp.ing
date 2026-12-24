@@ -43,13 +43,13 @@ figure { margin-block: .5rem .6rem; }
 figcaption { font-size: 1rem; line-height: 1.25; color: #c9b6da; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.8rem; }
 #again { min-height: 46px; padding: 0 1.1rem .1rem; border: 0; background: var(--wall); color: var(--ink); font: 900 1.35rem/1 "Londrina Solid", "Trebuchet MS", sans-serif; cursor: pointer; }
-#pegs { display: flex; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+#pegs { display: flex; align-items: center; gap: .55rem; color: #c9b6da; font-size: 1.05rem; margin: 0; padding: 0; list-style: none; }
 #pegs svg { display: block; width: 40px; height: 45px; }
 
 noscript article { max-width: 34rem; margin: 0 auto; padding: 4rem 1.2rem 2rem; font-size: 1.4rem; }
 noscript h1 { font-size: 3rem; line-height: 1; color: var(--wall); }
 noscript blockquote { margin: 1.4rem 0; padding: .8rem 1rem; background: var(--wall); color: var(--ink); font-weight: 900; font-size: 1.8rem; line-height: 1.12; }
 noscript blockquote p { margin: 0 0 .4rem; } noscript cite { font-weight: 400; font-size: 1.05rem; font-style: normal; }
-@media (max-width: 480px) { .row { gap: .6rem 1rem; } #pegs { gap: .35rem; } #pegs svg { width: 34px; height: 38px; } }
+@media (max-width: 480px) { .row { gap: .6rem 1rem; } #pegs { gap: .35rem; } #pegs svg { width: 28px; height: 32px; } #again { font-size: 1.2rem; padding-inline: .8rem; } #pegs { white-space: nowrap; font-size: .95rem; } .row { gap: .6rem .8rem; } }
 @media (max-height: 560px) { #say { top: 2.7rem; font-size: 1.25rem; } #keep { height: 40px; } }
 @media (prefers-reduced-motion: reduce) { #end { animation: none; } }

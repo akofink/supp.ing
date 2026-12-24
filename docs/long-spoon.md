@@ -21,19 +21,25 @@ Keys: down arrow, or Space on the spoon, brings a mouthful; up arrow, or Space o
 - **On the step.** You never looked up, or only once. Everything they borrowed came back better, except the key. You have a teaspoon and their hat, and your hair has found the two holes in it.
 - **Two bread rolls.** An ordinary supper, some doubt, the pot empties. Under the hat: rolls they had been meaning to offer.
 - **Alone.** You go on trying to feed yourself. They leave, and lift their hat to you, and it is too far to see. They have left a present, out of reach.
-- **The hat off.** You feed them, they feed you. Horns, small ones, in knitted covers.
+- **The hat off.** You feed them, they feed you, and then both at once. Horns, small ones, in knitted covers.
 
 So the guest may well be the devil. The long spoon is good advice, and it costs you the only thing worth knowing.
 
 ## How it works
 
-- Everything is drawn in code on one canvas: `ink.js` (shapes with a cut-paper edge, recut a few times a second), `guest.js` (the face is about two dozen numbers, a mood is a set of them), `room.js` (table, spoon, visitor), `ends.js` (doorstep, keepsake, pegs), `main.js` (the evening), `sound.js` (synthesized, off until asked for).
+- Everything is drawn in code on one canvas: `ink.js` (shapes with a cut-paper edge, recut a few times a second), `guest.js` (the face is about two dozen numbers, a mood is a set of them), `room.js` (table, spoon, visitor), `side.js` (the shared meal, seen from the side), `ends.js` (doorstep, keepsake, pegs), `main.js` (the evening), `sound.js` (synthesized, off until asked for).
 - One length drives the scene. Spoon, table, chairs, portraits, wall color and the guest's distance all follow it, in true one-point perspective, so each notch is a small dolly zoom.
 - Two transparent buttons cover the table and the guest, so touch, pointer, keyboard and screen reader all use the same two controls.
 - Letting go counts as looking up only if the guest was in the middle of something. Leaving the window does not count.
 - The evenings already seen are kept in this browser only, to fill the pegs.
 - Reduced motion: the same supper, played the same way, with no recut edges, shaking, bouncing or gliding zoom.
 - With scripts off, the story is told in words.
+
+## Review so far
+
+- A critic who saw only screenshots thought the first frame showed them already feeding the guest, lost the guest's face at full length, could not read "devil" in play, and said the shared meal needed a picture of its own. Hence the spoon rests low in the pot, the guest is drawn larger than perspective allows as the table grows, the engraving stops short of the hand, and the meal is seen from the side. Also from that review: a sleeve that folds as it stretches, a peg for the hat, plainer endings, and a doubt that drops off the spoon when it is withdrawn.
+- A tester who tried to break it found that a finger held through an ending could press "Another evening", that mashing stretched the spoon to full length in seconds, and that small screens hid the doorstep. All three are fixed.
+- Not answered: the visitor is still a back of a head for most of the evening, and the captions still cover the hat when the guest leans in.
 
 ## Unfinished
 

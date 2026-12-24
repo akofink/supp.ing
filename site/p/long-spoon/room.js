@@ -4,7 +4,7 @@ import { C, INK, cut, clamp, lerp, mix, ease, hash, fill, oval, line, limb, shap
 import { drawGuest, drawHand, roll, yourHat, theirHat } from './guest.js';
 
 const K = 0.5;
-export const GUEST = 0.88;
+export const HEAD = 0.86;
 // how large the guest's end of the table looks, for each length of spoon
 const FAR = [0.6, 0.53, 0.43, 0.35, 0.29, 0.243, 0.207, 0.176];
 const at = (a, L) => { const i = clamp(Math.floor(L), 0, a.length - 2); return lerp(a[i], a[i + 1], L - i); };
@@ -19,10 +19,10 @@ export function camera(w, h, L, push = 0) {
   const H = (far - Y0 * s1) / (1 - s1);
   const W = Math.min(w * 0.64, U * 262);
   const S = (z) => 1 / (1 + K * Math.max(z, -1.7));
-  return { w, h, U, D, H, Y0, W, L, S, cx: w / 2, y: (z) => H + (Y0 - H) * S(z), x: (x, z) => w / 2 + x * W * S(z), far, s1 };
+  return { G: lerp(0.88, 1.34, ease(t)), w, h, U, D, H, Y0, W, L, S, cx: w / 2, y: (z) => H + (Y0 - H) * S(z), x: (x, z) => w / 2 + x * W * S(z), far, s1 };
 }
 
-const WALL = ['#e2d53c', '#dfcf3a', '#d6c43a', '#c9b83e', '#b7a94a', '#9f9a5b', '#7f8468', '#5f6a72'];
+const WALL = ['#e2d53c', '#e0cd3b', '#d6b346', '#c99a56', '#b07a6e', '#8a5f88', '#61528c', '#46498c'];
 const colAt = (a, L) => { const i = clamp(Math.floor(L), 0, a.length - 2); return mix(a[i], a[i + 1], L - i); };
 
 export function drawRoom(c, v, st) {
@@ -63,15 +63,15 @@ export function drawRoom(c, v, st) {
   poly(c, mix('#0f7f86', INK, clamp(v.L / 9)), [[dx - 70 * u, bot], [dx - 70 * u, v.far - 300 * u], [dx + 70 * u, v.far - 300 * u], [dx + 70 * u, bot]]);
   if (st.doorOpen > 0) poly(c, INK, [[dx - 60 * u, bot], [dx - 60 * u, v.far - 288 * u], [dx - 60 * u + 120 * u * st.doorOpen, v.far - 288 * u], [dx - 60 * u + 120 * u * st.doorOpen, bot]]);
   else { oval(c, C.gold, dx - 50 * u, v.far - 110 * u, 6 * u); line(c, INK, 2 * u, [[dx - 44 * u, v.far - 280 * u], [dx + 44 * u, v.far - 280 * u], [dx + 44 * u, v.far - 160 * u], [dx - 44 * u, v.far - 160 * u], [dx - 44 * u, v.far - 280 * u]]); }
-  const px = cx - Math.min(255 * u, bx * 0.72);
-  oval(c, INK, px + 3 * u, v.far - 277 * u, 6 * u);
+  const px = cx - Math.min(255 * u, bx * 0.72, w / 2 - 78 * u);
+  fill(c, INK, [[px - 46 * u, v.far - 296 * u, 1], [px + 46 * u, v.far - 300 * u, 1], [px + 46 * u, v.far - 284 * u, 1], [px - 46 * u, v.far - 280 * u, 1]], 0.8, 97); for (const k of [-30, 4, 32]) oval(c, C.gold, px + k * u, v.far - 290 * u, 6 * u);
   if (st.hatOnPeg) { c.save(); c.translate(px, v.far - 262 * u); c.rotate(0.12); c.scale(u * 0.72, u * 0.72); c.translate(0, 372); yourHat(c, {}, null); c.restore(); }
   c.restore();
 }
 function poly(c, col, p) { c.beginPath(); p.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); c.fillStyle = col; c.fill(); }
 
 // Relatives, presumably. They look at whoever is moving.
-function portrait(c, x, y, w, h, id, st, v) {
+export function portrait(c, x, y, w, h, id, st, v) {
   if (w < 3) return;
   c.save(); c.translate(x, y); c.scale(w / 60, h / 90);
   poly(c, C.gold, [[-32, -46], [32, -46], [32, 46], [-32, 46]]); poly(c, ['#0f7f86', '#9b2f55', '#3b1a55', '#58b79a'][id % 4], [[-26, -39], [26, -39], [26, 39], [-26, 39]]);
@@ -89,7 +89,7 @@ export function drawShadow(cc, v, f, st) {
   const m = cc.getTransform(); sheet ||= document.createElement('canvas');
   if (sheet.width !== cc.canvas.width || sheet.height !== cc.canvas.height) { sheet.width = cc.canvas.width; sheet.height = cc.canvas.height; }
   const c = sheet.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, sheet.width, sheet.height); c.setTransform(m);
-  const u = v.U * v.S(v.D + 0.6) * GUEST, k = st.shadow;
+  const u = v.U * v.S(v.D + 0.6) * v.G, k = st.shadow;
   c.save(); c.beginPath(); c.rect(0, 0, v.w, v.far + 80 * u); c.clip();
   c.translate(v.cx + (44 + k * 60) * u, v.far + 10); c.scale(u * (1.13 + k * 0.5), u * (1.13 + k * 0.5));
   drawGuest(c, { ...f, hatY: 0 }, { flat: INK, bib: false, hat: st.under === 'none' ? 'own' : 'off', under: st.under });
@@ -99,10 +99,10 @@ export function drawShadow(cc, v, f, st) {
     oval(c, INK, 0, -6, 32, 26); c.restore(); limb(c, INK, [s * 110, -40], [s * 160, -60 - k * 60], [s * 118, -120 - k * 190], 60, 42);
   }
   c.restore();
-  cc.save(); cc.setTransform(1, 0, 0, 1, 0, 0); cc.globalAlpha = 0.24 + k * 0.14; cc.drawImage(sheet, 0, 0); cc.restore();
+  cc.save(); cc.setTransform(1, 0, 0, 1, 0, 0); cc.globalAlpha = 0.3 + k * 0.32; cc.drawImage(sheet, 0, 0); cc.restore();
 }
 export function drawRabbit(c, v, k) {
-  const u = v.U * v.S(v.D + 0.6) * k * GUEST;
+  const u = v.U * v.S(v.D + 0.6) * k * v.G;
   const ink = mix('#d9cb3a', INK, 0.42);
   c.save(); c.translate(v.cx - 225 * u, v.far - 215 * u); c.scale(u * 1.3, u * 1.3);
   fill(c, ink, [[-46, 20], [-40, -22], [-10, -36], [34, -20], [48, 8], [20, 26], [30, 80], [-30, 84]], 2, 90);
@@ -163,7 +163,7 @@ export function drawThing(c, v, name, x, z, o = {}) {
     c.scale(u, u); oval(c, C.gold, 0, 0, 26, 11); fill(c, C.white, [[-9, 0, 1], [-9, -96, 1], [9, -92, 1], [9, 0, 1]], 1, 87);
     if (o.lit !== false) { const k = Math.sin((o.t || 0) * 9 + x * 5) * 3 * cut.w; fill(c, '#ffb52e', [[-10, -112], [k, -150, 1], [10, -112], [0, -98]], 1.6, 88); fill(c, C.white, [[-4, -110], [k * 0.4, -126, 1], [4, -110], [0, -102]], 1, 89); }
   }
-  if (name === 'parcel') { c.scale(u * 1.5, u * 1.5); fill(c, C.gold, [[-52, 6, 1], [-50, -58, 1], [50, -62, 1], [54, 4, 1]], 1.4, 91); fill(c, C.band, [[-9, 6, 1], [-8, -60, 1], [10, -61, 1], [11, 5, 1]], 1, 92); limb(c, C.band, [0, -62], [-44, -100], [-34, -66], 8, 14); limb(c, C.band, [0, -62], [46, -102], [34, -68], 8, 14); }
+  if (name === 'parcel') { c.scale(u * 1.15 * (o.k || 1), u * 1.15 * (o.k || 1)); fill(c, C.gold, [[-52, 6, 1], [-50, -58, 1], [50, -62, 1], [54, 4, 1]], 1.4, 91); fill(c, C.band, [[-9, 6, 1], [-8, -60, 1], [10, -61, 1], [11, 5, 1]], 1, 92); limb(c, C.band, [0, -62], [-44, -100], [-34, -66], 8, 14); limb(c, C.band, [0, -62], [46, -102], [34, -68], 8, 14); }
   c.restore();
 }
 
@@ -187,7 +187,7 @@ export function drawSteam(c, v, z, t, a) {
 }
 
 // ---------- spoons ----------
-const letters = (n) => WORDS.slice(0, n).map((w) => w.length + 2.6);
+const letters = (n) => WORDS.slice(0, n).map((w) => w.length + 3.5);
 // The visitor's spoon: from its bowl (b) back through the fist (hand), and on past the shoulder.
 export function spoonPoint(b, hand, z) { const k = (b.z - z) / Math.max(0.05, b.z - hand.z); return b.x + (hand.x - b.x) * k; }
 export function drawSpoon(c, v, b, hand, len, L, knops, load, o = {}) {
@@ -201,14 +201,14 @@ export function drawSpoon(c, v, b, hand, len, L, knops, load, o = {}) {
   poly(c, C.silver, [...A, ...B]);
   poly(c, C.silverDark, [...A, ...A.map((p, i) => { const q = B[B.length - 1 - i]; return [lerp(p[0], q[0], 0.2), lerp(p[1], q[1], 0.2)]; }).reverse()]);
   // the engraving: a word for every notch
-  const w = letters(segs); if (frac > 0.02 && segs < 8) w.push((WORDS[segs].length + 2.6) * frac);
-  const sum = w.reduce((a, n) => a + n, 0) + 1.2, per = Math.min(L < 1.6 ? 0.075 : 1, len / sum); let d = 1.6 * per;
+  const w = letters(segs); if (frac > 0.02 && segs < 8) w.push((WORDS[segs].length + 3.5) * frac);
+  const sum = w.reduce((a, n) => a + n, 0) + 1.2, per = Math.min(L < 1.6 ? 0.075 : 1, (len - 0.4) / sum); let d = 1.4 * per;
   c.textAlign = 'center'; c.textBaseline = 'middle';
   w.forEach((n, i) => {
     const kd = d - 0.2 * per;
-    if (kd < tot && i > 0) { const p = P(kd); knop(c, p.x, p.y, Math.max(0.16, v.U * p.s * 1.02) * (i === segs - 1 && o.fresh ? 1 + Math.sin(o.fresh * Math.PI) * 1.3 : 1), knops[i - 1]); }
+    if (kd < tot && i > 0) { const p = P(kd); knop(c, p.x, p.y, Math.max(0.16, v.U * p.s * 0.92) * (i === segs - 1 && o.fresh ? 1 + Math.sin(o.fresh * Math.PI) * 1.3 : 1), knops[i - 1]); }
     [...WORDS[i]].forEach((ch, j) => {
-      const e = d + (j + 1.5) * per; if (e > tot || j > n - 1.5) return;
+      const e = d + (j + 1.9) * per; if (e > tot || j > n - 1.5) return;
       const p = P(e), q = P(e + per), a = Math.atan2(q.y - p.y, q.x - p.x), step = Math.hypot(q.x - p.x, q.y - p.y), fs = hw(p.s) * 1.72; if (fs < 5) return;
       c.save(); c.translate(p.x, p.y); c.rotate(a); c.scale(clamp(step / (fs * 0.5), 0.3, 1.9), 1); c.font = `900 ${fs}px "Londrina Solid", sans-serif`; c.fillStyle = o.fresh > 0.05 && i === segs - 1 ? C.band : INK; c.fillText(ch, 0, fs * 0.04); c.restore();
     });
@@ -242,11 +242,12 @@ export function knop(c, x, y, k, kind = 'bud') {
 
 // ---------- the visitor, from behind ----------
 export function drawYou(c, v, st) {
-  const u = v.U * 1.0, x = v.cx, y = v.h * 0.955 + st.gulp * 10 * u - st.lean * 40 * u, e = st.ears;
+  const coat = st.part === 'coat', u = v.U * (coat ? 1 : HEAD), x = v.cx, y = v.h * (coat ? 0.955 : 0.963) + st.gulp * 10 * u - st.lean * 40 * u, e = st.ears;
   c.save(); c.translate(x, y); c.scale(u, u);
   if (st.part === 'coat') { fill(c, '#12939a', [[-172, 140, 1], [-150, 46], [-60, 14], [60, 14], [150, 46], [172, 140, 1], ...(st.long ? [[172, 500, 1], [-172, 500, 1]] : [])], 2, 120); fill(c, '#0f7f86', [[-46, 20, 1], [0, 34], [46, 20, 1], [40, st.long ? 500 : 140, 1], [-40, st.long ? 500 : 140, 1]], 1.6, 121); }
   else {
     for (const s of [-1, 1]) { c.save(); c.translate(s * 62, -14); c.rotate(s * (-e * 0.5)); fill(c, C.ear, [[s * -8, 18], [s * -6, -18], [s * 16, -28], [s * 26, -8], [s * 12, 18]], 1.4, 123 + s); line(c, '#e27b6c', 3.5, [[s * 6, -14], [s * 15, -8], [s * 8, 6]]); c.restore(); }
+    if (st.chew > 0.02) for (const s of [-1, 1]) oval(c, C.ear, s * 58, 17, 17 + st.chew * (7 + 5 * Math.sin((st.t || 0) * 15 + s)), 17);
     fill(c, C.ear, [[-34, 60, 1], [-32, 20], [32, 20], [34, 60, 1]], 1.4, 126);
     fill(c, C.mint, [[0, -84], [-44, -72], [-68, -30], [-60, 16], [-34, 44], [-14, 34], [0, 48], [16, 34], [36, 44], [60, 16], [68, -30], [44, -72]], 2.2, 127);
     for (const [a, b, d] of [[-22, -40, -34], [4, -52, 2], [28, -38, 38]]) line(c, C.mintDark, 5, [[a * 0.4, -60], [a, b + 20], [d, 12]]);
@@ -268,11 +269,13 @@ export function drawFist(c, v, hand, st) {
 // ---------- the guest's arms ----------
 // hand: {x, z} on the table, or null for resting at the edge.
 export function drawArm(c, v, side, hand, o = {}) {
-  const gu = v.U * v.s1 * GUEST, sh = [v.cx + side * 128 * gu + (o.dx || 0) * gu, v.far - 62 * gu];
+  const gu = v.U * v.s1 * v.G, sh = [v.cx + side * 128 * gu + (o.dx || 0) * gu, v.far - 62 * gu];
   const q = hand.sx !== undefined ? { x: hand.sx, y: hand.sy, u: hand.su } : flatAt(v, hand.x, hand.z), lift = (hand.lift || 0) * q.u;
   const wr = [q.x, q.y - 40 * q.u - lift], far = Math.hypot(wr[0] - sh[0], wr[1] - sh[1]);
   const m = [lerp(sh[0], wr[0], 0.4) + side * Math.min(far * 0.3, 90 * v.U), lerp(sh[1], wr[1], 0.42) - far * 0.06];
-  limb(c, C.suit, sh, m, wr, 58 * gu, 46 * q.u); 
+  limb(c, C.suit, sh, m, wr, 58 * gu, 46 * q.u);
+  const n = Math.round(clamp(far / (30 * v.U) - 1.4, 0, 9));
+  for (let i = 1; i <= n; i++) { const t = i / (n + 1), e = 1 - t, X = e * e * sh[0] + 2 * e * t * m[0] + t * t * wr[0], Y = e * e * sh[1] + 2 * e * t * m[1] + t * t * wr[1]; let dx = 2 * e * (m[0] - sh[0]) + 2 * t * (wr[0] - m[0]), dy = 2 * e * (m[1] - sh[1]) + 2 * t * (wr[1] - m[1]); const k = Math.hypot(dx, dy) || 1, r = lerp(58 * gu, 46 * q.u, t) * 0.5; dx /= k; dy /= k; line(c, C.suitDark, r * 0.24, [[X - dy * r * 0.86, Y + dx * r * 0.86], [X + dx * r * 0.5, Y + dy * r * 0.5], [X + dy * r * 0.86, Y - dx * r * 0.86]]); }
   c.save(); c.translate(q.x, q.y - 8 * q.u - lift); drawHand(c, q.u * 0.92, { pose: hand.pose || 0, walk: hand.walk ?? null, flip: side }); c.restore();
 }
 export { poly };
