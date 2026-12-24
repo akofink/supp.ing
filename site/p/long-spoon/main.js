@@ -195,7 +195,7 @@ function deeds(dt, busy) {
     else if (d.state === 'give') { const j = ease(d.t / 0.65); if (d.t < 0.65) d.hand = { x: lerp(home.x * 0.4, goal.x, j), z: lerp(cam.D - 0.05, goal.z, j), pose: 1, lift: 40 * (1 - j) + 30 * Math.sin(j * 3.1), item: d.id }; else { it.on = true; const o = ease((d.t - 0.65) / 0.5); d.hand = { x: lerp(goal.x, home.x, o), z: lerp(goal.z, home.z, o), pose: 0, lift: 10 }; if (d.t > 1.15) { shrink(); g.deed = null; g.wait = 0.1; } } }
     else d.hand = { x: lerp(home.x, goal.x, k) + (d.state === 'go' ? Math.sin(d.walk * 0.5) * 0.02 : 0), z: lerp(home.z, goal.z, k), pose: 0, walk: d.state === 'go' ? d.walk : null, lift: d.state === 'go' && busy ? Math.abs(Math.sin(d.walk)) * 5 : 0 };
   } else if (d.state === 'show') {
-    if (d.t - dt <= 0) { hush(); d.nth = g.finished[d.id] || 0; g.finished[d.id] = d.nth + 1; say('them', DEEDS[d.id].after[Math.min(2, d.nth)], 2.7); mood(d.id === 'shadow' && d.nth === 2 ? 'innocent' : 'joy', 2); }
+    if (d.nth === undefined) { hush(); d.nth = g.finished[d.id] || 0; g.finished[d.id] = d.nth + 1; say('them', DEEDS[d.id].after[Math.min(2, d.nth)], 2.7); mood(d.id === 'shadow' && d.nth === 2 ? 'innocent' : 'joy', 2); }
     if (d.id === 'thread') { g.threadUp = clamp(Math.min(d.t * 5, (2.2 - d.t) * 4)); d.q = Math.max(0, 1 - ease(d.t / 0.5)); } else { d.q = Math.max(0, 1 - ease(d.t / 0.35)); g.rabbit = clamp(Math.min(d.t * 4, (2.4 - d.t) * 4)); }
     if (d.t > 2.4) { g.threadUp = g.rabbit = 0; shrink(); g.deed = null; g.wait = 0.1; }
   }
@@ -294,7 +294,7 @@ function draw(dt) {
   const st = { pull: g.hold === 'me' ? g.p : 0, shadow: d && d.id === 'shadow' ? ease(d.q) : 0, doorOpen: g.door, hatOnPeg: true, under: g.under, spills: g.spills };
   R.drawRoom(c, v, st);
   if (g.gx < 1) R.drawShadow(c, v, f, st);
-  if (g.rabbit) R.drawPuppet(c, v, g.rabbit, d ? d.nth : 0);
+  if (g.rabbit) R.drawPuppet(c, v, g.rabbit, (d && d.nth) || 0);
   if (g.theirs && g.gx < 0.02) theirSpoon(v, true);
   const gu = v.U * v.s1 * v.G * (1 + loom * 0.7), gx = g.gx * (st.doorX - v.cx), hop = g.gx > 0 && g.gx < 1 ? Math.abs(Math.sin(g.gx * 22)) * 9 : 0;
   const guest = () => { if (g.gx >= 0.999) return; c.save(); c.translate(v.cx + gx, v.far - hop * gu + g.gx * 14 * gu); c.scale(gu * (1 - g.gx * 0.12), gu * (1 - g.gx * 0.12)); c.rotate(g.gx > 0 && g.gx < 1 ? Math.sin(g.gx * 44) * 0.05 : 0); drawGuest(c, f, { under: g.under, breath: Math.sin(g.t * 1.9), stain: g.stain, noChair: g.gx > 0 }); c.restore(); };
@@ -320,7 +320,7 @@ function draw(dt) {
   list.sort((a, b) => b[0] - a[0]).forEach((q) => q[1]());
   if (up) {
     const su = gu * 0.95, a = hat ? { sx: v.cx + (108 + lift * 4) * gu, sy: v.far - (336 + lift * 78) * gu, su } : wave ? { sx: v.cx + (170 + (still.matches ? 0 : Math.sin(g.t * 9) * 26)) * gu, sy: v.far - (90 + 230 * wave) * gu, su } : { sx: v.cx + 178 * gu, sy: v.far - (120 + 120 * Math.max(g.threadUp, g.rabbit)) * gu, su };
-    raised(v, a, gu); if (!hat && g.threadUp) { c.save(); c.translate(a.sx, a.sy - 34 * gu); c.scale(gu, gu); found(d ? d.nth : 0); c.restore(); }
+    raised(v, a, gu); if (!hat && g.threadUp) { c.save(); c.translate(a.sx, a.sy - 34 * gu); c.scale(gu, gu); found((d && d.nth) || 0); c.restore(); }
   }
   if (g.theirs && g.gx < 0.02) theirSpoon(v, false);
   // you
@@ -341,10 +341,11 @@ function draw(dt) {
 }
 // One word until the first mouthful, and two for whoever has not yet looked up.
 function cue(v, word, to) {
-  const u = v.U, k = still.matches ? 0 : (Math.sin(g.t * 3.4) + 1) / 2, x = Math.min(v.x(0.72, 0.3), v.w - 40 * u), y = v.y(0.33) + k * 7 * u;
+  const u = v.U, k = still.matches ? 0 : (Math.sin(g.t * 3.4) + 1) / 2, x = Math.min(v.x(0.72, 0.3), v.w - 40 * u), y = Math.max(v.y(0.33), to ? Math.min(to.y + 118 * u, v.h - 120 * u) : 0) + k * 7 * u;
   c.save(); c.translate(x, y); c.font = `900 ${31 * u}px "Londrina Solid", sans-serif`; c.textAlign = 'center'; c.fillStyle = C.white; c.lineWidth = 7 * u; c.lineJoin = 'round'; if (to) { c.strokeStyle = INK; c.strokeText(word, 0, 0); } c.fillText(word, 0, 0);
   if (to) { c.translate(0, -11 * u); const a = Math.atan2(to.y - y, to.x - x) - Math.PI / 2; c.rotate(a); c.translate(0, Math.abs(Math.sin(a)) * 30 * u + 6 * u); }
-  line(c, C.white, 5.5 * u, [[0, 13 * u], [0, 36 * u]]); c.beginPath(); c.moveTo(-10 * u, 27 * u); c.lineTo(0, 38 * u); c.lineTo(10 * u, 27 * u); c.stroke(); c.restore();
+  c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 13 * u); c.lineTo(0, 38 * u); c.moveTo(-10 * u, 27 * u); c.lineTo(0, 38 * u); c.lineTo(10 * u, 27 * u);
+  if (to) { c.strokeStyle = INK; c.lineWidth = 12 * u; c.stroke(); } c.strokeStyle = C.white; c.lineWidth = 5.5 * u; c.stroke(); c.restore();
 }
 // What was on your shoulder.
 function found(n) {
