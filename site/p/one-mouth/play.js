@@ -688,9 +688,14 @@ $('keep').addEventListener('click', async () => {
 
 $('send').addEventListener('click', async () => {
   hush();
-  $('link').value = `${location.origin}${location.pathname}#m=${pack(entries.map((e) => e.take))}`;
-  $('sent').textContent = entries.length > SEND_LIMIT ? `Your last ${SEND_LIMIT} mouthfuls are in it.` : '';
-  $('cargo').replaceChildren(...entries.slice(-SEND_LIMIT).map((e) => {
+  // answering someone, only your own mouthfuls go back to them
+  const mine = entries.filter((e) => !e.theirs);
+  $('link').value = mine.length ? `${location.origin}${location.pathname}#m=${pack(mine.map((e) => e.take))}` : '';
+  $('link').hidden = $('copy').hidden = !mine.length;
+  $('sent').textContent = !mine.length ? 'Those are theirs. Make a mouthful of your own, then send it back.'
+    : mine.length > SEND_LIMIT ? `Your last ${SEND_LIMIT} mouthfuls are in it.`
+    : mine.length < entries.length ? 'Only your own are in it.' : '';
+  $('cargo').replaceChildren(...mine.slice(-SEND_LIMIT).map((e) => {
     const word = document.createElement('span');
     word.textContent = e.word;
     word.style.color = e.color;
@@ -715,7 +720,7 @@ function receive() {
   if (!takes.length) return;
   for (const d of document.querySelectorAll('dialog[open]')) d.close();
   rinse();
-  for (const t of takes) enter(newEntry(t));
+  for (const t of takes) enter({ ...newEntry(t), theirs: true });
   $('gift-count').textContent = takes.length === 1 ? 'a mouthful' : `${takes.length} mouthfuls`;
   document.body.classList.add('sealed');
   $('gift').hidden = false;

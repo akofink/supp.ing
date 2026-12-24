@@ -73,6 +73,7 @@ dialog::backdrop { background: #0b0f4acc; }
 dialog h2 { font: 800 1.9rem/1.1 Sniglet, ui-rounded, sans-serif; }
 dialog p { font: 600 1rem/1.45 system-ui, sans-serif; color: #d5dbff; margin-top: .7rem; }
 dialog form { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .6rem; margin-top: 1rem; }
+dialog input[hidden] { display: none; }
 dialog input { width: 100%; margin-top: 1rem; padding: .6rem; border-radius: .6rem; border: 2px solid #7b89e8; background: #2334bd; color: #fff3c4; font: 1rem ui-monospace, monospace; -webkit-user-select: text; user-select: text; }
 #sheet img { display: block; max-width: 100%; max-height: calc(100dvh - 10rem); margin: 0 auto; border-radius: .4rem; -webkit-user-select: auto; user-select: auto; }
 #save, #hear, #copy, #tools #recite { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.2rem; border-radius: 99px; background: #ffe14d; border-color: #ffe14d; color: #17208a; text-decoration: none; }
