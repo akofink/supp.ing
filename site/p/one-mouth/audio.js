@@ -6,7 +6,8 @@ const playing = new Set();
 
 async function connect() {
   try {
-    await ctx.audioWorklet.addModule(new URL('voice-worklet.js', import.meta.url));
+    // carry this file's own version tag, so the worklet is never an older one
+    await ctx.audioWorklet.addModule(new URL(`voice-worklet.js${new URL(import.meta.url).search}`, import.meta.url));
     const node = new AudioWorkletNode(ctx, 'mouth-voice', { numberOfInputs: 0, outputChannelCount: [1] });
     node.connect(ctx.destination);
     live = node.port;
