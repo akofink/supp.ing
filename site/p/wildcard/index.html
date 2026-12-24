@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Last light · supp.ing</title>
-<meta name="description" content="A supper table set in type by the sun. The shadows are the right length to read once a day.">
+<meta name="description" content="A supper table set in type by the sun. Its shadows are the right length to read at six in the evening, and by candle after dark.">
 <meta name="theme-color" content="#f6f3ea">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='14' y='13' width='18' height='8' fill='%232c3ec8'/%3E%3Ccircle cx='11' cy='17' r='9' fill='%23fbfaf5' stroke='%231f2a7a' stroke-width='2'/%3E%3Ccircle cx='11' cy='17' r='5.5' fill='%23eeb33b'/%3E%3C/svg%3E">
 <link rel="preload" href="league-gothic.ttf" as="font" type="font/ttf" crossorigin>
@@ -21,43 +21,64 @@
 </head>
 <body>
 
-<svg id="table" role="img" aria-labelledby="alt"><title id="alt">A supper table seen from above: a bowl of soup and a spoon, bread on a board, a jug, a glass, salt, pepper and a candle. Each thing casts a shadow made of words. The shadows turn and lengthen with the hour.</title></svg>
+<svg id="table" role="group" aria-label="A supper table seen from above: a bowl of soup and a spoon, bread on a board, a jug, a glass, salt, pepper and a candle. Each thing casts a shadow made of words. The shadows turn and lengthen with the hour, and the table is laid, eaten from and cleared as the day goes. The sun at the edge of the table can be dragged, and the candle can be carried."></svg>
 
 <a id="back" href="../../" aria-label="Back to all the starting points">← all</a>
+<button id="chair" type="button" aria-pressed="false" hidden>the other chair</button>
 
 <details id="plain" open>
   <summary>in plain light</summary>
   <div class="sheet">
     <h1>Last light</h1>
-    <p class="js-only">This table is set in type by the sun. Its shadows are the right length to read once a day, at about six in the evening. After dark a candle takes over, and its lines come true one at a time as it burns down. Here is all of it with the lights on.</p>
-    <noscript><p>With scripts on, this page is a supper table seen from above. Each thing on it casts a shadow made of words, and the shadows turn and stretch with the hour on your own clock. They are the right length to read once a day, at about six in the evening. Here is what they say.</p></noscript>
+    <p class="js-only">This table is set in type by the sun. Its shadows are the right length to read twice a day: at about six in the evening from your own chair, and at about eight in the morning from the chair across the table. After dark a candle takes over, and its lines come true one at a time as it burns down. Drag the sun round the edge of the table, carry the candle across it, or change chairs. Here is all of it with the lights on.</p>
+    <noscript><p>With scripts on, this page is a supper table seen from above. Each thing on it casts a shadow made of words, and the shadows turn and stretch with the hour on your own clock. They are the right length to read at about six in the evening, and again at about eight in the morning from the chair across the table. Here is what they say.</p></noscript>
 
     <h2>By the sun, at six</h2>
     <ul id="plain-day">
       <li><i>the jug</i> Dinner started out as breakfast.</li>
-      <li><i>the glass</i> Supper never left the evening.</li>
       <li><i>the spoon</i> Some hear the drinking in it: sip, sop, sup.</li>
       <li><i>the bowl</i> sup</li>
-      <li><i>the candle</i> In Old English you would sūpan: sip, taste.</li>
       <li><i>the pepper</i> Old French made a meal of it: soper.</li>
+      <li><i>the glass</i> Supper never left the evening.</li>
+      <li><i>the candle</i> In Old English you would sūpan: sip, taste.</li>
       <li><i>the salt</i> Sup while it is legible.</li>
       <li><i>the bread</i> sop</li>
       <li><i>the knife</i> Soup was the bread first: Late Latin suppa.</li>
+      <li><i>two crumbs</i> sip, soup</li>
     </ul>
+
+    <h2>By the sun, at noon</h2>
+    <ul id="plain-noon">
+      <li><i>the bell</i> dinner</li>
+    </ul>
+    <p>It is the only word short enough for midday. By the afternoon it has stretched out of reading.</p>
 
     <h2>By the candle, one at a time</h2>
     <ul id="plain-night">
       <li><i>half past eight, the pepper</i> “The dinner of fashionable people would be the supper of rustics.” <small>Noah Webster’s dictionary, 1828, under “supper”</small></li>
+      <li><i>nine, the inkwell</i> “It’s supper-time, my lord; It’s nine o’clock.” <small>Shakespeare, Richard III, 5.3. The king answers, off the table: “I will not sup to-night. Give me some ink and paper.”</small></li>
       <li><i>ten, the glass</i> Ten. Louis XIV sups.</li>
       <li><i>eleven, the spoon</i> “He must have a long spoon that must eat with the devil.” <small>Shakespeare, The Comedy of Errors, 4.3</small></li>
+      <li><i>midnight, the snuffer</i> “… it being past 12 at night; and so to supper and to bed.” <small>Samuel Pepys’s diary, 21 November 1664. The sentence begins “Home to my office awhile”.</small></li>
       <li><i>one, the salt</i> One in the morning, 1791. A ball stops for supper.</li>
     </ul>
-    <p>Then the candle is out, and by the moon the empty bowl says one word, supperless, until first light. In the morning the same shadows fall the other way: the right length again at eight, but upside down, for whoever sits across from you.</p>
+    <p>All the while the moon has been setting one more word beside the empty bowl, crushed at first and longer as the flame sinks. When the candle goes out it is whole: supperless. It lies there until first light.</p>
+
+    <h2>By the sun, at eight, from the other chair</h2>
+    <ul id="plain-morning">
+      <li><i>the teaspoon</i> Sip while it is hot.</li>
+      <li><i>the cup</i> sip</li>
+      <li><i>the egg</i> “Hope is a good breakfast, but it is a bad supper.” <small>A saying of Francis Bacon’s, as printed in the Resuscitatio of 1661</small></li>
+      <li><i>the toast</i> Breakfast: the night’s fast, broken.</li>
+      <li><i>the marmalade</i> French kept the word twice: déjeuner, dîner.</li>
+      <li><i>a crumb</i> Supper is ten hours off.</li>
+    </ul>
+    <p>The table is not left alone either. Breakfast is laid across from you at first light and cleared by eleven. Soup comes at five and is gone by seven; the wine is poured again at ten; the loaf is a heel by midnight.</p>
   </div>
 </details>
 
 <footer id="dial">
-  <div id="says"><p aria-live="polite"><span id="clock"></span> <span id="motto"></span></p><button id="now" type="button" hidden>now</button></div>
+  <div id="says"><p><span id="clock"></span> <span id="motto" aria-live="polite"></span></p><button id="now" type="button" hidden>now</button></div>
   <div id="strip">
     <button id="play" type="button" hidden>pause</button>
     <div id="track">
