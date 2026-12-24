@@ -94,7 +94,7 @@ function arrange(svg, nodes, set, part, row) {
 // the newest mouthful is set large, on a line of its own
 function setLarge(svg, nodes, set, wide) {
   const k = unit() / 100, laid = place(set);
-  const big = clamp(Math.min(score.clientHeight * .36 / ((laid.bottom - laid.top) * k), Math.max(1, wide / (laid.width * k))), .8, 2);
+  const big = clamp(Math.min(score.clientHeight * .36 / ((laid.bottom - laid.top) * k), Math.max(1, wide / (laid.width * k))), score.clientHeight < 220 ? .35 : .8, 2);
   const [row] = justify([set], wide, k * big, 0, k * .7);
   row.k = Math.min(row.k, k * big);
   arrange(svg, nodes, set, row.parts[0], row);
@@ -102,7 +102,8 @@ function setLarge(svg, nodes, set, wide) {
 
 // while it is being made a word keeps one size, and runs on to a new line when it must
 function setLive(svg, nodes, set, wide) {
-  const k = unit() * (wide < 600 ? 1.25 : 1.7) / 100;
+  // never taller than the room there is for it
+  const k = Math.min(unit() * (wide < 600 ? 1.25 : 1.7), Math.max(14, (score.clientHeight - 20) / 2.6)) / 100;
   const lines = [];
   let from = 0;
   for (let j = 2; j <= set.length; j++) {

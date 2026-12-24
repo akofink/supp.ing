@@ -122,4 +122,10 @@ dialog :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   #tools button, #tools #recite { font-size: .74rem; padding: 0 .4rem; }
   #tools { gap: .1rem; }
 }
+@media (max-height: 560px) {
+  body { grid-template-rows: auto minmax(0, 1.2fr) auto minmax(0, 1fr); }
+  #bar { height: 2.9rem; }
+  figcaption { padding-bottom: 0; line-height: 1.2; }
+  figure.latest figcaption span { font-size: 1rem; }
+}
 @media (max-height: 560px) { .opening h1 { font-size: 2.2rem; } .opening p { font-size: .95rem; margin-top: .3rem; } }
