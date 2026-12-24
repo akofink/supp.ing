@@ -149,7 +149,7 @@ const DRAW = {
   bowl: () => ({
     fixed: `<circle r="1" fill="#fbfaf5"/><circle r=".965" fill="none" stroke="#1f2a7a" stroke-width=".07"/>
       <circle r=".86" fill="#fbfaf5"/><circle r=".52" fill="none" stroke="#dfdccf" stroke-width=".012"/>`,
-    top: `<g class="soup"><circle r=".7" fill="#eeb33b"/><circle r=".7" fill="none" stroke="#d8962a" stroke-width=".03"/>
+    top: `<clipPath id="soup-level"><circle class="level" r=".7"/></clipPath><g class="soup" clip-path="url(#soup-level)"><circle r=".7" fill="#eeb33b"/><circle class="edge" r=".7" fill="none" stroke="#d8962a" stroke-width=".03"/>
       ${[[-.3, -.2, 20], [.1, .34, -50], [-.42, .22, 70], [.3, -.36, 10], [-.05, -.48, -30], [.44, .1, 60], [-.2, .5, 0]].map(([x, y, a]) => `<rect x="${x}" y="${y}" width=".1" height=".035" rx=".017" fill="#3f8a3a" transform="rotate(${a} ${x} ${y})"/>`).join('')}
       ${[[-.12, .1], [.22, -.08], [-.38, -.42], [.05, -.28], [.36, .38]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".075" fill="#e5702a"/><circle cx="${x}" cy="${y}" r=".035" fill="#f08c45"/>`).join('')}
       <path d="M-.5-.3A.6.6 0 0 1-.1-.58" fill="none" stroke="#fff3c9" stroke-width=".04" stroke-linecap="round" opacity=".8"/></g>`,
@@ -265,7 +265,7 @@ candle.g.setAttribute('tabindex', '0');
 candle.g.setAttribute('role', 'button');
 candle.g.setAttribute('aria-label', 'The candle. When it is lit, arrow keys carry it across the table; Enter sets it back in its place.');
 const part = (id, s) => byId[id].part(s);
-const P = { soup: part('bowl', '.soup'), wine: part('glass', '.wine'), wineShade: byId.glass.shade, cut: part('bread', '.cut'), face: part('bread', '.face'), slice: part('bread', '.slice'),
+const P = { soup: part('bowl', '.soup'), level: part('bowl', '.level'), edge: part('bowl', '.edge'), wine: part('glass', '.wine'), wineShade: byId.glass.shade, cut: part('bread', '.cut'), face: part('bread', '.face'), slice: part('bread', '.slice'),
   drips: part('candle', '.drips'), wax: part('candle', '.wax'), coffee: part('cup', '.coffee'), egg: [0, 1, 2].map((i) => part('egg', `.egg${i}`)),
   t1: part('toast', '.t1'), t2: part('toast', '.t2'), tc: part('toast', '.tc'), n0: part('napkin', '.n0'), n1: part('napkin', '.n1'), m0: part('napkin2', '.n0'), m1: part('napkin2', '.n1') };
 
@@ -394,12 +394,14 @@ function dress(t, cd) {
   const n = afterNoon(t);
   // soup is served at five and eaten by seven
   setOp(P.soup, Math.min(smooth(16.9, 17, t), 1 - smooth(18.8, 19, t)));
-  P.soup.setAttribute('transform', `scale(${lerp(1, 0.4, smooth(18.05, 19, t))})`);
+  // it goes down in the bowl: the surface draws in, and what was floating beyond it has been eaten
+  const level = lerp(0.7, 0.2, smooth(18.05, 18.95, t));
+  P.level.setAttribute('r', level + 0.015); P.edge.setAttribute('r', level);
   // wine is poured before supper, drunk down, poured again at ten and finished by one
   const wine = n < 17.6 ? 0 : n < 17.8 ? (n - 17.6) / 0.2 : n < 21.9 ? lerp(1, 0.25, (n - 17.8) / 4.1) : n < 22 ? lerp(0.25, 1, (n - 21.9) / 0.1) : n < 25 ? lerp(1, 0, (n - 22) / 3) : 0;
-  const level = `scale(${0.45 + 0.55 * wine})`;
-  P.wine.setAttribute('transform', level); setOp(P.wine, wine > 0.01 ? 1 : 0);
-  P.wineShade.parentNode.setAttribute('transform', level); P.wineShade.parentNode.setAttribute('opacity', wine > 0.01 ? 1 : 0);
+  const poured = `scale(${0.45 + 0.55 * wine})`;
+  P.wine.setAttribute('transform', poured); setOp(P.wine, wine > 0.01 ? 1 : 0);
+  P.wineShade.parentNode.setAttribute('transform', poured); P.wineShade.parentNode.setAttribute('opacity', wine > 0.01 ? 1 : 0);
   // the loaf is cut for supper and is a heel by midnight
   const cut = t >= 9 && t < 17 ? 1.1 : lerp(1.02, -0.55, smooth(17, 24.5, n) ** 0.8);   // a new loaf comes while the table is laid for breakfast
   P.cut.setAttribute('width', cut + 1.1);
@@ -452,7 +454,8 @@ function render(t) {
     if (!o.root && !o.dayText && !o.nightG && !o.hull) continue;
     // by the sun
     const far = clamp(1 - (day.len - 5) / 12);
-    const a = day.up * 0.88 * (0.35 + 0.65 * far) * here, hug = clamp(day.len * 1.6);
+    const solid = smooth(0.55, 1, here);   // a thing being put away loses its shadow first, so nothing shows through it
+    const a = day.up * 0.88 * (0.35 + 0.65 * far) * solid, hug = clamp(day.len * 1.6);
     if (o.dayText) {
       o.dayText.setAttribute('fill', ink);
       // a line too crushed to read is left out, and so is one cast the wrong way that would leave the table
@@ -469,7 +472,7 @@ function render(t) {
       const gapH = cd.h - o.tall;
       grow = gapH > 0.004 ? cd.h / gapH : 250;
       reach = Math.min((dist + (o.npad ?? 0)) * (grow - 1), 1e5);
-      na = cd.on * 0.9 * here;
+      na = cd.on * 0.9 * solid;
     }
     const nd = wobble ? Math.atan2(o.y - cy, o.x - cx) / RAD : away;
     if (o.nightG) {
@@ -722,7 +725,7 @@ chairBtn.addEventListener('click', () => sit(1 - chair));
 const DWELL = [[18, 0.45, 0.03], [8, 0.3, 0.1], [20.5, 0.2, 0.05], [21, 0.2, 0.05], [22, 0.2, 0.05], [23, 0.2, 0.05], [24, 0.2, 0.05], [25, 0.2, 0.05], [12.5, 0.6, 0.35]];
 function pace(t) {
   const n = afterNoon(t);
-  let v = 0.75 + 0.95 * smooth(9.3, 10.3, t) * (1 - smooth(14.3, 15.3, t)) + 1.45 * smooth(25.3, 25.9, n) * (1 - smooth(29.7, 30.4, n));
+  let v = 0.75 + 0.95 * smooth(9.3, 10.3, t) * (1 - smooth(14.3, 15.3, t)) + 1.1 * smooth(13.1, 13.6, t) * (1 - smooth(14.5, 15.3, t)) + 1.45 * smooth(25.3, 25.9, n) * (1 - smooth(29.7, 30.4, n));
   for (const [at, wide, least] of DWELL) { const d = Math.abs(((t - at + 36) % 24) - 12); if (d < wide) v *= lerp(least, 1, smooth(0, 1, d / wide)); }
   return v;
 }

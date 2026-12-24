@@ -46,6 +46,8 @@ Path: `site/p/wildcard/`. Add `?t=18:00` (any hour) to open the table at that ti
 
 ## Unfinished
 
+- A phone held sideways (844 by 390) gets the desktop layout squeezed: things leave the table. It needs its own layout.
+- On a wide screen the candle lines are still one row each and the right half of the table is quiet until late; two-row lines there were considered and not built.
 - On the phone each candle line is now a block of three rows, about half as large again as before, with its rows stepped around the neighbouring things, and only the line nearest its hour is drawn. The blocks still lean up to 30 degrees.
 - While the day runs, a line is readable for two to three seconds; a slow reader will want to pause.
 - Not tried on a real phone or with a screen reader. Touch dragging was exercised only as mouse events in a headless browser.
@@ -100,3 +102,5 @@ Round one: a critic who saw only screenshots understood the shadows-as-words ide
 Round two: a second screenshot-only critic judged the phone clearly better than before, the morning met once the chair is changed, and the night good but thinner than six o'clock. It asked for: one line at a time when the candle is carried (done), something to read at noon (the bell), a large night word and lighter plain shadows (the moon's word growing all night; shadows lightened and shortened), fainter waiting lines (done), a more obvious chair button in the morning (it lights up), and several small collisions (nudged). Not done: the afternoon lines are still pale and slanted before five, and the cloth's stripes still run through the breakfast lines, only fainter.
 
 A separate check of the page rules found keyboard and screen-reader faults, now fixed: arrow keys were taken from someone reading the open sheet, the candle's focus ring vanished in the dark, the clock was announced continuously, every shadow line was read out at once, and the sheet differed from the table in three places.
+
+An independent reviewer who used the page as a visitor, without the source, found the carried candle broken: it slid under small things and could not be picked up again, and it could set two lines over each other. Now everything on the table is solid to the candle, a carried candle shows one line, a tap sends it back, it goes back when it goes out, and only a lit candle is carried. Also from that review: the soup goes down in the bowl instead of shrinking, a thing being cleared loses its shadow first so nothing shows through it, the new loaf and the new candle arrive unseen, the caption says sunrise where it meant sunrise, the chair button keeps to the corner on a wide screen so the afternoon's first line passes clear of it, and the early afternoon runs faster. Left as they are: the other chair at supper on a phone (it is the wrong chair then, and shows it), Home going to the present hour, and a phone held sideways, which has no layout of its own.
