@@ -1,5 +1,5 @@
 // The mouth and its spoon, drawn from a few numbers. Units are its own; centre is 0,0.
-import { el } from './glyphs.js?v=d443c574';
+import { el } from './glyphs.js?v=c7faa457';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const f = (n) => Math.round(n * 10) / 10;

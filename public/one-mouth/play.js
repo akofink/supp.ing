@@ -1,9 +1,9 @@
 // One mouth: hold for the s, pull open for the vowel, let go for the p.
-import { el, glyph, ink, place } from './glyphs.js?v=d443c574';
-import { createMouth, halfWidth } from './lips.js?v=d443c574';
-import { COLORS, SEND_LIMIT, compose, justify, liveLetters, pack, poster, quantize, unpack, vowelAt } from './score.js?v=d443c574';
-import * as sound from './audio.js?v=d443c574';
-import { FRAME, V_LIMIT, chew } from './voice.js?v=d443c574';
+import { el, glyph, ink, place } from './glyphs.js?v=c7faa457';
+import { createMouth, halfWidth } from './lips.js?v=c7faa457';
+import { COLORS, SEND_LIMIT, compose, justify, liveLetters, pack, poster, quantize, unpack, vowelAt } from './score.js?v=c7faa457';
+import * as sound from './audio.js?v=c7faa457';
+import { FRAME, V_LIMIT, chew } from './voice.js?v=c7faa457';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), score = $('score'), list = $('words'), hint = $('hint'), say = $('say');
@@ -94,7 +94,7 @@ function arrange(svg, nodes, set, part, row) {
 // the newest mouthful is set large, on a line of its own
 function setLarge(svg, nodes, set, wide) {
   const k = unit() / 100, laid = place(set);
-  const big = clamp(Math.min(score.clientHeight * .36 / ((laid.bottom - laid.top) * k), Math.max(1, wide / (laid.width * k))), .8, 2);
+  const big = clamp(Math.min(score.clientHeight * .36 / ((laid.bottom - laid.top) * k), Math.max(1, wide / (laid.width * k))), score.clientHeight < 220 ? .35 : .8, 2);
   const [row] = justify([set], wide, k * big, 0, k * .7);
   row.k = Math.min(row.k, k * big);
   arrange(svg, nodes, set, row.parts[0], row);
@@ -102,7 +102,8 @@ function setLarge(svg, nodes, set, wide) {
 
 // while it is being made a word keeps one size, and runs on to a new line when it must
 function setLive(svg, nodes, set, wide) {
-  const k = unit() * (wide < 600 ? 1.25 : 1.7) / 100;
+  // never taller than the room there is for it
+  const k = Math.min(unit() * (wide < 600 ? 1.25 : 1.7), Math.max(14, (score.clientHeight - 20) / 2.6)) / 100;
   const lines = [];
   let from = 0;
   for (let j = 2; j <= set.length; j++) {
@@ -180,7 +181,6 @@ function tools() {
 
 function begin() {
   if (take) return;
-  unseal();
   react = null;
   stain = 0;
   const parts = figure();
@@ -553,6 +553,12 @@ function frame(time) {
   requestAnimationFrame(frame);
 }
 
+// an unopened gift is not spoken over: the press only points at it
+function nudge() {
+  say.textContent = 'Hear them first, or watch without sound.';
+  if (!reduced.matches) $('gift').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 260 });
+}
+
 // ---------- hands on glass ----------
 const hands = new Map();
 let spent = false;            // after the p, wait until every finger has left
@@ -564,17 +570,20 @@ function readHands() {
   const half = list_.length > 1
     ? Math.abs(list_[0].x - list_[1].x) / 2
     : Math.abs(list_[0].x - r.left - box.cx);
-  target.spread = clamp((half / box.k - 50) / 270);
+  // two thumbs hold the corners; one finger shapes from wherever it landed, outward for wider
+  const one = list_[0], side = one.x0 - r.left < box.cx - 8 ? -1 : 1;
+  target.spread = list_.length > 1 ? clamp((half / box.k - 50) / 270) : clamp(.5 + side * (one.x - one.x0) / (box.k * 230));
   const pull = list_.reduce((a, p) => a + Math.abs(p.y - p.y0), 0) / list_.length;
-  target.open = clamp((pull - 6) / clamp(box.h * .3, 110, 190));
+  target.open = clamp((pull - 6) / (clamp(box.h * .3, 110, 190) * 1.5));
 }
 
 stage.addEventListener('pointerdown', (e) => {
   if (e.button > 0 || spent) return;
   e.preventDefault();
+  if (sealed()) { nudge(); return; }
   hush();
   stage.setPointerCapture(e.pointerId);
-  if (hands.size < 2) hands.set(e.pointerId, { x: e.clientX, y: e.clientY, y0: e.clientY });
+  if (hands.size < 2) hands.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
   begin();
   readHands();
 });
@@ -622,6 +631,7 @@ addEventListener('keydown', (e) => {
   if (!starters(e.code) && !(take && (arrow || flap))) return;
   e.preventDefault();
   if (e.repeat) return;
+  if (sealed()) { nudge(); return; }
   down.add(e.code);
   hush();
   begin();
@@ -688,9 +698,14 @@ $('keep').addEventListener('click', async () => {
 
 $('send').addEventListener('click', async () => {
   hush();
-  $('link').value = `${location.origin}${location.pathname}#m=${pack(entries.map((e) => e.take))}`;
-  $('sent').textContent = entries.length > SEND_LIMIT ? `Your last ${SEND_LIMIT} mouthfuls are in it.` : '';
-  $('cargo').replaceChildren(...entries.slice(-SEND_LIMIT).map((e) => {
+  // answering someone, only your own mouthfuls go back to them
+  const mine = entries.filter((e) => !e.theirs);
+  $('link').value = mine.length ? `${location.origin}${location.pathname}#m=${pack(mine.map((e) => e.take))}` : '';
+  $('link').hidden = $('copy').hidden = !mine.length;
+  $('sent').textContent = !mine.length ? 'Those are theirs. Make a mouthful of your own, then send it back.'
+    : mine.length > SEND_LIMIT ? `Your last ${SEND_LIMIT} mouthfuls are in it.`
+    : mine.length < entries.length ? 'Only your own are in it.' : '';
+  $('cargo').replaceChildren(...mine.slice(-SEND_LIMIT).map((e) => {
     const word = document.createElement('span');
     word.textContent = e.word;
     word.style.color = e.color;
@@ -715,7 +730,7 @@ function receive() {
   if (!takes.length) return;
   for (const d of document.querySelectorAll('dialog[open]')) d.close();
   rinse();
-  for (const t of takes) enter(newEntry(t));
+  for (const t of takes) enter({ ...newEntry(t), theirs: true });
   $('gift-count').textContent = takes.length === 1 ? 'a mouthful' : `${takes.length} mouthfuls`;
   document.body.classList.add('sealed');
   $('gift').hidden = false;

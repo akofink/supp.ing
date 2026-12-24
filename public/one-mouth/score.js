@@ -1,10 +1,13 @@
 // From a recorded mouthful to words on a page: letters, rows, the poster and the link.
-import { place } from './glyphs.js?v=d443c574';
-import { outline } from './lips.js?v=d443c574';
-import { FRAME, S_LIMIT, V_LIMIT } from './voice.js?v=d443c574';
+import { place } from './glyphs.js?v=c7faa457';
+import { outline } from './lips.js?v=c7faa457';
+import { FRAME, S_LIMIT, V_LIMIT } from './voice.js?v=c7faa457';
 
 export const COLORS = { sp: '#e9e4ff', i: '#ffe14d', a: '#c4f56a', o: '#ffc58f', u: '#ff9d42', ou: '#8ff0d2', slurp: '#ffb0c8' };
-export const vowelAt = (spread, open) => open >= .5 ? (spread > .62 ? 'a' : 'o') : spread < .35 ? 'ou' : spread > .62 ? 'i' : 'u';
+// A straight pull is sup at any easy depth; sop is all the way down, or down and pursed.
+export const vowelAt = (spread, open) => spread > .62 ? (open >= .5 ? 'a' : 'i')
+  : spread < .35 ? (open >= .5 ? 'o' : 'ou')
+  : open >= .9 ? 'o' : 'u';
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const B = 100;                 // letters are set on a base of 100, then scaled to fit
 const S_LETTER = 170;          // ms of s for each letter
