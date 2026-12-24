@@ -4,6 +4,7 @@ import { poly, portrait, WORDS } from './room.js';
 
 // k: how far the spoons have come, 0 at the pot, 1 in each other's mouths. ate: 0..1 after that.
 export function drawSide(c, w, h, k, ate, t, stain) {
+  if (w / h < 0.85) return drawTall(c, w, h, k, ate, t, stain);
   const u = Math.min(w / 540, h / 690), W = w / u / 2, X = Math.min(W - 62, 395), cx = w / 2, ty = h * 0.63;
   const wall = mix('#d9b84a', '#e2d53c', ate);
   c.fillStyle = wall; c.fillRect(0, 0, w, h);
@@ -30,6 +31,49 @@ export function drawSide(c, w, h, k, ate, t, stain) {
   fist(c, X - 46, -34, C.skin, C.suit, X, -1); fist(c, -X + 46, -34, C.ear, '#12939a', -X, 1);
   c.restore();
 }
+// On a tall screen: across the table and up it, the guest behind the far edge, the visitor in front.
+function drawTall(c, w, h, k, ate, t, stain) {
+  const u = Math.min(w / 390, h / 740), cx = w / 2, W = w / u / 2, F = (h * 0.5) / u, B = h / u, wall = mix('#d9b84a', '#e2d53c', ate), dot = mix(wall, INK, 0.11);
+  c.fillStyle = wall; c.fillRect(0, 0, w, h); c.save(); c.translate(cx, 0); c.scale(u, u);
+  for (let r = 0; r * 54 < F; r++) for (let q = -Math.ceil(W / 62) - 1; q <= W / 62 + 1; q++) { const x = (q + (r % 2 ? 0.5 : 0)) * 62, y = F - r * 54 - 30; oval(c, dot, x, y - 9, 6, 9); line(c, dot, 3, [[x, y], [x, y + 17]]); }
+  for (const [x, y, i] of [[-134, F - 226, 7], [-52, F - 214, 8]]) { c.save(); c.translate(x, y); portrait(c, 0, 0, 68, 96, i, { pull: 1 }, { cx: 0 }); c.restore(); }
+  for (const x of [-150, -84]) { for (const s of [-22, 22]) line(c, '#4a1d5a', 10, [[x + s, F + 10], [x + s, F - 92]]); for (const y of [-78, -54, -30]) line(c, '#4a1d5a', 9, [[x - 22, F + y], [x + 22, F + y]]); }
+  const j = ease(k), open = ease((k - 0.45) / 0.4) * (1 - ease(ate * 3)), chew = ate > 0 ? Math.sin(t * 13) * 0.12 * (1 - ate) : 0, o = open + Math.max(0, chew), load = ate > 0 ? 0 : 1;
+  const gx = 106, gs = 1.3, yx = -98, ys = 1.72, yy = B - 62;
+  const theirFist = [gx - 26, F - 26], myFist = [yx + 108, yy - 46], theirMouth = [gx - 38 * gs, F - 64 * gs], myMouth = [yx + 50 * ys, yy - 70 * ys], mid = lerp(F, B, 0.34);
+  const theirs = [lerp(-6, myMouth[0], j), lerp(mid - 44, myMouth[1], j) - Math.sin(j * 3.1) * 18], mine = [lerp(56, theirMouth[0], j), lerp(mid - 52, theirMouth[1], j)];
+  handle(c, theirFist, theirs, 190, 13, true);
+  person(c, gx, -gs, o, ate, them, stain, F);
+  // the table, running up to them
+  const far = 230, near = 330, X = (e, y) => e * lerp(far, near, (y - F) / (B - F));
+  poly(c, '#3f1a55', [[-far, F], [far, F], [near, B], [-near, B]]); poly(c, '#5b2a75', [[-62, F], [62, F], [110, B], [-110, B]]);
+  for (let x = -far; x < far; x += 24) poly(c, C.band, [[x, F], [x + 24, F], [x + 12, F + 15]]);
+  for (let y = F; y < B; y += 26) for (const e of [-1, 1]) poly(c, '#3f1a55', [[e * lerp(62, 110, (y - F) / (B - F)), y], [e * lerp(62, 110, (y + 26 - F) / (B - F)), y + 26], [e * lerp(50, 96, (y + 13 - F) / (B - F)), y + 13]]);
+  for (const [x, y] of [[-128, F + 62], [148, F + 150]]) { oval(c, C.gold, x, y, 24, 10); fill(c, C.white, [[x - 9, y, 1], [x - 9, y - 74, 1], [x + 9, y - 70, 1], [x + 9, y, 1]], 1, 270); fill(c, '#ffb52e', [[x - 10, y - 86], [x + Math.sin(t * 9 + x) * 3, y - 122, 1], [x + 10, y - 86], [x, y - 74]], 1.4, 271); }
+  // the pot
+  c.save(); c.translate(6, mid); for (const e of [-1, 1]) { c.beginPath(); c.arc(e * 80, -26, 15, 0, TAU); c.lineWidth = 9; c.strokeStyle = '#0f7f86'; c.stroke(); }
+  fill(c, '#12939a', [[-80, -40, 1], [-76, 2], [-44, 34], [0, 42], [44, 34], [76, 2], [80, -40, 1]], 2, 272); for (let i = -3; i <= 3; i++) oval(c, C.gold, i * 21, 2 + (9 - i * i) * 1.2, 5); oval(c, C.white, 0, -40, 83, 29); oval(c, '#0a4d55', 0, -39, 74, 24); oval(c, C.soup, 0, -35, 66, 19); c.restore();
+  handle(c, theirFist, theirs, 0, 13, false); knuckles(c, theirFist, C.skin, C.suit, [gx - 8, F + 4], -1, 1.35); scoop(c, theirs, 1, load, 1.7);
+  handle(c, myFist, mine, 260, 15, false, true); scoop(c, mine, -1, load, 1.7);
+  person(c, yx, ys, o, ate, you, stain, yy); knuckles(c, myFist, C.ear, '#12939a', [yx + 10, yy + 26], 1, 1.7);
+  c.restore();
+}
+function handle(c, hand, b, tail, th, only, words) {
+  const dx = hand[0] - b[0], dy = hand[1] - b[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, from = only ? hand : b, to = [hand[0] + ux * tail, hand[1] + uy * tail];
+  line(c, C.silverDark, th, [[from[0] + 1.5, from[1] + 1.5], [to[0] + 1.5, to[1] + 1.5]]); line(c, C.silver, th - 2.5, [from, to]);
+  if (!words) return;
+  const str = WORDS.join('  '), step = Math.min(8, (d - 58) / str.length), a = Math.atan2(-uy, -ux); if (step < 2.6) return;
+  c.fillStyle = INK; c.font = `900 ${th * 0.92}px "Londrina Solid", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  [...str].forEach((ch, i) => { const q = 32 + i * step; c.save(); c.translate(hand[0] - ux * q, hand[1] - uy * q); c.rotate(a); c.scale(Math.min(1, step / (th * 0.45)), 1); c.fillText(ch, 0, 0.5); c.restore(); });
+}
+function scoop(c, b, s, load, k) {
+  c.save(); c.translate(b[0], b[1]); c.scale(s * k, k); if (load) fill(c, C.soup, [[-27, -3], [-12, -9], [6, -4], [4, 2], [-24, 2]], 1.2, 210);
+  fill(c, C.silver, [[8, -4, 1], [-2, 9], [-15, 12], [-27, 6], [-32, -4, 1], [-20, -1], [-8, -1]], 0.8, 211); c.restore();
+}
+function knuckles(c, p, skin, sleeve, from, s, k) {
+  limb(c, sleeve, from, [(from[0] + p[0]) / 2 + s * 8, Math.max(from[1], p[1]) + 26 * k], [p[0] - s * 10 * k, p[1] + 12 * k], 40 * k, 27 * k);
+  c.save(); c.translate(p[0], p[1]); c.scale(s * k, k); fill(c, C.white, [[-20, 4, 1], [-9, -3, 1], [-3, 17, 1], [-15, 24, 1]], 1, 220); fill(c, skin, [[-12, 4], [-8, -11], [9, -11], [13, 3], [6, 13], [-7, 14]], 1.2, 221); for (const i of [0, 1, 2]) line(c, mix(skin, INK, 0.3), 2, [[-5 + i * 5, -8], [-4 + i * 5, 2]]); c.restore();
+}
 function spoon(c, hand, b, s, load, words, X) {
   const dx = hand[0] - b[0], dy = hand[1] - b[1], d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d, back = [hand[0] + ux * 170, hand[1] + uy * 170];
   line(c, C.silverDark, 9, [[b[0], b[1] + 1.5], [back[0], back[1] + 1.5]]); line(c, C.silver, 7.5, [b, back]);
@@ -42,7 +86,7 @@ function fist(c, x, y, skin, sleeve, bx, s) {
   limb(c, sleeve, [bx + s * 2, 6], [bx + s * 26, 14], [x - s * 12, y + 12], 40, 27);
   c.save(); c.translate(x, y); c.scale(s, 1); fill(c, C.white, [[-20, 4, 1], [-9, -3, 1], [-3, 17, 1], [-15, 24, 1]], 1, 220); fill(c, skin, [[-12, 4], [-8, -11], [9, -11], [13, 3], [6, 13], [-7, 14]], 1.2, 221); for (const i of [0, 1, 2]) line(c, mix(skin, INK, 0.3), 2, [[-5 + i * 5, -8], [-4 + i * 5, 2]]); c.restore();
 }
-function person(c, x, s, open, ate, who, stain) { c.save(); c.translate(x, 0); c.scale(s, 1); who(c, open, ate, stain); c.restore(); }
+function person(c, x, s, open, ate, who, stain, y = null) { c.save(); c.translate(x, y ?? 0); c.scale(s, y === null ? 1 : Math.abs(s)); who(c, open, ate, stain); c.restore(); }
 const seat = (c) => { line(c, INK, 11, [[-42, 190], [-46, -74]]); line(c, INK, 11, [[-42, 74], [40, 74]]); line(c, INK, 11, [[34, 74], [34, 190]]); };
 // Both face right; the guest is turned round.
 function you(c, open, ate) {

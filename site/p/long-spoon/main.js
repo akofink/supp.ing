@@ -16,25 +16,27 @@ const ITEMS = { roll: { x: -0.6, z: 0.66 }, glass: { x: 0.7, z: 0.52 }, napkin: 
 // What the guest gets up to. cover: said when you look up. after: said if you let them finish.
 const DEEDS = {
   roll: { cover: ['Crumb.', 'It looked lonely.'], after: 'Half each. I buttered it.', side: -1 },
-  thread: { cover: ['Is that a new ear?', 'Just admiring the back wall.'], after: 'There. You had a thread.' },
+  thread: { cover: ['Is that a new ear?', 'Just admiring the back wall.'], after: ['There. You had a thread.', 'And a button.', 'And this was behind your ear.'] },
   glass: { cover: ['Only smelling it.', 'It was about to fall.'], after: 'Yours was corked. Have mine.', side: 1 },
-  shadow: { cover: ['What? Where?', 'It does that by itself.'], after: 'Look. A rabbit.' },
+  shadow: { cover: ['What? Where?', 'It does that by itself.'], after: ['Look. A rabbit.', 'And a dog.', 'That one is just me.'] },
   napkin: { cover: ['Lovely hem.', 'I was folding it.'], after: 'It is a swan.', side: -1 },
   key: { cover: ['Nice weight, for a key.', 'Is this the front or the back?'], after: 'I will see you out.', side: -1 },
 };
+const CAUSE = { lips: 'You took it back. Your spoon has grown.', rap: 'You rapped their hand. Your spoon has grown.' };
 const NOTCH = {
-  2: ['', 'Your spoon has grown.'], 3: ['them', 'Was it always that long?'], 4: ['', 'It is over your shoulder and into the curtains.'],
+  1: ['', 'There it goes again.'],  2: ['', 'It has grown again.'], 3: ['them', 'Was it always that long?'], 4: ['', 'It is over your shoulder and into the curtains.'],
   5: ['', 'That was the lamp.'], 6: ['them', 'Can you hear me from there?'], 7: ['', 'It is as long as the table now.'],
 };
 
-let g, w = 0, h = 0, dpr = 1, now = 0, evenings = 0;
-const seen = new Set(JSON.parse(localStorage.getItem('long-spoon-evenings') || '[]'));
+let capY = 90, g, w = 0, h = 0, dpr = 1, now = 0, evenings = 0;
+const seen = new Set();
+try { for (const k of JSON.parse(localStorage.getItem('long-spoon-evenings') || '[]')) if (['step', 'rolls', 'alone', 'fed'].includes(k)) seen.add(k); } catch { /* no storage, or nothing sensible in it */ }
 
 function fresh() {
   g = {
     t: 0, L: 1, Lv: 1, Ls: 0, knops: [], best: 1, bestKnops: [], phase: 'supper', soup: POT,
     hold: null, latch: false, held: 0, p: 0, q: 0, load: 1, mode: 'rest', mt: 0, armed: true,
-    queue: ['roll', 'thread', 'glass', 'shadow', 'napkin', 'key'], deed: null, wait: 0, doubts: 0, grewAt: -9, falls: [], chew: 0, wave: 0, side: null, free: 0, extra: 0, asked: {},
+    queue: ['roll', 'glass', 'thread', 'shadow', 'napkin', 'key'], deed: null, wait: 0, doubts: 0, grewAt: -9, falls: [], chew: 0, wave: 0, side: null, free: 0, extra: 0, thefts: 0, looked: false, finished: {}, asked: {},
     f: face('polite'), mood: null, moodT: 0, items: Object.fromEntries(Object.keys(ITEMS).map((k) => [k, { ...ITEMS[k], on: true, done: false }])),
     spills: [], gulp: 0, ears: 0, lean: 0, shake: 0, pops: [], lines: [], line: null, later: [], told: {}, rap: null, rabbit: 0, threadUp: 0,
     clonks: 0, fed: 0, theirs: 0, tz: 1, tzTo: 1, offer: false, stain: false, end: null, et: 0, hatLift: 0, under: 'none', gx: 0, door: 0, parcel: false, hinted: false, idle: 0, sups: 0, slide: 0,
@@ -54,17 +56,18 @@ function tickLines() {
     sayEl.className = `on ${l.who}`; sayEl.firstElementChild.textContent = l.who ? `“${l.text}”` : l.text; live.textContent = l.text;
     if (l.who) sound.mutter(l.text.length);
   }
+  sayEl.classList.toggle('low', !!g.deed && g.deed.id === 'thread'); sayEl.classList.toggle('left', !!g.side && w / h < 0.85);   // off the hat
   if (g.line && g.t - g.line.on > g.line.dur) { g.line = null; sayEl.className = ''; }
 }
 const later = (s, fn) => g.later.push({ at: g.t + s, fn });
 const mood = (m, dur) => { g.mood = m; g.moodT = dur; };
 
 // ---------- the spoon ----------
-function grow(kind) {
+function grow(kind, why = kind) {
   if (g.L >= FULL) return;
   g.knops[g.L] = kind; g.L++; g.doubts++; g.shake = 1; g.fresh = 1; g.grewAt = g.t; if (g.mode === 'pull') g.mode = 'back'; sound.grow(g.L);
   if (g.L > g.best) { g.best = g.L; g.bestKnops = g.knops.slice(0, g.L); }
-  if (!g.told[g.L]) { g.told[g.L] = 1; const [who, text] = NOTCH[g.L]; say(who, text, 2.6, 1.5); if (g.L === 5) later(0.7, () => sound.crash()); }
+  if (!g.told[g.L]) { g.told[g.L] = 1; const [who, text] = g.told.grew || g.L > 4 ? NOTCH[g.L] : ['', CAUSE[why] || 'You looked up. Your spoon has grown.']; g.told.grew = 1; say(who, text, 2.8, 1.5); if (g.L === 5) later(0.7, () => sound.crash()); }
   if (g.L === FULL) { g.phase = 'far'; g.deed = null; g.p = 0; g.mode = 'back'; g.soup = Math.max(g.soup, 5); g.hold = null; g.latch = false; say('them', 'Hello?', 2.4, 4.4); later(4.4, () => { g.wave = 2.4; }); }
 }
 function shrink() { if (g.L > 0 && g.phase === 'supper') { g.falls.push({ t: 0, kind: g.knops[g.L - 1] }); g.L--; g.knops.length = Math.min(g.knops.length, g.L); sound.shrink(); if (!g.told.s) { g.told.s = 1; say('', 'Your spoon is a little shorter.', 2.4, 1.9); } } }
@@ -75,7 +78,7 @@ function press(what) {
 }
 // Letting go part way is looking up.
 function release(look) {
-  const was = g.hold; g.hold = null; g.latch = false;
+  const was = g.hold; g.hold = null; g.latch = false; if (was && look) g.looked = g.looked || (g.deed && g.deed.state === 'go' && g.mode === 'pull');
   if (!was || !look || g.end) return;
   if (was === 'me' && g.mode === 'pull') {
     const d = g.deed; spill();
@@ -98,7 +101,7 @@ function rap() {
   g.rap = { t: 0, x: d.hand.x, z: d.hand.z }; g.hold = null; g.latch = false; sound.rap();
   hush(); d.state = 'caught'; d.t = 0; d.ow = true; mood('hurt', 1.9); say('them', g.told.ow ? 'Again?' : 'Ow.', 1.8); g.told.ow = 1;
   const at = g.queue.indexOf('key'); if (at < 0) g.queue.push(d.id); else g.queue.splice(at, 0, d.id);
-  grow('shadow'); return true;
+  grow('shadow', 'rap'); return true;
 }
 
 const potZ = () => cam.D - Math.min(0.74, cam.D * 0.45);
@@ -113,7 +116,7 @@ function bowlAt() {
 }
 
 // the evening's end can call the table back in
-const aim = () => (g.end === 'fed' && g.et > 1.9 ? 0.35 : g.L);
+const aim = () => (g.end === 'fed' ? 0.35 : g.L);
 function step(dt) {
   g.t += dt; g.mt += dt; g.idle += dt;
   // spring for the length of everything
@@ -156,7 +159,7 @@ function step(dt) {
 function sideStep(dt) {
   const q = g.side; if (g.hold) g.idle = 0;
   if (q.k < 1) { if (g.hold) { q.k = Math.min(1, q.k + dt / 2.5); if (q.k === 1) { sound.sup(4); later(0.18, () => sound.sup(2)); g.hold = null; g.latch = false; } } else if (g.idle > 5 && !g.told.side) { g.told.side = 1; say('them', 'My arm is getting tired.', 3); } }
-  else if ((q.ate += dt / 2.3) >= 1) { g.side = null; g.tz = g.tzTo = 1; finish('fed'); }
+  else if ((q.ate += dt / 2.3) >= 1) { g.side = null; g.tz = g.tzTo = 1; g.theirs = 0; g.Lv = 0.35; g.Ls = 0; g.zoom = 1; g.p = g.q = 0; finish('fed'); }
 }
 function sup() {
   g.p = 1; g.load = 0; g.soup--; g.sups++; g.gulp = 1; g.chew = 1; g.mode = 'back'; g.mt = 0; sound.sup(g.L);
@@ -179,7 +182,7 @@ function accept() {
 // ---------- what they do while you are not looking ----------
 function deeds(dt, busy) {
   const d = g.deed; g.wait -= dt;
-  if (!d) { if (busy && g.p > 0.14 && g.wait <= 0 && g.queue.length) { if (g.queue[0] === 'key' && (g.L > 0 || g.doubts > 1)) { g.queue.unshift(['shadow', 'thread'][g.extra++ % 2]); g.wait = 0; } const id = g.queue.shift(); g.deed = { id, q: 0, t: 0, state: 'go', hand: null, walk: 0 }; } return; }
+  if (!d) { if (busy && g.p > 0.14 && g.wait <= 0 && g.queue.length) { if (g.queue[0] === 'key' && (g.L > 0 || g.doubts > 1)) { const more = ['shadow', 'thread', 'shadow', 'thread'].find((k, i) => i >= g.extra % 2 && (g.finished[k] || 0) < 3); if (!more) return; g.extra++; g.queue.unshift(more); g.wait = 0; } const id = g.queue.shift(); g.thefts += ITEMS[id] ? 1 : 0; g.deed = { id, q: 0, t: 0, state: 'go', hand: null, walk: 0 }; } return; }
   const it = g.items[d.id], home = { x: DEEDS[d.id].side ? DEEDS[d.id].side * 0.45 : 0.4, z: cam.D - 0.12 };
   d.t += dt;
   if (d.state === 'go' && busy) { d.q = Math.min(1, d.q + dt / (1.02 + 0.32 * g.L)); d.walk += dt * 13; if (it) sound.step(d.walk); if (d.q >= 1) { d.state = it ? 'grab' : 'show'; d.t = 0; if (it) sound.grab(); } }
@@ -192,7 +195,7 @@ function deeds(dt, busy) {
     else if (d.state === 'give') { const j = ease(d.t / 0.65); if (d.t < 0.65) d.hand = { x: lerp(home.x * 0.4, goal.x, j), z: lerp(cam.D - 0.05, goal.z, j), pose: 1, lift: 40 * (1 - j) + 30 * Math.sin(j * 3.1), item: d.id }; else { it.on = true; const o = ease((d.t - 0.65) / 0.5); d.hand = { x: lerp(goal.x, home.x, o), z: lerp(goal.z, home.z, o), pose: 0, lift: 10 }; if (d.t > 1.15) { shrink(); g.deed = null; g.wait = 0.1; } } }
     else d.hand = { x: lerp(home.x, goal.x, k) + (d.state === 'go' ? Math.sin(d.walk * 0.5) * 0.02 : 0), z: lerp(home.z, goal.z, k), pose: 0, walk: d.state === 'go' ? d.walk : null, lift: d.state === 'go' && busy ? Math.abs(Math.sin(d.walk)) * 5 : 0 };
   } else if (d.state === 'show') {
-    if (d.t - dt <= 0) { hush(); say('them', DEEDS[d.id].after, 2.7); mood('joy', 2); }
+    if (d.t - dt <= 0) { hush(); d.nth = g.finished[d.id] || 0; g.finished[d.id] = d.nth + 1; say('them', DEEDS[d.id].after[Math.min(2, d.nth)], 2.7); mood(d.id === 'shadow' && d.nth === 2 ? 'innocent' : 'joy', 2); }
     if (d.id === 'thread') { g.threadUp = clamp(Math.min(d.t * 5, (2.2 - d.t) * 4)); d.q = Math.max(0, 1 - ease(d.t / 0.5)); } else { d.q = Math.max(0, 1 - ease(d.t / 0.35)); g.rabbit = clamp(Math.min(d.t * 4, (2.4 - d.t) * 4)); }
     if (d.t > 2.4) { g.threadUp = g.rabbit = 0; shrink(); g.deed = null; g.wait = 0.1; }
   }
@@ -203,9 +206,8 @@ function clonk() {
   g.p = 1; g.mode = 'back'; g.hold = null; g.latch = false; g.shake = 1.6; g.spills.push({ x: 0.03, z: 0.55, r: 13 }); sound.clonk();
   if (g.fed) return; g.clonks++; hush();
   if (g.clonks === 1) { say('', 'The other end has met the wall behind you.', 2.8); later(2.3, () => { g.theirs = 1; sound.grow(5); }); say('them', 'Ah. We have had the same advice.', 3.4, 3.3); }
-  if (g.clonks === 2) { g.tryT = 0.01; say('them', 'Mine does it too.', 2.6, 1.5); }
-  if (g.clonks === 3) { mood('hopeful', 5); say('them', 'It does reach me, you know.', 3.6, 0.4); }
-  if (g.clonks >= 4) finish('alone');
+  if (g.clonks === 2) { g.tryT = 0.01; say('them', 'Mine does it too.', 2.2, 1.5); say('them', 'It does reach me, you know.', 3.6, 4); later(4, () => mood('hopeful', 5)); }
+  if (g.clonks >= 3) finish('alone');
 }
 function farStep(dt) {
   if (g.tryT) { g.tryT += dt; const k = g.tryT; g.tzTo = k < 0.9 ? cam.D - 1.6 : 1; if (k > 0.8 && !g.tryK) { g.tryK = 1; g.shake = 0.7; sound.clonk(0.5); mood('startled', 0.4); } if (k > 1.6) g.tryT = 0; }
@@ -220,13 +222,13 @@ const FIN = {
   step: ['You are on the step with a teaspoon.', 'They have your hat, your key and the rest of the soup.'],
   alone: ['They lifted their hat. It was too far to see.', 'They left you something. You cannot reach it.'],
   rolls: ['They lifted their hat to say good night.', 'Two bread rolls. You were nearly right.'],
-  fed: ['They took off their hat at the table.', 'Horns, then. You passed them the bread.'],
+  fed: ['They took off their hat at the table.', 'Horns, then. Somebody has knitted them covers.'],
 };
 function finish(id) {
   if (g.end) return;
   g.end = id; g.et = 0; g.hold = null; g.latch = false; g.offer = false; g.moodT = 0; g.mood = null; g.deed = null; g.threadUp = g.rabbit = 0; hush(); sound.pull(false);
   $('me').disabled = $('them').disabled = true;
-  if (id === 'rolls') say('them', 'Well. That was the soup.', 2); if (id === 'alone') say('them', 'I should be going.', 2.2); if (id === 'fed') say('them', 'May I?', 1.8);
+  if (id === 'rolls') say('them', 'Well. That was the soup.', 1.4); if (id === 'alone') say('them', 'I should be going.', 1.5); if (id === 'fed') say('them', 'May I?', 1.4);
   if (id === 'step') { g.line = null; sayEl.className = ''; sound.door(); }
 }
 function endStep(dt) {
@@ -281,17 +283,18 @@ function draw(dt) {
   if (g.side) { drawSide(c, w, h, g.side.k, clamp(g.side.ate), still.matches ? 0.4 : g.t, g.stain); return; }
   const shake = still.matches ? 0 : g.shake * g.shake * 5;
   c.save(); c.translate(Math.sin(g.t * 71) * shake, Math.cos(g.t * 83) * shake);
-  cam = R.camera(w, h, g.Lv);
+  cam = R.camera(w, h, g.Lv, capY);
   const v = cam, loom = guestFace(dt), f = { ...g.f }, d = g.deed;
   f.gape = Math.max(0, f.gape); if (g.mood === 'joy' && g.mode !== 'rest') f.dy += Math.sin(g.t * 18) * 3 * cut.w;
   const zoomTo = g.end === 'alone' && g.et > 6.3 ? 2.5 : g.phase !== 'far' || g.end || g.offer ? 1 : g.q > 0.04 || (g.mood === 'joy' && g.fed) ? 1 + 1.9 * (g.q > 0.04 ? ease(g.q * 1.5) : 1) : g.tryT || (g.clonks === 1 && !g.fed && g.theirs && g.mode === 'rest' && g.line && !g.hold) ? 1.75 : 1;
-  g.zoom = lerp(g.zoom || 1, zoomTo, still.matches ? 1 : 1 - Math.exp(-dt * 4.5));
-  if (g.zoom > 1.002) { const gy = v.far - 170 * v.U * v.s1 * v.G; c.translate(v.cx, lerp(gy, h * 0.42, clamp((g.zoom - 1) / 1.9))); c.scale(g.zoom, g.zoom); c.translate(-v.cx, -gy); }
+  const clear = g.end ? 9 : Math.max(1, (h * 0.46 - capY - 6) / (345 * v.U * v.s1 * v.G));   // no closer than the caption allows
+  g.zoom = lerp(g.zoom || 1, Math.min(zoomTo, clear), still.matches ? 1 : 1 - Math.exp(-dt * 4.5));
+  if (g.zoom > 1.002) { const gy = v.far - 170 * v.U * v.s1 * v.G; c.translate(v.cx, lerp(gy, g.end ? Math.min(h * 0.42, g.free * 0.62) : h * 0.46, clamp((g.zoom - 1) / (Math.min(clear, 2.9) - 1 || 1)))); c.scale(g.zoom, g.zoom); c.translate(-v.cx, -gy); }
   const lift = g.hatLift; f.hatY -= lift * 104; f.hatTilt += lift * 0.34;
   const st = { pull: g.hold === 'me' ? g.p : 0, shadow: d && d.id === 'shadow' ? ease(d.q) : 0, doorOpen: g.door, hatOnPeg: true, under: g.under, spills: g.spills };
   R.drawRoom(c, v, st);
   if (g.gx < 1) R.drawShadow(c, v, f, st);
-  if (g.rabbit) R.drawRabbit(c, v, g.rabbit);
+  if (g.rabbit) R.drawPuppet(c, v, g.rabbit, d ? d.nth : 0);
   if (g.theirs && g.gx < 0.02) theirSpoon(v, true);
   const gu = v.U * v.s1 * v.G * (1 + loom * 0.7), gx = g.gx * (st.doorX - v.cx), hop = g.gx > 0 && g.gx < 1 ? Math.abs(Math.sin(g.gx * 22)) * 9 : 0;
   const guest = () => { if (g.gx >= 0.999) return; c.save(); c.translate(v.cx + gx, v.far - hop * gu + g.gx * 14 * gu); c.scale(gu * (1 - g.gx * 0.12), gu * (1 - g.gx * 0.12)); c.rotate(g.gx > 0 && g.gx < 1 ? Math.sin(g.gx * 44) * 0.05 : 0); drawGuest(c, f, { under: g.under, breath: Math.sin(g.t * 1.9), stain: g.stain, noChair: g.gx > 0 }); c.restore(); };
@@ -317,7 +320,7 @@ function draw(dt) {
   list.sort((a, b) => b[0] - a[0]).forEach((q) => q[1]());
   if (up) {
     const su = gu * 0.95, a = hat ? { sx: v.cx + (108 + lift * 4) * gu, sy: v.far - (336 + lift * 78) * gu, su } : wave ? { sx: v.cx + (170 + (still.matches ? 0 : Math.sin(g.t * 9) * 26)) * gu, sy: v.far - (90 + 230 * wave) * gu, su } : { sx: v.cx + 178 * gu, sy: v.far - (120 + 120 * Math.max(g.threadUp, g.rabbit)) * gu, su };
-    raised(v, a, gu); if (!hat && g.threadUp) { c.save(); c.translate(a.sx, a.sy - 34 * gu); c.scale(gu, gu); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(24, 10, 20, 44, 0, 40); c.bezierCurveTo(-20, 36, 4, 70, 22, 84); c.lineWidth = 5; c.lineCap = 'round'; c.strokeStyle = '#12939a'; c.stroke(); c.restore(); }
+    raised(v, a, gu); if (!hat && g.threadUp) { c.save(); c.translate(a.sx, a.sy - 34 * gu); c.scale(gu, gu); found(d ? d.nth : 0); c.restore(); }
   }
   if (g.theirs && g.gx < 0.02) theirSpoon(v, false);
   // you
@@ -332,14 +335,22 @@ function draw(dt) {
   for (const p of g.pops) { const k = clamp(p.t / 1.1), u = v.U; c.save(); c.translate(v.cx - 6 * u, v.h * 0.845 - ease(Math.min(1, k * 2)) * 34 * u); c.rotate(-0.07); c.font = `900 ${66 * u}px "Londrina Solid", sans-serif`; c.textAlign = 'center'; const s = Math.min(1, v.w * 0.86 / c.measureText(p.s).width) * (k < 0.15 ? 0.6 + k * 2.7 : k > 0.82 ? Math.max(0.02, (1 - k) / 0.18) : 1); c.scale(s, s); c.lineWidth = 12 * u; c.lineJoin = 'round'; c.strokeStyle = INK; c.strokeText(p.s, 0, 0); c.fillStyle = C.soup; c.fillText(p.s, 0, 0); c.restore(); }
   // a doubt withdrawn drops off the spoon
   for (const q of g.falls) { const k = q.t / 1.1, u = v.U; c.save(); c.translate(v.x(0.34, 0.3) + k * 190 * u, v.y(0.3) - Math.sin(Math.min(1, k * 1.3) * Math.PI) * 90 * u + k * k * 240 * u); c.rotate(k * 7); R.knop(c, 0, 0, u * 1.05, q.kind); c.restore(); }
-  if (!g.touched && !g.end && g.t > 0.8) cue(v);
+  if (!g.touched && !g.end && g.t > 0.8) cue(v, 'hold', null);
+  if (!g.looked && !g.doubts && g.thefts > 1 && d && d.hand && d.state === 'go' && g.hold === 'me' && g.mode === 'pull') cue(v, 'let go', R.flatAt(v, d.hand.x, d.hand.z));
   c.restore();
 }
-// One word, until the first mouthful.
-function cue(v) {
+// One word until the first mouthful, and two for whoever has not yet looked up.
+function cue(v, word, to) {
   const u = v.U, k = still.matches ? 0 : (Math.sin(g.t * 3.4) + 1) / 2, x = Math.min(v.x(0.72, 0.3), v.w - 40 * u), y = v.y(0.33) + k * 7 * u;
-  c.save(); c.translate(x, y); c.font = `900 ${31 * u}px "Londrina Solid", sans-serif`; c.textAlign = 'center'; c.fillStyle = C.white; c.fillText('hold', 0, 0);
+  c.save(); c.translate(x, y); c.font = `900 ${31 * u}px "Londrina Solid", sans-serif`; c.textAlign = 'center'; c.fillStyle = C.white; c.lineWidth = 7 * u; c.lineJoin = 'round'; if (to) { c.strokeStyle = INK; c.strokeText(word, 0, 0); } c.fillText(word, 0, 0);
+  if (to) { c.translate(0, -11 * u); const a = Math.atan2(to.y - y, to.x - x) - Math.PI / 2; c.rotate(a); c.translate(0, Math.abs(Math.sin(a)) * 30 * u + 6 * u); }
   line(c, C.white, 5.5 * u, [[0, 13 * u], [0, 36 * u]]); c.beginPath(); c.moveTo(-10 * u, 27 * u); c.lineTo(0, 38 * u); c.lineTo(10 * u, 27 * u); c.stroke(); c.restore();
+}
+// What was on your shoulder.
+function found(n) {
+  if (n === 1) { oval(c, INK, 6, 2, 21); oval(c, C.gold, 6, 0, 18); for (const [x, y] of [[-5, -5], [5, -5], [-5, 5], [5, 5]]) oval(c, INK, 6 + x, y, 2.8); return; }
+  if (n === 2) { fill(c, C.crumb, [[-14, -4], [-4, -20], [14, -16], [20, 2], [8, 16], [-10, 12]], 1, 150); for (const [x, y] of [[-2, -6], [9, -4], [2, 6]]) oval(c, '#d98a2b', x, y, 3); return; }
+  c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(24, 10, 20, 44, 0, 40); c.bezierCurveTo(-20, 36, 4, 70, 22, 84); c.lineWidth = 5; c.lineCap = 'round'; c.strokeStyle = '#12939a'; c.stroke();
 }
 function raised(v, a, gu) {
   const sh = [v.cx + 128 * gu, v.far - 62 * gu], el = [v.cx + 236 * gu, v.far - 130 * gu], wr = [a.sx + 4 * gu, a.sy + 30 * gu];
@@ -359,16 +370,18 @@ function theirSpoon(v, behind) {
 
 // ---------- hands on ----------
 function hitHand(x, y) { const d = g.deed; if (!d || !d.hand || d.state !== 'go') return false; const q = R.flatAt(cam, d.hand.x, d.hand.z); return Math.hypot(x - q.x, y - q.y + 14 * q.u) < Math.max(34, 52 * q.u); }
+let owner = null;   // the finger that is holding; any other is a guest
 for (const id of ['me', 'them']) {
-  const el = $(id); let down = 0;
+  const el = $(id);
   el.addEventListener('pointerdown', (e) => {
     if (e.button) return; const b = view.getBoundingClientRect();
     if (hitHand(e.clientX - b.left, e.clientY - b.top) && rap()) return;
+    if (owner && g.hold && !g.latch) return;
     if (g.latch) { release(true); return; }
-    down = performance.now(); try { el.setPointerCapture(e.pointerId); } catch { /* synthetic */ }
+    owner = { id: e.pointerId, t: performance.now() }; try { el.setPointerCapture(e.pointerId); } catch { /* synthetic */ }
     press(id);
   });
-  const up = (e) => { if (!down) return; const short = performance.now() - down < 230; down = 0; if (e.type === 'pointercancel') return release(false); if (short && g.hold) g.latch = true; else release(true); };
+  const up = (e) => { if (!owner || e.pointerId !== owner.id) return; const short = performance.now() - owner.t < 230; owner = null; if (e.type === 'pointercancel') return release(false); if (short && g.hold) g.latch = true; else release(true); };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   el.addEventListener('contextmenu', (e) => e.preventDefault());
   el.addEventListener('click', (e) => { if (e.detail === 0 && !keyDown) { if (g.latch) release(true); else { press(id); g.latch = true; } } });
@@ -382,7 +395,7 @@ addEventListener('keydown', (e) => {
   keyDown = { k: e.key, t: performance.now() }; if (g.latch) { release(true); keyDown.t = 0; } else press(k);
 });
 addEventListener('keyup', (e) => { if (!keyDown || e.key !== keyDown.k) return; e.preventDefault(); const t = keyDown.t; keyDown = null; if (!t) return; if (performance.now() - t < 230 && g.hold) g.latch = true; else release(true); });
-const drop = () => { keyDown = null; release(false); };
+const drop = () => { keyDown = owner = null; release(false); };
 addEventListener('blur', drop); document.addEventListener('visibilitychange', () => { if (document.hidden) { drop(); sound.rest(); } });
 addEventListener('pointermove', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; }, { passive: true });
 
@@ -391,7 +404,7 @@ snd.addEventListener('click', async () => { const on = await sound.toggle(); snd
 
 function size() {
   const b = view.getBoundingClientRect(); w = b.width; h = b.height; dpr = Math.min(2, devicePixelRatio || 1); ptr.x = w / 2;
-  view.width = Math.round(w * dpr); view.height = Math.round(h * dpr); cam = R.camera(w, h, g ? g.Lv : 1);
+  view.width = Math.round(w * dpr); view.height = Math.round(h * dpr); const top = getComputedStyle(sayEl); capY = parseFloat(top.top) + parseFloat(top.fontSize) * 1.5; cam = R.camera(w, h, g ? g.Lv : 1, capY);
   if (g && !endEl.hidden) drawKeepsake($('keep'), g.best + 1, g.bestKnops);
 }
 fresh(); size(); addEventListener('resize', size);

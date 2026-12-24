@@ -42,15 +42,23 @@ export function drawStep(c, w, h, g, still) {
 }
 
 export function drawKeepsake(cv, n, knops) {
-  const boxW = cv.parentElement.clientWidth, H = cv.clientHeight, sum = WORDS.slice(0, n).reduce((a, s) => a + s.length + 3.6, 0), all = WORDS.reduce((a, s) => a + s.length + 3.6, 0);
-  const per = Math.max(8.4, (boxW - 100) / all), W = Math.max(boxW, Math.ceil(per * sum + 100)), d = Math.min(2, devicePixelRatio || 1);
-  cv.style.width = `${W}px`; cv.width = W * d; cv.height = H * d;
-  const c = cv.getContext('2d'); c.scale(d, d); const y = H / 2, hw = H * 0.21, x0 = 50, x1 = x0 + per * sum + 14;
-  c.beginPath(); c.roundRect(x0, y - hw, x1 - x0, hw * 2, [0, hw, hw, 0]); c.fillStyle = C.silver; c.fill();
-  c.fillStyle = C.silverDark; c.fillRect(x0, y + hw * 0.62, x1 - x0 - hw, hw * 0.38);
-  bowl(c, 40, y, 0, H / 92, 0); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${hw * 1.75}px "Londrina Solid", sans-serif`;
-  let x = x0;
-  WORDS.slice(0, n).forEach((s, i) => { if (i) knop(c, x, y, H / 74, knops[i - 1]); const wd = s.length * per; c.fillStyle = INK; const m = c.measureText(s).width, k = clamp(wd / m, 0.7, 1.5); c.save(); c.translate(x + (s.length + 3.6) * per / 2, y); c.scale(k, 1); c.fillText(s, 0, hw * 0.06); c.restore(); x += (s.length + 3.6) * per; });
+  const W = cv.parentElement.clientWidth, units = (l) => l.reduce((a, s) => a + s.length + 3.6, 0), d = Math.min(2, devicePixelRatio || 1);
+  const words = WORDS.slice(0, n), whole = (W - 74) / units(WORDS);
+  // where one length would be too small to read, it leaves on the right and comes back on the left
+  const rows = whole >= 7.6 || n < 5 ? [words] : [words.slice(0, 4), words.slice(4)], row = rows.length > 1 ? (innerHeight < 620 ? 32 : 42) : Math.min(54, innerHeight < 560 ? 40 : 54);
+  const per = rows.length > 1 ? Math.min((W - 54) / units(WORDS.slice(0, 4)), (W - 14) / units(WORDS.slice(4))) : Math.max(whole, Math.min(8.4, (W - 74) / units(words)));
+  const H = row * rows.length; cv.style.height = `${H}px`; cv.width = W * d; cv.height = H * d;
+  const c = cv.getContext('2d'); c.scale(d, d); c.textAlign = 'center'; c.textBaseline = 'middle';
+  let i = 0;
+  rows.forEach((list, r) => {
+    const y = row * (r + 0.5), hw = row * 0.21, last = r === rows.length - 1, x0 = r ? 0 : 50 * row / 54, x1 = last ? Math.min(W, x0 + per * units(list) + 14) : W;
+    c.beginPath(); c.roundRect(x0, y - hw, x1 - x0, hw * 2, last ? [0, hw, hw, 0] : 0); c.fillStyle = C.silver; c.fill();
+    c.fillStyle = C.silverDark; c.fillRect(x0, y + hw * 0.62, x1 - x0 - (last ? hw : 0), hw * 0.38);
+    if (!r) bowl(c, 40 * row / 54, y, 0, row / 92, 0);
+    c.font = `900 ${hw * 1.75}px "Londrina Solid", sans-serif`;
+    let x = r ? 14 : x0;
+    for (const s of list) { if (i) knop(c, x, y, row / 74, knops[i - 1]); c.fillStyle = INK; const k = clamp(s.length * per / c.measureText(s).width, 0.62, 1.5); c.save(); c.translate(x + (s.length + 3.6) * per / 2, y); c.scale(k, 1); c.fillText(s, 0, hw * 0.06); c.restore(); x += (s.length + 3.6) * per; i++; }
+  });
 }
 
 // Four pegs, four evenings. An empty peg gives nothing away.

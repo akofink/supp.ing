@@ -12,14 +12,14 @@ export const depthOf = (L) => (1 / Math.max(0.12, at(FAR, L)) - 1) / K;
 
 export const WORDS = ['HE MUST', 'HAVE A', 'LONG', 'SPOON', 'THAT MUST', 'EAT WITH', 'THE', 'DEVIL'];
 
-export function camera(w, h, L, push = 0) {
+export function camera(w, h, L, cap = 90) {
   const D = depthOf(L), s1 = 1 / (1 + K * D), t = clamp(L / 7);
   const U = Math.min(h * 0.00166, w * 0.0037);
-  const Y0 = h * 0.905, far = h * (L < 1 ? lerp(0.54, 0.505, clamp(L)) : lerp(0.505, 0.372, ease((L - 1) / 6))) + push;
+  const Y0 = h * 0.905, far = h * (L < 1 ? lerp(0.54, 0.505, clamp(L)) : lerp(0.505, 0.372, ease((L - 1) / 6)));
   const H = (far - Y0 * s1) / (1 - s1);
   const W = Math.min(w * 0.64, U * 262);
   const S = (z) => 1 / (1 + K * Math.max(z, -1.7));
-  return { G: lerp(0.88, 1.34, ease(t)), w, h, U, D, H, Y0, W, L, S, cx: w / 2, y: (z) => H + (Y0 - H) * S(z), x: (x, z) => w / 2 + x * W * S(z), far, s1 };
+  return { G: Math.min(lerp(0.88, 1.34, ease(t)), (far - cap - 4) / (506 * U * s1)), w, h, U, D, H, Y0, W, L, S, cx: w / 2, y: (z) => H + (Y0 - H) * S(z), x: (x, z) => w / 2 + x * W * S(z), far, s1 };
 }
 
 const WALL = ['#e2d53c', '#e0cd3b', '#d6b346', '#c99a56', '#b07a6e', '#8a5f88', '#61528c', '#46498c'];
@@ -101,13 +101,21 @@ export function drawShadow(cc, v, f, st) {
   c.restore();
   cc.save(); cc.setTransform(1, 0, 0, 1, 0, 0); cc.globalAlpha = 0.3 + k * 0.32; cc.drawImage(sheet, 0, 0); cc.restore();
 }
-export function drawRabbit(c, v, k) {
+// Shadow puppets: a rabbit, a dog, and one that takes no hands at all.
+export function drawPuppet(c, v, k, n = 0) {
   const u = v.U * v.S(v.D + 0.6) * k * v.G;
   const ink = mix('#d9cb3a', INK, 0.42);
   c.save(); c.translate(v.cx - 225 * u, v.far - 215 * u); c.scale(u * 1.3, u * 1.3);
+  if (n === 0) {
   fill(c, ink, [[-46, 20], [-40, -22], [-10, -36], [34, -20], [48, 8], [20, 26], [30, 80], [-30, 84]], 2, 90);
   limb(c, ink, [-22, -26], [-46, -70], [-34, -112], 24, 12); limb(c, ink, [2, -30], [6, -80], [30, -106], 24, 12);
-  oval(c, C.white, 16, -8, 5); c.restore();
+  oval(c, C.white, 16, -8, 5);
+  } else if (n === 1) {
+    fill(c, ink, [[-60, 84, 1], [-52, 10], [-34, -28], [-30, -74, 1], [-8, -40], [26, -34], [72, -22], [76, -6, 1], [30, 2, 1], [66, 20, 1], [58, 30], [16, 34], [2, 84, 1]], 2, 90); oval(c, C.white, 6, -16, 5);
+  } else {
+    fill(c, ink, [[-44, 84, 1], [-50, 10], [-40, -34], [-46, -92, 1], [-20, -56], [20, -56], [46, -92, 1], [40, -34], [50, 10], [44, 84, 1]], 2, 90); for (const e of [-1, 1]) oval(c, C.white, e * 16, -10, 5);
+  }
+  c.restore();
 }
 
 export function drawTable(c, v, st) {
