@@ -355,7 +355,7 @@ export class Renderer {
   // held: lowest rows still on the fork; before: the same line before the last tear.
   setCut(held, before) {
     const { gl, cutData } = this;
-    const v = (row) => (row >= GH ? 255 : Math.round(((row + 0.5) / GH) * 255));
+    const v = (row) => (row >= GH ? 255 : row <= 0 ? 0 : Math.round(((row + 0.5) / GH) * 255));
     for (let x = 0; x < GW; x++) {
       cutData[x * 4] = v(held[x]);
       cutData[x * 4 + 1] = v(before[x]);

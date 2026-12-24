@@ -183,6 +183,13 @@ export class Liquid {
     return { before, after: Int16Array.from(cut) };
   }
 
+  // Everything still held lets go at once, leaving nothing on the fork.
+  drop() {
+    const before = Int16Array.from(this.cut);
+    this.cut.fill(0);
+    return { before, after: Int16Array.from(this.cut) };
+  }
+
   // Leftmost and rightmost columns of bread on a grid row, or null if none is there.
   span(row) {
     if (row < 1 || row > GH - 2) return null;

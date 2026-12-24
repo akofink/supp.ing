@@ -10,6 +10,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 const DRY = -0.04; // depth: how far the foot of the slice is under, in slice heights
 const DIP = 0.3;
 const DEEPEST = 0.86;
+const EMPTY = 0.42; // where the bare fork hangs: clear of the wine, all of it in sight
 const STEP = 1 / 60;
 
 const GLOSS = {
@@ -18,7 +19,7 @@ const GLOSS = {
   sop: ['A sop: bread dipped or soaked in liquid.', 'English'],
   sup: ['sūpan: to sup, to take liquid into the mouth.', 'Old English'],
   torn: ['You waited. The soaked end is gone.', 'what is left can still be dipped'],
-  spent: ['Nothing much left to dip.', 'take a fresh slice'],
+  gone: ['The bread has left the fork.', 'take a fresh slice'],
 };
 
 let renderer;
@@ -34,6 +35,7 @@ let simTime = 0;
 let owed = 0;
 let level = 0;
 let tears = 0;
+let gone = false; // the fork is empty
 let piece = null;
 let dirty = true;
 let fieldStale = true;
@@ -73,6 +75,7 @@ function fresh(seed = crypto.getRandomValues(new Uint32Array(1))[0]) {
   depth = target = DRY;
   level = 0;
   tears = 0;
+  gone = false;
   piece = null;
   arriving = still.matches ? 0 : 1;
   gloss('start');
@@ -83,9 +86,14 @@ function fresh(seed = crypto.getRandomValues(new Uint32Array(1))[0]) {
 }
 
 function tear() {
-  const result = liquid.tear();
+  if (gone) return;
+  // a slice already torn and more than half eaten by the wine cannot hold on:
+  // the next thing to give way is all that is left
+  const last = tears > 0 && liquid.held() < 0.55;
+  const result = last ? liquid.drop() : liquid.tear();
   if (!result) return;
   tears++;
+  gone = last;
   renderer.setCut(result.after, result.before);
   const left = liquid.r() < 0.5;
   const col = left ? Math.round(GW * 0.14) : Math.round(GW * 0.86);
@@ -102,11 +110,19 @@ function tear() {
     loose: null,
   };
   if (!piece) renderer.setCut(liquid.cut, liquid.cut);
-  const spent = liquid.held() < 0.34;
-  gloss(spent ? 'spent' : 'torn');
+  gloss(gone ? 'gone' : 'torn');
   $('fresh').classList.add('urge');
-  say('The soaked end tore off and sank.');
+  say(gone ? 'The bread fell off the fork into the wine. The fork is empty.' : 'The soaked end tore off and sank.');
   dirty = true;
+  if (gone && still.matches) liftEmpty();
+}
+
+// The empty fork comes up out of the wine and stays where it can be seen.
+function liftEmpty() {
+  target = EMPTY;
+  if (still.matches) depth = EMPTY;
+  $('wait').hidden = true;
+  describe();
 }
 
 function movePiece(dt) {
@@ -120,11 +136,13 @@ function movePiece(dt) {
   if (t > 1.45 && piece.loose === null) {
     piece.loose = breadTop();
     wave = Math.min(5, wave + 3.5);
+    if (gone) liftEmpty();
   }
   const carry = piece.loose === null ? 0 : piece.loose - breadTop();
   piece.dy = carry + fall * 22 + fall * fall * 15;
   piece.dx = piece.side * Math.sin(fall * 1.4) * 14;
-  if (piece.dy > view.h * 0.9) {
+  // all that was left is a long way from the wine once the fork has risen
+  if (piece.dy > (gone ? view.height : view.h * 0.9)) {
     piece = null;
     renderer.setCut(liquid.cut, liquid.cut);
   }
@@ -224,7 +242,8 @@ function drawFork(top, sway) {
   const reach = w * 0.15;
   const tip = top + h * 0.04;
   const tine = (x) => {
-    const bend = shoulder + h * 0.045;
+    // the middle one starts higher, where the crossbar is
+    const bend = shoulder + h * (x === cx ? -0.02 : 0.045);
     return `M ${x - thick * 0.55} ${bend} L ${x + thick * 0.55} ${bend} L ${x + thick * 0.38} ${tip - thick} L ${x} ${tip + thick * 0.6} L ${x - thick * 0.38} ${tip - thick} Z`;
   };
   // wound the same way as the shank and tines, so the overlaps stay solid
@@ -244,6 +263,7 @@ function drawFork(top, sway) {
     hole.setAttribute('cy', tip);
     hole.setAttribute('rx', thick * 1.05);
     hole.setAttribute('ry', thick * 0.5);
+    hole.style.display = gone ? 'none' : ''; // no bread, no holes in it
   });
   $('forkg').setAttribute('transform', `rotate(${(sway * 180) / Math.PI} ${cx} ${top})`);
 }
@@ -251,7 +271,7 @@ function drawFork(top, sway) {
 function describe() {
   const pct = Math.round(Math.max(0, target) / DEEPEST * 100);
   hold.setAttribute('aria-valuenow', pct);
-  hold.setAttribute('aria-valuetext', target <= 0 ? 'lifted, above the wine' : `${Math.round(target * 100)} percent under the wine`);
+  hold.setAttribute('aria-valuetext', gone ? 'the fork is empty' : target <= 0 ? 'lifted, above the wine' : `${Math.round(target * 100)} percent under the wine`);
 }
 
 // Without motion, each action is one finished step: move, then let time pass at once.
@@ -270,6 +290,7 @@ function settle() {
 }
 
 function lower(to) {
+  if (gone) return;
   target = Math.max(DRY, Math.min(DEEPEST, to));
   $('cue').classList.add('done');
   if (liquid.held() > 0) $('fresh').hidden = false;
@@ -281,7 +302,16 @@ function lower(to) {
 const nudge = (by) => lower(by > 0 && target < 0.02 ? 0.12 : by < 0 && target <= 0.12 ? DRY : target + by);
 // A dip reaches further when less bread is left to reach with.
 const dipDepth = () => Math.min(DEEPEST, DIP + Math.max(0, 1 - (liquid.lowest() + 1) / GH));
-const toggle = () => lower(target > 0.03 ? DRY : dipDepth());
+// Dipping an empty fork means wanting more bread.
+const toggle = () => (gone ? another() : lower(target > 0.03 ? DRY : dipDepth()));
+
+function another() {
+  fresh();
+  say('A fresh slice.');
+  describe();
+  $('wait').hidden = true;
+  hold.focus({ preventScroll: true });
+}
 
 function input() {
   let drag = null;
@@ -325,15 +355,9 @@ function input() {
     e.preventDefault();
     act();
   });
-  $('fresh').addEventListener('click', () => {
-    fresh();
-    say('A fresh slice.');
-    describe();
-    $('wait').hidden = true;
-    hold.focus({ preventScroll: true });
-  });
+  $('fresh').addEventListener('click', another);
   $('wait').addEventListener('click', settle);
-  addEventListener('resize', () => { layout(); piece = null; renderer.setCut(liquid.cut, liquid.cut); dirty = true; });
+  addEventListener('resize', () => { layout(); piece = null; if (gone) liftEmpty(); renderer.setCut(liquid.cut, liquid.cut); dirty = true; });
 }
 
 let last = 0;
@@ -341,7 +365,7 @@ function frame(now) {
   const dt = Math.min(0.1, last ? (now - last) / 1000 : STEP);
   last = now;
   time += dt;
-  const stirring = piece || arriving > 0 || depth > -0.01 || Math.abs(target - depth) > 0.0005;
+  const stirring = piece || arriving > 0 || (!gone && depth > -0.01) || Math.abs(target - depth) > 0.0005;
   awake = stirring ? 12 : Math.max(0, awake - dt);
   if (!still.matches && awake > 0) {
     const before = depth;
@@ -389,6 +413,7 @@ async function start() {
     renderer.setSlice(slice);
     renderer.setCut(liquid.cut, liquid.cut);
     piece = null;
+    if (gone) liftEmpty();
     fieldStale = true;
     dirty = true;
   };
