@@ -454,7 +454,7 @@ function frame(time) {
   // until the first mouthful, the lip sags now and then and snaps shut, to show the way
   const beat = (time % 4200) - 2800;
   const rehearse = moving && !take && !entries.length && beat > 0 && beat < 750 ? Math.pow(beat / 750, 2) * .3 : 0;
-  if (show?.kind !== 'chorus') mouth.draw({ spread: now.spread, open: Math.max(now.open, rehearse), hiss: take && !take.opened ? 1 : 0, broth, feed, gone, phase: moving ? phase : 0, sides: !box.narrow,
+  if (show?.kind !== 'chorus') mouth.draw({ spread: now.spread, open: Math.max(now.open, rehearse), hiss: stage_ === 's' ? 1 : 0, broth, feed, gone, phase: moving ? phase : 0, sides: !box.narrow,
     licking: moving && react && !['ou', 'sp', 'slurp'].includes(react.kind) ? (after - .6) / .7 : 0,
     dripping: stain && !take ? (moving ? clamp((time - stain) / 1100, .02, .3) : .25) : 0,
     pucker: moving && since < .55 ? Math.sin(Math.PI * since / .55) : 0 });
@@ -475,7 +475,7 @@ function frame(time) {
     const ly = box.ly;
     bigS.setAttribute('transform', `translate(${sx + jitter} ${ly}) rotate(-7) scale(${stretch * give} ${give / Math.sqrt(stretch)})`);
     const slam = moving && since < .9 ? Math.exp(-since * 4) : 0;
-    bigP.setAttribute('transform', `translate(${px + slam * box.size * .12} ${ly - slam * 30}) rotate(${6 + slam * 14}) scale(${give * (1 + slam * .45)})`);
+    bigP.setAttribute('transform', `translate(${px + slam * box.size * .12} ${ly - slam * 6}) rotate(${6 + slam * 14}) scale(${give * (1 + slam * .22)})`);
   }
 
   for (let i = drops.length - 1; i >= 0; i--) {
