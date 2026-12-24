@@ -18,7 +18,7 @@ Keys: down arrow, or Space on the spoon, brings a mouthful; up arrow, or Space o
 
 ## The four evenings
 
-- **On the step.** You never looked up. Everything they borrowed came back better, except the key. You have a teaspoon and their hat, and your hair has found the two holes in it.
+- **On the step.** You never looked up, or only once. Everything they borrowed came back better, except the key. You have a teaspoon and their hat, and your hair has found the two holes in it.
 - **Two bread rolls.** An ordinary supper, some doubt, the pot empties. Under the hat: rolls they had been meaning to offer.
 - **Alone.** You go on trying to feed yourself. They leave, and lift their hat to you, and it is too far to see. They have left a present, out of reach.
 - **The hat off.** You feed them, they feed you. Horns, small ones, in knitted covers.

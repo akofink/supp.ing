@@ -33,7 +33,7 @@ function fresh() {
   g = {
     t: 0, L: 1, Lv: 1, Ls: 0, knops: [], best: 1, bestKnops: [], phase: 'supper', soup: POT,
     hold: null, latch: false, held: 0, p: 0, q: 0, load: 1, mode: 'rest', mt: 0, armed: true,
-    queue: ['roll', 'thread', 'glass', 'shadow', 'napkin', 'key'], deed: null, wait: 0, caught: 0, asked: {},
+    queue: ['roll', 'thread', 'glass', 'shadow', 'napkin', 'key'], deed: null, wait: 0, doubts: 0, extra: 0, asked: {},
     f: face('polite'), mood: null, moodT: 0, items: Object.fromEntries(Object.keys(ITEMS).map((k) => [k, { ...ITEMS[k], on: true, done: false }])),
     spills: [], gulp: 0, ears: 0, lean: 0, shake: 0, pops: [], lines: [], line: null, later: [], told: {}, rap: null, rabbit: 0, threadUp: 0,
     clonks: 0, fed: 0, theirs: 0, tz: 1, tzTo: 1, offer: false, stain: false, end: null, et: 0, hatLift: 0, under: 'none', gx: 0, door: 0, parcel: false, hinted: false, idle: 0, sups: 0, slide: 0,
@@ -61,7 +61,7 @@ const mood = (m, dur) => { g.mood = m; g.moodT = dur; };
 // ---------- the spoon ----------
 function grow(kind) {
   if (g.L >= FULL) return;
-  g.knops[g.L] = kind; g.L++; g.shake = 1; g.fresh = 1; if (g.mode === 'pull') g.mode = 'back'; sound.grow(g.L);
+  g.knops[g.L] = kind; g.L++; g.doubts++; g.shake = 1; g.fresh = 1; if (g.mode === 'pull') g.mode = 'back'; sound.grow(g.L);
   if (g.L > g.best) { g.best = g.L; g.bestKnops = g.knops.slice(0, g.L); }
   if (!g.told[g.L]) { g.told[g.L] = 1; const [who, text] = NOTCH[g.L]; say(who, text, 2.6, 1.5); if (g.L === 5) later(0.7, () => sound.crash()); }
   if (g.L === FULL) { g.phase = 'far'; g.deed = null; g.p = 0; g.mode = 'back'; g.soup = Math.max(g.soup, 5); g.hold = null; g.latch = false; say('them', 'Hello?', 2.4, 4.4); }
@@ -84,7 +84,7 @@ function release(look) {
   }
 }
 function catchDeed(d) {
-  d.state = 'caught'; d.t = 0; g.caught++;
+  d.state = 'caught'; d.t = 0;
   mood('startled', 0.4); hush();
   const n = g.asked[d.id] = (g.asked[d.id] || 0) + 1, cv = DEEDS[d.id].cover;
   say('them', cv[(n - 1) % cv.length], 2);
@@ -169,7 +169,7 @@ function accept() {
 // ---------- what they do while you are not looking ----------
 function deeds(dt, busy) {
   const d = g.deed; g.wait -= dt;
-  if (!d) { if (busy && g.p > 0.14 && g.wait <= 0 && g.queue.length) { if (g.queue[0] === 'key' && g.L > 0) { g.queue.unshift(['shadow', 'thread'][g.sups % 2]); g.wait = 0; } const id = g.queue.shift(); g.deed = { id, q: 0, t: 0, state: 'go', hand: null, walk: 0 }; } return; }
+  if (!d) { if (busy && g.p > 0.14 && g.wait <= 0 && g.queue.length) { if (g.queue[0] === 'key' && (g.L > 0 || g.doubts > 1)) { g.queue.unshift(['shadow', 'thread'][g.extra++ % 2]); g.wait = 0; } const id = g.queue.shift(); g.deed = { id, q: 0, t: 0, state: 'go', hand: null, walk: 0 }; } return; }
   const it = g.items[d.id], home = { x: DEEDS[d.id].side ? DEEDS[d.id].side * 0.45 : 0.4, z: cam.D - 0.12 };
   d.t += dt;
   if (d.state === 'go' && busy) { d.q = Math.min(1, d.q + dt / (1.02 + 0.32 * g.L)); d.walk += dt * 13; if (it) sound.step(d.walk); if (d.q >= 1) { d.state = it ? 'grab' : 'show'; d.t = 0; if (it) sound.grab(); } }
