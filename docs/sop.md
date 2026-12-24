@@ -6,10 +6,10 @@ Page: `site/p/sop/` (run `./serve`, open `http://127.0.0.1:8737/p/sop/`).
 
 ## What to try
 
-- Drag the slice down, or tap it to dip and tap again to lift. Arrow keys, space and Escape do the same.
+- Drag the slice down, or tap it to dip and tap again to lift. Arrow keys, Page Up and Down, Home, End, space and Escape do the same.
 - One short dip, then lift: the French words (`soper`, `souper`) are printed at the foot.
 - Push it nearly all the way under and lift within a few seconds: the whole stack comes up, to `sūpan` in the crown.
-- Once it is out of the wine, **keep this slice**. It flies to your shelf. Open the shelf to look, save one as a picture, or throw one out.
+- Once it is out of the wine, **keep this slice**. It leaves the fork for your shelf, and new bread comes down. Open the shelf to look, save one as a picture, or throw one out.
 - Leave one in. It tears, and tears again, down to the crown and its old word. Leave that in too and it drops off the fork, which rises empty.
 - After a tear, lift the slice and watch the wine: the letters that sank come together into a line from the lost part.
 - Run the pointer through the wine to stir the letters.
@@ -20,7 +20,8 @@ Page: `site/p/sop/` (run `./serve`, open `http://127.0.0.1:8737/p/sop/`).
 - The shelf: up to 24 slices, kept in this browser only. Each can be saved as a 1200 by 1500 picture.
 - Alphabet soup: letters come off into the wine and answer back after a tear.
 - A hardware GPU now paints straight to the screen, slow frames no longer lower the resolution for good, and the next slice is set while the page is idle.
-- The soaked bread drops off and the fork stays whole.
+- The soaked bread drops off and the fork stays whole. Torn bread falls like something sodden: it splashes, then sinks, and the bare fork only rises past it.
+- From a second review by a visitor who saw no code: the keep button holds still and is only offered for bread that has drunk, keeping and fresh bread move instead of cutting, captions follow what is on screen, and reduced motion and a phone held sideways are tidied.
 
 ## Changes from the starting idea
 
@@ -36,15 +37,16 @@ Page: `site/p/sop/` (run `./serve`, open `http://127.0.0.1:8737/p/sop/`).
 
 ## Unfinished
 
-- Never tried on a real phone, or in Safari or Firefox. Frame rate was measured on one desktop integrated GPU (Intel UHD 750 through WSL, headless Chromium) at 1440x900 and at phone size: a median of 60 frames a second at full resolution, with occasional single hitches of up to about 0.7 s, mostly at the first dip. That was measured before the last shader change (which does less work); a re-measure was not possible because the machine's GPU path stalled for the live page too.
-- Not independently reviewed since the last fixes. One critic read screenshots and one reviewer read the code; their findings were acted on, but the fixes, the drop from the fork and the shader change came after. Motion was looked at as frame sequences of the tear and fall, not as video.
+- Never tried on a real phone, or in Safari or Firefox. Frame rate on one desktop integrated GPU (Intel UHD 750 through WSL, headless Chromium) at 1440x900 and at phone size: median and 95th percentile 60 frames a second at full resolution, with one hitch of about 0.5 s at the first dip on desktop.
+- From the review, not attempted: the lowest old word goes dark behind the line at the foot, so it is often first read after lifting; and the caption does not always name the largest word showing on the bread.
+- Motion was looked at as frame sequences, not as video.
 - The torn edge still reads a little digital, and the fallen piece is flat (no curl).
-- A slice under the wine is dim, and the lowest words of a deep dip run behind the line at the foot.
+- A slice under the wine is dim.
 - The waterline is a flat band with a meniscus, not a bowl or a surface with depth.
 - With reduced motion the letters do not drift; they are placed and stay.
 - Needs WebGL 2; without it, or without script, the page shows a reading version.
 
-Next step: review, then try it on a real phone.
+Next step: the two review items above, then try it on a real phone.
 
 ## How it works
 

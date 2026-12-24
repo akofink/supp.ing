@@ -38,6 +38,10 @@ header button:hover { background: #a9b9ae; }
 header button.urge { background: var(--ink); color: var(--wall); }
 
 #keep { position: absolute; left: 50%; transform: translateX(-50%); min-height: 46px; padding: 10px 22px; white-space: nowrap; font: italic 1.25rem SopFell, Georgia, serif; color: #2a0a12; background: var(--pale); border: 0; border-radius: 2px; cursor: pointer; box-shadow: 0 6px 22px rgba(0, 0, 0, .45); }
+/* a short wait before it shows, so quick dips do not make it blink */
+#keep:not([hidden]) { animation: offered .25s .35s both; }
+@keyframes offered { from { opacity: 0; visibility: hidden; } }
+#cue.done { transition-duration: .2s; }
 #keep:hover { background: #fff0d8; }
 #keep:focus-visible { outline: 2px solid var(--pale); outline-offset: 4px; }
 
@@ -59,6 +63,14 @@ header button.urge { background: var(--ink); color: var(--wall); }
   #shelf .count { margin-top: 6px; }
 }
 @media (max-height: 520px) { #shelf { top: 64px; width: 20vw; } #shelf .slices { height: 56px; } }
+
+/* a phone on its side: keep the button, the bowl's words and the caption apart */
+@media (max-height: 520px) {
+  #keep { left: auto; right: 16px; top: 38% !important; transform: none; }
+  #line { font-size: 1rem; }
+  #by { display: none; }
+  #gloss { padding-top: 10px; }
+}
 
 #larder { width: min(94vw, 720px); max-height: 92vh; max-height: 92dvh; padding: 18px 20px 22px; border: 0; border-radius: 3px; background: var(--wall); color: var(--ink); text-align: center; overscroll-behavior: contain; }
 #larder::backdrop { background: rgba(22, 2, 10, .82); }

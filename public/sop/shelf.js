@@ -151,7 +151,7 @@ export async function makeShelf({ say, onClose }) {
   function show() {
     button.hidden = !items.length;
     button.querySelector('.slices').replaceChildren(...items.slice(-3).map(thumb));
-    button.querySelector('.count').textContent = items.length === 1 ? 'your shelf' : `your shelf · ${items.length}`;
+    button.querySelector('.count').textContent = items.length < 2 ? 'your shelf' : `your shelf · ${items.length}`;
     button.setAttribute('aria-label', `Your shelf: ${items.length} kept ${items.length === 1 ? 'slice' : 'slices'}. Open it.`);
     if (!dialog.open) return;
     const list = $('rows');
@@ -240,8 +240,13 @@ export async function makeShelf({ say, onClose }) {
     // Where the next slice will stand, for the flight from the fork.
     landing() {
       button.hidden = false;
-      return button.querySelector('.slices').getBoundingClientRect();
+      const row = button.querySelector('.slices').getBoundingClientRect();
+      const n = Math.min(3, items.length + 1);
+      const thumb = row.width * 0.31;
+      const gap = row.width * 0.03;
+      return { thumb, x: row.left + (row.width - n * thumb - (n - 1) * gap) / 2 + (n - 1) * (thumb + gap), bottom: row.bottom };
     },
+    trim,
     // Stores the slice at once; the returned function sets it on the shelf.
     async add(picture, facts) {
       const blob = await new Promise((ok) => trim(picture).toBlob(ok, 'image/webp', 0.92));

@@ -24,6 +24,7 @@ export class Soup {
     this.restless = 0; // seconds of drifting left
     this.hidden = 0; // how far the bread standing in the wine covers what is under it
     this.block = null;
+    this.drops = []; // wine thrown up by what falls in, in pixels
   }
 
   layout(view) {
@@ -34,6 +35,9 @@ export class Soup {
     this.dpr = dpr;
     this.draw();
   }
+
+  // where a line is spoken, clear of the caption on a short screen
+  get row() { return this.view.height < 520 ? 0.3 : 0.48; }
 
   get depth() { return this.view.height - this.view.water; }
 
@@ -146,6 +150,18 @@ export class Soup {
     }
   }
 
+  // Something heavy has gone in between x0 and x1.
+  splash(x0, x1) {
+    if (this.still.matches) return;
+    const big = this.view.height / 900;
+    for (let i = 0; i < 46; i++) {
+      const x = x0 + Math.random() * (x1 - x0);
+      const out = (x - (x0 + x1) / 2) / (x1 - x0);
+      this.drops.push({ x, y: this.view.water, vx: (out * 260 + (Math.random() - 0.5) * 90) * big, vy: -(130 + Math.random() * 330) * big, r: (1.4 + Math.random() * 3.2) * Math.max(0.7, big) });
+    }
+    this.restless = Math.max(this.restless, 2);
+  }
+
   // block: [left, right] pixels of bread standing in the wine, or null.
   step(dt, block) {
     let changed = false;
@@ -167,6 +183,12 @@ export class Soup {
     this.restless -= dt;
     this.time += dt;
     if (this.line) this.line.t += dt;
+    for (const d of this.drops) {
+      d.vy += 1100 * dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+    }
+    this.drops = this.drops.filter((d) => d.vy < 0 || d.y < this.view.water);
     for (const l of this.loose) {
       l.age += dt;
       l.x += l.vx * dt;
@@ -190,6 +212,13 @@ export class Soup {
     g.clearRect(0, 0, view.width, view.height);
     g.textAlign = 'center';
     g.textBaseline = 'middle';
+    g.fillStyle = '#4a0a1c';
+    for (const d of this.drops) {
+      g.beginPath();
+      // drawn out along the way it is going
+      g.ellipse(d.x, d.y, d.r, d.r * (1 + Math.min(1, Math.abs(d.vy) / 500)), Math.atan2(-d.vx, d.vy), 0, 7);
+      g.fill();
+    }
     const put = (ch, x, y, angle, size, alpha, afloat = 1) => {
       const bob = Math.sin(time * 1.6 + x * 0.05) * 1.6 * afloat;
       g.save();
@@ -214,11 +243,11 @@ export class Soup {
       }
       // and they stand back from a line that is being spoken
       const y = view.water + l.y * this.depth;
-      if (this.line) alpha *= Math.min(1, 0.15 + Math.max(0, Math.abs(y - view.water - 0.48 * this.depth) - 18) / 50);
+      if (this.line) alpha *= Math.min(1, 0.15 + Math.max(0, Math.abs(y - view.water - this.row * this.depth) - 18) / 50);
       if (alpha > 0.01) put(l.ch, x, y, l.a, base * l.size, alpha);
     }
     if (!this.line) return;
-    const row = 0.48;
+    const row = this.row;
     for (const l of this.line.letters) {
       const k = Math.min(1, Math.max(0, (this.line.t - l.wait - 0.8) / 2.2));
       const e = k * k * (3 - 2 * k);

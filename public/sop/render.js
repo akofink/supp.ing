@@ -1,7 +1,7 @@
 // One full-screen pass: enamel wall, the slice, the wine in front of it, and whatever has fallen in.
 
-import { TW, TH, rng } from './type.js?v=050c0c54';
-import { GW, GH, ROT_SCALE } from './liquid.js?v=050c0c54';
+import { TW, TH, rng } from './type.js?v=fd20dd15';
+import { GW, GH, ROT_SCALE } from './liquid.js?v=fd20dd15';
 
 const VERT = `#version 300 es
 void main() {
@@ -484,7 +484,7 @@ export class Renderer {
     const out = document.createElement('canvas');
     out.width = width;
     out.height = height;
-    out.getContext('2d').drawImage(canvas, 0, 0);
+    out.getContext('2d', { willReadFrequently: true }).drawImage(canvas, 0, 0);
     return out;
   }
 

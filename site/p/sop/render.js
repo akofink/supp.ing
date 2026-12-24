@@ -484,7 +484,7 @@ export class Renderer {
     const out = document.createElement('canvas');
     out.width = width;
     out.height = height;
-    out.getContext('2d').drawImage(canvas, 0, 0);
+    out.getContext('2d', { willReadFrequently: true }).drawImage(canvas, 0, 0);
     return out;
   }
 
