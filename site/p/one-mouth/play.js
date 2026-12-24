@@ -520,7 +520,9 @@ function frame(time) {
   gone += ((!take && time - snapAt < 1300 ? 1 : 0) - gone) * glide * .6;
   if (!show) sound.update(stage_, now, take && slurping(take));
 
-  const words = show ? '' : stage_ === 's' ? 'sssss. Now pull it open.' : stage_ === 'vowel' ? 'Shape it. Shake it. Let go.' : '';
+  // for the first few, say that the other direction does something too
+  const shape = entries.length < 3 ? 'Sideways changes the vowel. Let go.' : 'Shape it. Shake it. Let go.';
+  const words = show ? '' : stage_ === 's' ? 'sssss. Now pull it open.' : stage_ === 'vowel' ? shape : '';
   if (words !== shown) { shown = words; hint.textContent = words; document.body.dataset.stage = stage_; }
 
   const moving = !reduced.matches;
