@@ -499,7 +499,7 @@ function input() {
   let drag = null;
   stage.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button, a')) return;
     drag = { y: e.clientY, from: target, moved: false, id: e.pointerId };
     stage.setPointerCapture(e.pointerId);
   });

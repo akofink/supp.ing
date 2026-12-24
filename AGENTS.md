@@ -30,4 +30,4 @@ Browser tooling setup: `npm i --prefix tmp/tooling playwright@1.66.1`.
 - Holds up at 390x844 and 1440x900. No scroll hijacking, no mandatory precision dragging.
 - No invented etymology or quotations. Verify each quotation against a public-domain text and each fact against a source before it appears.
 - Only fonts and assets whose license allows use; record each in `site/p/<slug>/LICENSES.md`.
-- The site names no person or maker.
+- The site credits its owner by name, as `LICENSE` has it, with a subtle footer linking this repository. It names no one else, gives no contact detail and says nothing about how it was made.

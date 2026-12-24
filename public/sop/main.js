@@ -1,8 +1,8 @@
-import { TW, TH, loadFonts, makeSlice } from './type.js?v=fd20dd15';
-import { Liquid, GW, GH } from './liquid.js?v=fd20dd15';
-import { Renderer } from './render.js?v=fd20dd15';
-import { makeShelf } from './shelf.js?v=fd20dd15';
-import { Soup } from './soup.js?v=fd20dd15';
+import { TW, TH, loadFonts, makeSlice } from './type.js?v=81d0d3c0';
+import { Liquid, GW, GH } from './liquid.js?v=81d0d3c0';
+import { Renderer } from './render.js?v=81d0d3c0';
+import { makeShelf } from './shelf.js?v=81d0d3c0';
+import { Soup } from './soup.js?v=81d0d3c0';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
@@ -499,7 +499,7 @@ function input() {
   let drag = null;
   stage.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button, a')) return;
     drag = { y: e.clientY, from: target, moved: false, id: e.pointerId };
     stage.setPointerCapture(e.pointerId);
   });

@@ -100,3 +100,9 @@ header button.urge { background: var(--ink); color: var(--wall); }
   #cue span { animation: none; }
   #cue { transition: none; }
 }
+
+.credit { font-size: .95rem; line-height: 1.2; }
+#gloss .credit { margin-top: .15em; }
+#gloss .credit a { pointer-events: auto; }
+.credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; display: inline-block; padding: 5px 2px; }
+.credit a:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }

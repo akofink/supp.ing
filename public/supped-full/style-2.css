@@ -362,3 +362,10 @@ button.leave { border: 0; font-family: var(--plain); cursor: pointer; }
 .stepped, .stepped * { transition: none !important; animation: none !important; }
 .stepped #more, .stepped .line, .stepped .ask { transform: none; }
 .stepped #more { margin-left: 0; }
+
+.credit { margin: 0; font: .78rem/1.3 var(--plain); }
+.credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; display: inline-block; padding: 5px 2px; }
+.bottom .credit { background: var(--dark); padding: 0 .6rem; border-radius: 4px; pointer-events: auto; }
+.quiet .credit { margin-top: .4rem; }
+#host:not(.first) .bottom .credit { display: none; }
+@media (max-width: 389px) { .credit { font-size: .7rem; } }

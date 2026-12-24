@@ -120,3 +120,8 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px soli
   #back { left: .35rem; }
   #plain > summary { right: .35rem; }
 }
+
+.credit { text-align: center; font-size: 1rem; line-height: 1.2; letter-spacing: .05em; }
+#dial .credit { margin-top: -6px; }
+.credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; display: inline-block; padding: 5px 2px; }
+.credit a:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }

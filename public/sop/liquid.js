@@ -3,7 +3,7 @@
 // takes it at its own pace, so the front is a ragged edge and not a fade.
 // Ink that dissolves is carried toward the front and left there.
 
-import { rng, TW, TH } from './type.js?v=fd20dd15';
+import { rng, TW, TH } from './type.js?v=81d0d3c0';
 
 export const GW = 150;
 export const GH = 165;
