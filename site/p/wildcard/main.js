@@ -405,7 +405,7 @@ function layout() {
   candle.bbox = null;
   if (Boolean(short) !== (candle.g === gThings.lastChild)) gThings.insertBefore(candle.g, short ? null : byId.bread.g);
   orb.firstChild.setAttribute('r', short ? 2.2 : 0);
-  helped = null;
+  helped = left = null;
   const mbase = bowl.fs * (phone ? 0.62 : 0.5);
   moonText.setAttribute('font-size', mbase);
   moon = { base: mbase, full: moonText.getComputedTextLength(), lean: phone ? -4 : 2 };
@@ -551,7 +551,7 @@ function dress(t, cd) {
 // ---------- draw one moment ----------
 // On a short screen the word of help goes to the nearest place to the sun or the candle that nothing stands on and no
 // line crosses, and stays there while it can. With no such place near, it is left out.
-let helped = null;
+let helped = null, left = null;   // left: a place it has just jumped away from
 const helpSteps = [];
 for (let y = -15; y <= 15; y++) for (let x = -15; x <= 15; x++) helpSteps.push([x * 11, y * 9]);
 helpSteps.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
@@ -571,9 +571,14 @@ function clearSpot(said, x0, y0, t, sun) {
     }
     return true;
   };
-  if (!(helped && helped[0] === said && Math.hypot(helped[1] - x0, helped[2] - y0) < 110 * z && free(helped[1], helped[2]))) {
-    const step = helpSteps.find(([dx, dy]) => free(x0 + dx * z, y0 + dy * z));
-    helped = step ? [said, x0 + step[0] * z, y0 + step[1] * z] : null;
+  // It stays put while its place is free, until the sun has gone well beyond where it was when the place was taken.
+  // A place it has jumped from is not taken again for a second, so it cannot flip back.
+  if (!(helped && helped[0] === said && Math.hypot(helped[1] - x0, helped[2] - y0) < helped[3] && free(helped[1], helped[2]))) {
+    const now = performance.now(), near = (p, x, y) => Math.hypot(p[1] - x, p[2] - y) < 20;
+    const step = helpSteps.find(([dx, dy]) => { const x = x0 + dx * z, y = y0 + dy * z; return !(left && now < left[3] && near(left, x, y)) && free(x, y); });
+    const next = step ? [said, x0 + step[0] * z, y0 + step[1] * z, Math.max(110, Math.hypot(...step) + 60) * z] : null;
+    if (helped && !(next && near(helped, next[1], next[2]))) left = [said, helped[1], helped[2], now + 1000];
+    helped = next;
   }
   return helped && [said, helped[1], helped[2] + fs * 0.35];
 }
