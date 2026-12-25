@@ -126,3 +126,69 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px soli
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; display: inline-block; padding: 5px 2px; }
 .credit a:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+
+/* Short screens (the script names the shape; main.js, shapeOf). The dial and the buttons get an edge of their own
+   and the table is what is left, so nothing on the cloth can lie under them. */
+.wide body, .tall body { background: var(--edge); }
+.wide #back, .wide #chair, .wide #plain > summary, .tall #back, .tall #chair, .tall #plain > summary {
+  height: 40px; justify-content: center; color: var(--chalk); background: var(--edge); border-color: var(--chalk); transform: none;
+}
+.wide #back::before, .wide #chair::before, .wide #plain > summary::before, .tall #back::before, .tall #chair::before, .tall #plain > summary::before { inset: -1.5px; }
+.wide #chair[aria-pressed="true"], .tall #chair[aria-pressed="true"] { background: var(--chalk); color: var(--edge); }
+.wide #chair.call, .tall #chair.call { background: #ffd23e; color: #1c2468; }
+.wide a:focus-visible, .wide summary:focus-visible, .wide button:focus-visible, .tall a:focus-visible, .tall summary:focus-visible, .tall button:focus-visible { outline-color: #ffd23e; }
+.wide #dial, .tall #dial { padding: 0; height: var(--foot); }
+.wide #play::after, .tall #play::after { inset: -1.5px; }
+.wide #sun, .tall #sun { height: 40px; }
+.wide #sun::-webkit-slider-thumb, .tall #sun::-webkit-slider-thumb { width: 26px; height: 26px; margin-top: -7px; }
+.wide #sun::-moz-range-thumb, .tall #sun::-moz-range-thumb { width: 24px; height: 24px; }
+.wide #hours, .tall #hours { left: 15px; right: 15px; font-size: .84rem; line-height: 1; }
+.wide #hours span, .tall #hours span { padding-top: 0; }
+.wide #hours span::before, .tall #hours span::before { display: none; }
+.wide #dial .credit, .tall #dial .credit { margin: 0; font-size: .84rem; line-height: 16px; }
+.wide #dial .credit a, .tall #dial .credit a { position: relative; padding: 0; }
+.wide #dial .credit a::before, .tall #dial .credit a::before { content: ''; position: absolute; inset: -14px -4px -12px; }
+
+/* sideways: the edge folds round the left of the table */
+.wide { --rail: calc(clamp(100px, 13.2vw, 152px) + env(safe-area-inset-left)); --foot: calc(clamp(48px, 8vh, 56px) + env(safe-area-inset-bottom) * .5); --in: calc(env(safe-area-inset-left) + 8px); }
+.wide #table { inset: 0 auto auto var(--rail); width: calc(100% - var(--rail) - env(safe-area-inset-right)); height: calc(100% - var(--foot)); }
+.wide #back, .wide #chair, .wide #plain > summary, .wide #says, .wide #play { position: fixed; left: var(--in); right: auto; width: calc(var(--rail) - var(--in) - 8px); padding: 0; margin: 0; font-size: 1.08rem; }
+.wide #back { top: 6px; }
+.wide #chair { top: 51px; }
+.wide #plain > summary { top: 96px; }
+.wide #dial::before { content: ''; position: fixed; left: 0; top: 0; bottom: 0; width: var(--rail); background: var(--edge); }
+.wide #says { display: block; top: 144px; min-height: 0; }
+.wide #says p { font-size: clamp(.94rem, 2.6vh, 1.2rem); line-height: 1.12; }
+.wide #clock { display: block; margin: 0; font-size: 1.55em; }
+.wide #now { position: fixed; left: var(--in); bottom: 50px; height: 40px; font-size: 1rem; }
+.wide #now::before { inset: 0 -4px; }
+.wide #play { bottom: 6px; height: 40px; font-size: 1.08rem; }
+.wide #strip { position: absolute; left: calc(var(--rail) + 14px); right: calc(env(safe-area-inset-right) + 168px); top: 0; height: 48px; }
+.wide #sun { margin-top: -1px; }
+.wide #hours { top: 34px; }
+.wide #dial .credit { position: absolute; right: calc(env(safe-area-inset-right) + 10px); top: 8px; width: 146px; }
+.wide #dial .credit a::before { inset: -20px -2px -8px; }
+.wide #plain .sheet { width: min(30rem, 100% - var(--rail)); padding-top: 1.6rem; }
+
+/* a small phone upright: the buttons are the first row of the dial */
+.tall { --foot: calc(164px + env(safe-area-inset-bottom)); }
+.tall #table { height: calc(100% - var(--foot)); }
+.tall #back, .tall #chair, .tall #plain > summary { top: auto; bottom: calc(var(--foot) - 44px); font-size: 1.02rem; padding: 0 .75rem; }
+.tall #back { left: .6rem; }
+.tall #plain > summary { right: .6rem; }
+.tall #chair { left: calc(50% - .9rem); transform: translateX(-50%); }
+.tall #says { position: absolute; left: .8rem; right: .8rem; top: 45px; height: 39px; min-height: 0; padding: 0; gap: .6rem; }
+.tall #says p { font-size: 1.05rem; line-height: 1.08; }
+.tall #now { height: 39px; font-size: .95rem; }
+.tall #now::before { inset: 0 -6px -1px; }
+.tall #strip { position: absolute; left: .8rem; right: .8rem; top: 84px; height: 48px; }
+.tall #play { margin: 0; height: 40px; min-width: 4.2rem; font-size: 1.05rem; }
+.tall #hours { top: 37px; }
+.tall #dial .credit { position: absolute; left: 0; right: 0; top: 139px; }
+.tall #plain .sheet { bottom: calc(var(--foot) - 0px); padding: 1.6rem 1.4rem 2rem; }
+
+/* the large table on a screen a little too low for it: the dial gives up its last row */
+.low #dial .credit { position: absolute; top: 9px; right: calc(clamp(1rem, 3vw, 2.6rem) + 8.5rem); margin: 0; }
+.low #strip { height: 62px; }
+.low #dial .credit a { position: relative; }
+.low #dial .credit a::before { content: ''; position: absolute; inset: -6px 0; }

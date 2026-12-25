@@ -36,6 +36,23 @@ Path: `site/p/wildcard/`. Add `?t=18:00` (any hour) to open the table at that ti
 - The moon's word is not real geometry: it lies level beside the bowl all night and only its length and strength change. The bell's word is real: it is the same sun, written for a shorter shadow.
 - Reduced motion: the flame does not tremble, "back to now" and the candle's return jump instead of gliding, changing chairs is a short fade instead of a turn, and the clock is redrawn less often. Nothing else moves unless the visitor moves it.
 
+## Short screens
+
+The table above needs height: on a phone held sideways, a small phone or a low window its lines ran under the dial and the buttons. Those windows have a composition of their own (`SHORT` in `main.js`), not a smaller copy of the large one. `shapeOf` picks the shape:
+
+| shape | when | what |
+| --- | --- | --- |
+| `wide` | wider than 0.82 of its height, and under 760px high (under 800 from 1.4 wide to 1 high) | the dial folds round the left corner: buttons, clock and play down the side, one row with the strip and the credit along the bottom |
+| `tall` | narrower than that, and under 800px high | the buttons are the first row of the dial, under the table |
+| `low` | at least 1.5 wide to 1 high, 800 to 1060px high (1440 by 900) | the large table, with the dial one row lower and the jug, bread, board, knife and toast nudged |
+| the two older ones | everything else | unchanged |
+
+- In `wide` and `tall` the table is only what the dial leaves, so no line, jug or candle can lie under the dial or a button.
+- Each thing has two places, one for each chair, and slides from one to the other while the table turns (the lines fade in the middle of the turn). The sun's angles are the same; only the laying is not one rigid table any more. By candle each thing's height is worked out again from where it stands, so every line is still true at its hour from either chair.
+- No line is set below 11px. Where a window is less long or less high than the design, the room left over goes between the things.
+- A line that turns or stretches until it would cross the top edge or the dial lets go, as the candle's lines already did (in `low`, only at the dial). Past its hour a line still runs off the side of the table.
+- Positions were found by a search over every quarter hour of the day in both chairs, starting from a layout by hand, and then looked at.
+
 ## What it could grow into
 
 - The real sun: day length by the date, so the readable hour drifts through the year and winter suppers are read by candle only.
@@ -46,7 +63,6 @@ Path: `site/p/wildcard/`. Add `?t=18:00` (any hour) to open the table at that ti
 
 ## Unfinished
 
-- A phone held sideways (844 by 390) gets the desktop layout squeezed: things leave the table. It needs its own layout.
 - On a wide screen the candle lines are still one row each and the right half of the table is quiet until late; two-row lines there were considered and not built.
 - On the phone each candle line is now a block of three rows, about half as large again as before, with its rows stepped around the neighbouring things, and only the line nearest its hour is drawn. The blocks still lean up to 30 degrees.
 - While the day runs, a line is readable for two to three seconds; a slow reader will want to pause.
@@ -103,4 +119,4 @@ Round two: a second screenshot-only critic judged the phone clearly better than 
 
 A separate check of the page rules found keyboard and screen-reader faults, now fixed: arrow keys were taken from someone reading the open sheet, the candle's focus ring vanished in the dark, the clock was announced continuously, every shadow line was read out at once, and the sheet differed from the table in three places.
 
-An independent reviewer who used the page as a visitor, without the source, found the carried candle broken: it slid under small things and could not be picked up again, and it could set two lines over each other. Now everything on the table is solid to the candle, a carried candle shows one line, a tap sends it back, it goes back when it goes out, and only a lit candle is carried. Also from that review: the soup goes down in the bowl instead of shrinking, a thing being cleared loses its shadow first so nothing shows through it, the new loaf and the new candle arrive unseen, the caption says sunrise where it meant sunrise, the chair button keeps to the corner on a wide screen so the afternoon's first line passes clear of it, and the early afternoon runs faster. Left as they are: the other chair at supper on a phone (it is the wrong chair then, and shows it), Home going to the present hour, and a phone held sideways, which has no layout of its own.
+An independent reviewer who used the page as a visitor, without the source, found the carried candle broken: it slid under small things and could not be picked up again, and it could set two lines over each other. Now everything on the table is solid to the candle, a carried candle shows one line, a tap sends it back, it goes back when it goes out, and only a lit candle is carried. Also from that review: the soup goes down in the bowl instead of shrinking, a thing being cleared loses its shadow first so nothing shows through it, the new loaf and the new candle arrive unseen, the caption says sunrise where it meant sunrise, the chair button keeps to the corner on a wide screen so the afternoon's first line passes clear of it, and the early afternoon runs faster. Left as they are: the other chair at supper on a phone (it is the wrong chair then, and shows it), Home going to the present hour, and a phone held sideways, which had no layout of its own then (it has one now, see Short screens).
