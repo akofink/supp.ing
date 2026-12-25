@@ -8,19 +8,19 @@ import { drawSide } from './side.js';
 import { sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
-const view = $('view'), c = view.getContext('2d'), sayEl = $('say'), live = $('live'), endEl = $('end');
+const view = $('view'), c = view.getContext('2d'), sayEl = $('say'), live = $('live'), theft = $('theft'), endEl = $('end');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const POT = 12, FULL = 7;
 const ITEMS = { roll: { x: -0.6, z: 0.66 }, glass: { x: 0.7, z: 0.52 }, napkin: { x: -0.54, z: 0.27 }, key: { x: -0.17, z: 0.47 } };
 
-// What the guest gets up to. cover: said when you look up. after: said if you let them finish.
+// What the guest gets up to. start: for screen readers, as it begins. cover: said when you look up. after: said if you let them finish.
 const DEEDS = {
-  roll: { cover: ['Crumb.', 'It looked lonely.'], after: 'Half each. I buttered it.', side: -1 },
-  thread: { cover: ['Is that a new ear?', 'Just admiring the back wall.'], after: ['There. You had a thread.', 'And a button.', 'And this was behind your ear.'] },
-  glass: { cover: ['Only smelling it.', 'It was about to fall.'], after: 'Yours was corked. Have mine.', side: 1 },
-  shadow: { cover: ['What? Where?', 'It does that by itself.'], after: ['Look. A rabbit.', 'And a dog.', 'That one is just me.'] },
-  napkin: { cover: ['Lovely hem.', 'I was folding it.'], after: 'It is a swan.', side: -1 },
-  key: { cover: ['Nice weight, for a key.', 'Is this the front or the back?'], after: 'I will see you out.', side: -1 },
+  roll: { start: 'Their hand is walking toward your bread.', cover: ['Crumb.', 'It looked lonely.'], after: 'Half each. I buttered it.', side: -1 },
+  thread: { start: 'They are leaning across the table at you.', cover: ['Is that a new ear?', 'Just admiring the back wall.'], after: ['There. You had a thread.', 'And a button.', 'And this was behind your ear.'] },
+  glass: { start: 'Their hand is walking toward your glass.', cover: ['Only smelling it.', 'It was about to fall.'], after: 'Yours was corked. Have mine.', side: 1 },
+  shadow: { start: 'Their shadow is raising its hands.', cover: ['What? Where?', 'It does that by itself.'], after: ['Look. A rabbit.', 'And a dog.', 'That one is just me.'] },
+  napkin: { start: 'Their hand is walking toward your napkin.', cover: ['Lovely hem.', 'I was folding it.'], after: 'It is a swan.', side: -1 },
+  key: { start: 'Their hand is walking toward your key.', cover: ['Nice weight, for a key.', 'Is this the front or the back?'], after: 'I will see you out.', side: -1 },
 };
 const CAUSE = { lips: 'You took it back. Your spoon has grown.', rap: 'You rapped their hand. Your spoon has grown.' };
 const NOTCH = {
@@ -124,6 +124,8 @@ function step(dt) {
   if (still.matches) { g.Lv += (aim() - g.Lv) * Math.min(1, dt * 14); }
   else { const n = 4; for (let i = 0; i < n; i++) { g.Ls += ((aim() - g.Lv) * 70 - g.Ls * 7) * dt / n; g.Lv += g.Ls * dt / n; } }
   g.Lv = clamp(g.Lv, -0.1, 7.35);
+  // its own live region, so their spoken lines do not overwrite it; emptied between thefts so a repeat is read again
+  if (!g.deed && theft.textContent) theft.textContent = '';
   for (const l of g.later.filter((q) => q.at <= g.t)) { g.later.splice(g.later.indexOf(l), 1); l.fn(); }
   tickLines();
   if (g.moodT > 0 && (g.moodT -= dt) <= 0) { if (g.mood === 'startled') mood('innocent', 1.5); else g.mood = null; }
@@ -183,7 +185,7 @@ function accept() {
 // ---------- what they do while you are not looking ----------
 function deeds(dt, busy) {
   const d = g.deed; g.wait -= dt;
-  if (!d) { if (busy && g.p > 0.14 && g.wait <= 0 && g.queue.length) { if (g.queue[0] === 'key' && (g.L > 0 || g.doubts > 1)) { const more = ['shadow', 'thread', 'shadow', 'thread'].find((k, i) => i >= g.extra % 2 && (g.finished[k] || 0) < 3); if (!more) return; g.extra++; g.queue.unshift(more); g.wait = 0; } const id = g.queue.shift(); g.thefts += ITEMS[id] ? 1 : 0; g.deed = { id, q: 0, t: 0, state: 'go', hand: null, walk: 0 }; } return; }
+  if (!d) { if (busy && g.p > 0.14 && g.wait <= 0 && g.queue.length) { if (g.queue[0] === 'key' && (g.L > 0 || g.doubts > 1)) { const more = ['shadow', 'thread', 'shadow', 'thread'].find((k, i) => i >= g.extra % 2 && (g.finished[k] || 0) < 3); if (!more) return; g.extra++; g.queue.unshift(more); g.wait = 0; } const id = g.queue.shift(); g.thefts += ITEMS[id] ? 1 : 0; g.deed = { id, q: 0, t: 0, state: 'go', hand: null, walk: 0 }; theft.textContent = DEEDS[id].start; } return; }
   const it = g.items[d.id], home = { x: DEEDS[d.id].side ? DEEDS[d.id].side * 0.45 : 0.4, z: cam.D - 0.12 };
   d.t += dt;
   if (d.state === 'go' && busy) { d.q = Math.min(1, d.q + dt / (1.02 + 0.32 * g.L)); d.walk += dt * 13; if (it) sound.step(d.walk); if (d.q >= 1) { d.state = it ? 'grab' : 'show'; d.t = 0; if (it) sound.grab(); } }

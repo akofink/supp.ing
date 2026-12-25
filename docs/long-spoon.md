@@ -30,6 +30,7 @@ So the guest may well be the devil. The long spoon is good advice, and it costs 
 - Everything is drawn in code on one canvas: `ink.js` (shapes with a cut-paper edge, recut a few times a second), `guest.js` (the face is about two dozen numbers, a mood is a set of them), `room.js` (table, spoon, visitor), `side.js` (the shared meal: seen from the side on a wide screen, up the length of the table on a tall one), `ends.js` (doorstep, keepsake, pegs), `main.js` (the evening), `sound.js` (synthesized, off until asked for).
 - One length drives the scene. Spoon, table, chairs, portraits, wall color and the guest's distance all follow it, in true one-point perspective, so each notch is a small dolly zoom.
 - Two transparent buttons cover the table and the guest, so touch, pointer, keyboard and screen reader all use the same two controls.
+- The thefts are otherwise only seen and heard, so each one is also put in words for screen readers as it starts, in a live region of its own.
 - Letting go counts as looking up only if the guest was in the middle of something. Leaving the window does not count.
 - The evenings already seen are kept in this browser only, to fill the pegs.
 - Reduced motion: the same supper, played the same way, with no recut edges, shaking, bouncing or gliding zoom.
