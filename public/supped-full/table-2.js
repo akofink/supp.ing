@@ -95,7 +95,14 @@
   let things = []; // {name, x, y (screens), s, r, course, key: true for the courses themselves}
   let lastServed = 0;
 
-  const tall = () => innerWidth < innerHeight * .9;
+  // Asking the window its size restyles whatever has just changed, so ask once per task and not
+  // once per dish.
+  let view = null;
+  const seen = () => {
+    if (!view) { view = { w: innerWidth, h: innerHeight }; queueMicrotask(() => { view = null; }); }
+    return view;
+  };
+  const tall = () => seen().w < seen().h * .9;
   const screenH = () => table.dataset.h ? Number(table.dataset.h) : (table.dataset.h = String(host.clientHeight), host.clientHeight);
 
   function place(thing, lands, delay = 0) {
@@ -114,7 +121,7 @@
     else table.append(el);
   }
 
-  const unit = () => Math.min(innerWidth, screenH());
+  const unit = () => Math.min(seen().w, screenH());
   const spot = (thing) => thing[tall() ? 'p' : 'd'] || [thing.x, thing.y, thing.s];
 
   function position(thing) {
@@ -139,7 +146,7 @@
     const u = unit();
     const at = (t) => {
       const [x, y, s] = spot(t);
-      return { x: x * innerWidth + (t.dx || 0) * u, y: (y + (t.from || 0)) * screenH() + (t.dy || 0) * u, r: (s * u) / 2 };
+      return { x: x * seen().w + (t.dx || 0) * u, y: (y + (t.from || 0)) * screenH() + (t.dy || 0) * u, r: (s * u) / 2 };
     };
     const a = at(arrival);
     others.forEach((t) => {
@@ -214,7 +221,7 @@
       place(thing, false);
     });
     scale(0);
-    root.style.removeProperty('--cloth');
+    root.style.removeProperty('background-color');
     host.classList.remove('last');
     host.classList.add('first');
     lineEl.textContent = 'There you are. Give me your coat. Sit, sit.';
@@ -239,11 +246,39 @@
     lineEl.style.transform = '';
   }
 
+  // The two buttons in the top corner hold still. On a short screen a long speech would run under
+  // them; only then does the note or the line wrap short of them, or the question start below them.
+  function clearCorner() {
+    note.style.maxWidth = '';
+    note.classList.remove('snug');
+    ask.style.marginTop = '';
+    const buttons = [...document.querySelectorAll('.corner > *')].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+    const left = Math.min(...buttons.map((r) => r.left));
+    const low = Math.max(...buttons.map((r) => r.bottom));
+    const under = (r) => r.width > 0 && r.right > left && r.top < low;
+    const narrow = (el) => {
+      const r = el.getBoundingClientRect();
+      if (!under(r)) return false;
+      el.style.maxWidth = `${Math.floor(left - r.left - 8)}px`;
+      return true;
+    };
+    const narrowed = narrow(note);
+    if (narrow(lineEl)) fitLine();
+    const range = document.createRange();
+    range.selectNodeContents(ask);
+    const tops = [...range.getClientRects()].filter(under).map((r) => r.top);
+    if (tops.length) ask.style.marginTop = `${Math.ceil(low - Math.min(...tops)) + 2}px`;
+    // A note that wraps longer gives up some of its own padding before anything else shrinks.
+    if (narrowed && host.querySelector('.bottom').getBoundingClientRect().bottom > host.clientHeight + 4) note.classList.add('snug');
+  }
+
   // On a small screen the longest speeches push the choices off the foot. Only then do the words give up size.
   function makeRoom() {
     const words = [ask, lineEl];
     words.forEach((el) => { el.style.fontSize = ''; });
-    fitLine();
+    lineEl.style.maxWidth = '';
+    const lay = () => { lineEl.style.maxWidth = ''; fitLine(); clearCorner(); };
+    lay();
     const bottom = host.querySelector('.bottom');
     const foot = () => bottom.getBoundingClientRect().bottom;
     if (foot() <= host.clientHeight + 4) return;
@@ -251,12 +286,13 @@
     const corner = host.clientHeight - parseFloat(getComputedStyle(host).paddingBottom);
     for (let f = .96; f > .55 && foot() > corner + 1; f -= .04) {
       words.forEach((el, i) => { el.style.fontSize = `${(full[i] * f).toFixed(1)}px`; });
-      fitLine();
+      lay();
     }
   }
 
   function scale(k) {
-    root.style.setProperty('--k', k.toFixed(3));
+    // Not on the root: a custom property there restyles every piece of every dish.
+    host.style.setProperty('--k', k.toFixed(3));
   }
 
   function serve() {
@@ -317,14 +353,14 @@
     };
     const fresh = [];
     // Very wide screens get bigger places rather than more of them, so the house does not run out.
-    const cell = Math.max(unit() * .3, innerWidth / 5.3);
+    const cell = Math.max(unit() * .3, seen().w / 5.3);
     const swell = Math.min(1.35, cell / (unit() * .3));
     const add = (name, x, y, s) => fresh.push({ name, x, y: y - from, s: swell * (little.includes(name) ? s * .65 : s), r: flat.includes(name.split(':')[0]) ? Math.round(rand() * 360) : Math.round(rand() * 70 - 35), from });
 
     // The new leaf of the table is never left bare.
     const before = i ? leaves[i - 1] : 1;
     if (!stepped && leaves[i] > before) {
-      const cols = Math.max(3, Math.round(innerWidth / cell));
+      const cols = Math.max(3, Math.round(seen().w / cell));
       const rows = Math.ceil(((leaves[i] - before) * h) / cell);
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
@@ -344,7 +380,7 @@
     const main = { name: c.dish, d: c.d, p: c.p, r: i === 0 ? 0 : Math.round(rand() * 24 - 12), from, steam: ['soup', 'roast', 'casserole'].includes(c.dish) };
     // What slops over lands under the dish and runs out from beneath it.
     const [mx, my, ms] = spot(main);
-    const beside = (name, angle, reach, size) => ({ name, x: mx + (Math.cos(angle) * ms * reach * unit()) / innerWidth, y: my + (Math.sin(angle) * ms * reach * unit()) / h, s: ms * size, r: Math.round(rand() * 360), from });
+    const beside = (name, angle, reach, size) => ({ name, x: mx + (Math.cos(angle) * ms * reach * unit()) / seen().w, y: my + (Math.sin(angle) * ms * reach * unit()) / h, s: ms * size, r: Math.round(rand() * 360), from });
     const lean = rand() * 6.28;
     if (c.spill && i) fresh.push(beside(`spill:${c.spill.slice(1)}:${served * 13}`, lean, .48, .62));
     if (c.tips) fresh.push({ ...beside(`tipped:${c.tips.slice(1)}:${served * 29}`, lean + 2.4, .66, .5), r: Math.round(rand() * 60 - 30) });
@@ -356,15 +392,15 @@
     // The host's own place is besieged at its corners.
     if (last) {
       const [ox, oy, os] = c[tall() ? 'p' : 'd'];
-      const reach = os * Math.min(innerWidth, h) * .56;
+      const reach = os * Math.min(seen().w, h) * .56;
       [[-1, -1], [1, -.9], [1, 1.05]].forEach(([sx, sy], k) => {
-        add(helping(k), ox + (sx * reach) / innerWidth, from + oy + (sy * reach) / h, .27);
+        add(helping(k), ox + (sx * reach) / seen().w, from + oy + (sy * reach) / h, .27);
       });
     }
     // Things from the house come down on the rim of the course, not under it, so they are seen.
     if (i >= DEEP + 3 && !last) {
       const u = unit();
-      const clear = (t) => house.includes(t.name) && Math.hypot((t.x - mx) * innerWidth, (t.y - my) * h) > ms * u * .5;
+      const clear = (t) => house.includes(t.name) && Math.hypot((t.x - mx) * seen().w, (t.y - my) * h) > ms * u * .5;
       const above = fresh.filter(clear);
       above.forEach((t) => fresh.splice(fresh.indexOf(t), 1));
       fresh.push(...above);
@@ -416,7 +452,7 @@
     }
 
     scale(Math.min(1, i / 10));
-    root.style.setProperty('--cloth', c.cloth);
+    root.style.backgroundColor = c.cloth; // not --cloth, for the same reason
     host.classList.remove('first');
     host.classList.toggle('last', last);
     more.style.setProperty('--tilt', last ? 0 : ((rand() - .5) * Math.min(i, 8)).toFixed(1));

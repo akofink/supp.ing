@@ -1,5 +1,5 @@
 // The voice on the audio thread, for performing live.
-import { createVoice } from './voice.js?v=a0ba1c62';
+import { createVoice } from './voice.js?v=96192cf3';
 
 registerProcessor('mouth-voice', class extends AudioWorkletProcessor {
   constructor() {

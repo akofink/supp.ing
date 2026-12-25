@@ -1,9 +1,9 @@
 // One mouth: hold for the s, pull open for the vowel, let go for the p.
-import { el, glyph, ink, place } from './glyphs.js?v=a0ba1c62';
-import { createMouth, halfWidth } from './lips.js?v=a0ba1c62';
-import { COLORS, SEND_LIMIT, compose, justify, liveLetters, pack, poster, quantize, unpack, vowelAt } from './score.js?v=a0ba1c62';
-import * as sound from './audio.js?v=a0ba1c62';
-import { FRAME, V_LIMIT, chew } from './voice.js?v=a0ba1c62';
+import { el, glyph, ink, place } from './glyphs.js?v=96192cf3';
+import { createMouth, halfWidth } from './lips.js?v=96192cf3';
+import { COLORS, SEND_LIMIT, compose, justify, liveLetters, pack, poster, quantize, unpack, vowelAt } from './score.js?v=96192cf3';
+import * as sound from './audio.js?v=96192cf3';
+import { FRAME, V_LIMIT, chew } from './voice.js?v=96192cf3';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage'), score = $('score'), list = $('words'), hint = $('hint'), say = $('say');
@@ -180,6 +180,15 @@ function tools() {
   $('recite').textContent = show?.kind === 'say' ? 'stop' : 'say it back';
   $('chorus').textContent = show?.kind === 'chorus' ? 'stop' : 'all at once';
   if (held && $('tools').hidden) stage.focus({ preventScroll: true });
+  fitOpening();
+}
+
+// a very short screen draws the opening together, only where it would not otherwise all show
+function fitOpening() {
+  const opening = score.querySelector('.opening');
+  if (!opening.offsetParent) return;
+  document.body.classList.remove('snug');
+  document.body.classList.toggle('snug', opening.offsetTop + opening.offsetHeight > score.clientHeight + 1);
 }
 
 // the first press is the moment to mention that it can be heard
@@ -790,7 +799,7 @@ function fitGift() {
   score.scrollTop = Math.min(score.scrollHeight, giftTop());
 }
 addEventListener('resize', fitGift);
-document.fonts.ready.then(fitGift);
+document.fonts.ready.then(() => { fitGift(); fitOpening(); });
 // the first time through, each letter appears only as the mouth says it
 function open_(ev) {
   unseal();
@@ -811,7 +820,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) hush(
 
 const stageLabel = stage.getAttribute('aria-label');
 new ResizeObserver(() => { layout(); seat(); }).observe(stage);
-new ResizeObserver(() => { if (!take) fit(); }).observe(score);
+new ResizeObserver(() => { fitOpening(); if (!take) fit(); }).observe(score);
 layout();
 receive();
 requestAnimationFrame(frame);
