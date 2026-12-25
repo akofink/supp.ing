@@ -96,7 +96,7 @@ const THINGS = [
   { id: 'ink', kind: 'ink', set: 'dessert', d: { x: 633, y: 412, r: 22, nfs: 42 }, p: { x: 165, y: 417, r: 11, nfs: 38 }, at: 21,
     night: { d: ['It’s supper-time, my lord; It’s nine o’clock.'], p: ['It’s supper-time,', 'my lord;', 'It’s nine o’clock.'], wide: ['It’s supper-time, my lord;', 'It’s nine o’clock.'], tall: ['It’s supper-time,', 'my lord;', 'It’s nine o’clock.'] } },
   { id: 'glass', kind: 'glass', set: 'supper', d: { x: 631, y: 466, r: 30, fs: 54, nfs: 46 }, p: { x: 149, y: 468, r: 15, fs: 20, nfs: 44 },
-    day: 'Supper never left the evening.', at: 22, night: { d: ['Ten. Louis XIV sups.'], p: ['Ten.', 'Louis XIV sups.'], wide: ['Ten. Louis XIV sups.'], tall: ['Ten.', 'Louis XIV sups.'] } },
+    day: 'Supper never left the evening.', at: 22, night: { d: ['Ten. Louis XIV sups.'], p: ['Ten.', 'Louis XIV sups.'], wide: ['Ten. Louis XIV sups.'], tall: ['Ten. Louis XIV sups.'] } },
   { id: 'spoon2', kind: 'spoon', set: 'dessert', d: { x: 690, y: 524, r: 8, nfs: 42, rot: 180.5, len: 150 }, p: { x: 190, y: 388, r: 4, nfs: 38, rot: 174, len: 56 }, at: 23,
     night: { d: ['He must have a long spoon that must eat with the devil.'], p: ['He must have a long', 'spoon that must eat', 'with the devil.'], wide: ['He must have a long spoon', 'that must eat with the devil.'], tall: ['He must have a long', 'spoon that must eat', 'with the devil.'] } },
   { id: 'snuffer', kind: 'snuffer', set: 'dessert', d: { x: 632, y: 574, r: 20, nfs: 42 }, p: { x: 160, y: 444, r: 11, nfs: 38 }, at: 24,
@@ -130,26 +130,26 @@ const THINGS = [
 // other while the table turns. on: it keeps to another thing, o away from it as its own chair sees it.
 const SHORT = {
   wide: { w: 732, h: 350, things: {
-    jug: { a: [137, 61], b: [332, 50], r: 24, fs: 33 },
-    bowl: { a: [104, 140], b: [642, 142], r: 50, fs: 104 },
+    jug: { a: [137, 61], b: [319, 51], r: 24, fs: 33 },
+    bowl: { a: [104, 140], b: [641, 144], r: 50, fs: 104 },
     spoon: { on: 'bowl', o: [48, -40], r: 4, fs: 15.5, len: 68 },
-    candle: { a: [76, 220], b: [708, 193], r: 18, fs: 15.5 },
-    bread: { a: [115, 278], b: [587, 44], r: 31, fs: 62 },
-    knife: { a: [512, 263], b: [460, 123], r: 3, fs: 15.5, len: 80 },
-    pepper: { a: [420, 142], b: [309, 110], r: 11, fs: 26, nfs: 26 },
-    glass: { a: [398, 109], b: [410, 112], r: 14, fs: 30, nfs: 30 },
-    salt: { a: [487, 231], b: [369, 190], r: 11, fs: 32, nfs: 26 },
-    ink: { a: [408, 199], b: [388, 232], r: 11, nfs: 27 },
-    spoon2: { a: [430, 171], b: [399, 157], r: 4, nfs: 26, len: 70 },
-    snuffer: { a: [402, 280], b: [334, 276], r: 10, nfs: 24 },
-    bell: { a: [295, 313], b: [163, 118], r: 13, fs: 92 },
-    crumb1: { a: [598, 200], b: [202, 214], r: 2.5, fs: 16 },
-    crumb2: { a: [640, 318], b: [374, 300], r: 2.2, fs: 16 },
-    cup: { a: [650, 271], b: [90, 169], r: 46, fs: 112 },
+    candle: { a: [76, 220], b: [708, 188], r: 18, fs: 15.5 },
+    bread: { a: [115, 278], b: [590, 45], r: 31, fs: 62 },
+    knife: { a: [512, 263], b: [456, 124], r: 3, fs: 15.5, len: 80 },
+    pepper: { a: [420, 142], b: [301, 112], r: 11, fs: 26, nfs: 26 },
+    glass: { a: [398, 109], b: [408, 114], r: 14, fs: 30, nfs: 30 },
+    salt: { a: [487, 231], b: [366, 189], r: 11, fs: 32, nfs: 26 },
+    ink: { a: [408, 199], b: [378, 224], r: 11, nfs: 27 },
+    spoon2: { a: [430, 171], b: [332, 162], r: 4, nfs: 26, len: 70 },
+    snuffer: { a: [402, 280], b: [332, 265], r: 10, nfs: 24 },
+    bell: { a: [295, 313], b: [147, 120], r: 13, fs: 92 },
+    crumb1: { a: [598, 200], b: [190, 272], r: 2.5, fs: 16 },
+    crumb2: { a: [640, 318], b: [380, 301], r: 2.2, fs: 16 },
+    cup: { a: [650, 271], b: [91, 170], r: 46, fs: 112 },
     teaspoon: { on: 'cup', o: [50, -64], r: 3, fs: 25, len: 56 },
-    egg: { a: [395, 223], b: [397, 119], r: 18, fs: 19 },
-    toast: { a: [318, 248], b: [368, 176], r: 33, fs: 24 },
-    jar: { a: [641, 140], b: [93, 259], r: 19, fs: 18 },
+    egg: { a: [395, 223], b: [427, 135], r: 18, fs: 19 },
+    toast: { a: [318, 248], b: [370, 171], r: 33, fs: 24 },
+    jar: { a: [641, 140], b: [90, 254], r: 19, fs: 18 },
     crumb7: { a: [330, 327], b: [425, 309], r: 2.5, fs: 26 },
     napkin: { on: 'bowl', o: [-52, 4], r: 34 },
     board: { on: 'bread', o: [-14, 3], r: 45 },
@@ -159,28 +159,28 @@ const SHORT = {
     crumb5: { on: 'candle', o: [34, 14], r: 2 },
     crumb6: { on: 'bowl', o: [70, 30], r: 2.4 },
   } },
-  tall: { w: 320, h: 410, things: {
-    jug: { a: [28, 55], b: [273, 100], r: 23, fs: 24 },
-    bowl: { a: [99, 129], b: [276, 246], r: 42, fs: 100 },
+  tall: { w: 320, h: 400, things: {
+    jug: { a: [36, 55], b: [277, 95], r: 23, fs: 24 },
+    bowl: { a: [104, 132], b: [276, 243], r: 42, fs: 100 },
     spoon: { on: 'bowl', o: [34, -54], r: 3, fs: 13, len: 56 },
-    candle: { a: [49, 240], b: [272, 163], r: 17, fs: 13 },
-    bread: { a: [95, 341], b: [286, 341], r: 27, fs: 60 },
-    knife: { a: [96, 296], b: [172, 51], r: 2.5, fs: 13, len: 70 },
-    pepper: { a: [145, 190], b: [159, 225], r: 9, fs: 16, nfs: 25 },
-    glass: { a: [92, 264], b: [187, 101], r: 12, fs: 19, nfs: 28 },
-    salt: { a: [161, 213], b: [147, 188], r: 9, fs: 18, nfs: 25 },
-    ink: { a: [173, 242], b: [157, 131], r: 9, nfs: 25 },
-    spoon2: { a: [182, 293], b: [140, 165], r: 4, nfs: 25, len: 44 },
-    snuffer: { a: [172, 270], b: [170, 251], r: 9, nfs: 25 },
-    bell: { a: [211, 382], b: [56, 50], r: 12, fs: 76 },
-    crumb1: { a: [262, 293], b: [225, 55], r: 2.4, fs: 14 },
-    crumb2: { a: [248, 342], b: [259, 195], r: 2, fs: 14 },
-    cup: { a: [255, 367], b: [42, 77], r: 40, fs: 104 },
+    candle: { a: [47, 243], b: [275, 157], r: 17, fs: 13 },
+    bread: { a: [67, 336], b: [285, 338], r: 27, fs: 54 },
+    knife: { a: [94, 290], b: [176, 70], r: 2.5, fs: 13, len: 70 },
+    pepper: { a: [150, 196], b: [162, 219], r: 9, fs: 16, nfs: 25 },
+    glass: { a: [120, 265], b: [182, 99], r: 12, fs: 19, nfs: 28 },
+    salt: { a: [164, 217], b: [147, 181], r: 9, fs: 18, nfs: 25 },
+    ink: { a: [188, 232], b: [148, 127], r: 9, nfs: 25 },
+    spoon2: { a: [182, 254], b: [140, 158], r: 4, nfs: 25, len: 44 },
+    snuffer: { a: [176, 302], b: [178, 248], r: 9, nfs: 23 },
+    bell: { a: [191, 357], b: [100, 46], r: 12, fs: 62 },
+    crumb1: { a: [266, 342], b: [220, 30], r: 2.4, fs: 14 },
+    crumb2: { a: [232, 323], b: [256, 194], r: 2, fs: 14 },
+    cup: { a: [263, 357], b: [42, 77], r: 40, fs: 104 },
     teaspoon: { on: 'cup', o: [40, -52], r: 3, fs: 18, len: 48 },
-    egg: { a: [242, 226], b: [38, 329], r: 18, fs: 16 },
-    toast: { a: [241, 164], b: [104, 273], r: 32, fs: 18 },
-    jar: { a: [266, 94], b: [79, 213], r: 18, fs: 15.5 },
-    crumb7: { a: [149, 402], b: [59, 376], r: 2.4, fs: 20 },
+    egg: { a: [260, 174], b: [32, 333], r: 18, fs: 16 },
+    toast: { a: [203, 201], b: [103, 279], r: 32, fs: 18 },
+    jar: { a: [266, 88], b: [75, 210], r: 18, fs: 15.5 },
+    crumb7: { a: [139, 391], b: [61, 368], r: 2.4, fs: 17 },
     napkin: { on: 'bowl', o: [-46, -2], r: 28 },
     board: { on: 'bread', o: [-11, 3], r: 38 },
     napkin2: { on: 'cup', o: [-42, -6], r: 29 },
@@ -193,10 +193,12 @@ const SHORT = {
 // `low` is the large table on a screen a little too low for it (1440 x 900): these few things move up, the jug down.
 const LOW = { jug: { x: 262, y: 141, r: 52, fs: 75 }, board: { y: 686 }, bread: { y: 680 }, knife: { y: 738 }, toast: { x: 680 } };
 const MIN_TYPE = 11;                             // no line is set smaller than this on a short screen, in CSS pixels
+// Only where the large table, or the phone's, would run under the dial. The two limits are where the foot of its
+// knife line meets the dial, which is about as high on every screen.
 function shapeOf(w, h) {
-  if (w / h < 0.82) return h < 800 ? 'tall' : 'phone';
-  if (h < 760 || (h < 800 && w / h >= 1.4)) return 'wide';
-  return h <= 1060 && w / h >= 1.5 ? 'low' : 'desk';
+  if (w / h < 0.82) return h < Math.min(777, 308 + 1.323 * w) ? 'tall' : 'phone';
+  if (h > 1060 || h > 287 + 0.4417 * w) return 'desk';
+  return h < 800 ? 'wide' : 'low';
 }
 
 // Each drawing is made at radius 1 (or length 1) and scaled. `lit` parts are turned to face the light (+x).
@@ -314,7 +316,7 @@ const moonText = el('text', {}, gMoon);
 moonText.textContent = 'supperless';
 // the sun rides the edge of the table, on the side the light comes from
 const orb = el('g', { id: 'orb' });
-orb.innerHTML = '<circle class="halo" r="1.75"/><circle class="halo" r="1.38"/><circle class="disc" r="1"/>';
+orb.innerHTML = '<circle class="hold" r="0" fill-opacity="0"/><circle class="halo" r="1.75"/><circle class="halo" r="1.38"/><circle class="disc" r="1"/>';
 const hint = el('text', { id: 'hint', 'aria-hidden': 'true' });
 orb.setAttribute('aria-hidden', 'true');
 
@@ -398,7 +400,12 @@ function layout() {
       o.lens = o.texts.map((tx) => tx.getComputedTextLength());
     }
   }
-  candle.part('.reach').setAttribute('r', short ? Math.max(1.7, 23 / candle.r) : 1.7);
+  // on a short screen the candle and the sun are held by a wider ring than is drawn, and the candle's lies uppermost
+  candle.part('.reach').setAttribute('r', short ? Math.max(1.7, 24 / candle.r) : 1.7);
+  candle.bbox = null;
+  if (Boolean(short) !== (candle.g === gThings.lastChild)) gThings.insertBefore(candle.g, short ? null : byId.bread.g);
+  orb.firstChild.setAttribute('r', short ? 2.2 : 0);
+  helped = null;
   const mbase = bowl.fs * (phone ? 0.62 : 0.5);
   moonText.setAttribute('font-size', mbase);
   moon = { base: mbase, full: moonText.getComputedTextLength(), lean: phone ? -4 : 2 };
@@ -473,7 +480,7 @@ function settle() {
   place();
   const msize = moon.base * Math.min(1, (W - (short ? placeFrom('bowl', 0)[0] : bowl.x) - bowl.r * 1.5 - 16 * S) / moon.full);
   moonText.setAttribute('font-size', msize); moonText.setAttribute('dy', msize * 0.35);
-  Object.assign(moon, { x: bowl.x, y: bowl.y, r: bowl.r, pad: bowl.r * 1.28 + msize * 0.1 });
+  Object.assign(moon, { len: moon.full * msize / moon.base, x: bowl.x, y: bowl.y, r: bowl.r, pad: bowl.r * 1.28 + msize * 0.1 });
 }
 // put the candle where it has been carried to, keeping it on the part of the table that can be seen
 function place() {
@@ -542,6 +549,36 @@ function dress(t, cd) {
 }
 
 // ---------- draw one moment ----------
+// On a short screen the word of help goes to the nearest place to the sun or the candle that nothing stands on and no
+// line crosses, and stays there while it can. With no such place near, it is left out.
+let helped = null;
+const helpSteps = [];
+for (let y = -15; y <= 15; y++) for (let x = -15; x <= 15; x++) helpSteps.push([x * 11, y * 9]);
+helpSteps.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+function clearSpot(said, x0, y0, t, sun) {
+  const fs = +hint.getAttribute('font-size'), w = fs * (said === 'drag the sun' ? 4.1 : 4.9), h = fs * 0.8, z = Math.max(S, 0.8);
+  const round = solids.filter((b) => b.o.here(t) > 0.05).map((b) => [...turn(b.x, b.y, view.deg), b.r + 3]);
+  for (const o of THINGS) if (o.kind.startsWith('napkin') && o.here(t) > 0.05) round.push([...turn(o.x, o.y, view.deg), o.r * 1.1]);
+  round.push(sun);
+  // each line as it lies on the screen: where it starts, its direction, how far it runs and half its height
+  const laid = drawn.map((l) => { const a = (l.deg + view.deg) * RAD; return [...turn(l.o.x, l.o.y, view.deg), Math.cos(a), Math.sin(a), l.from - 5, l.to + 5, l.tall / 2 + 4]; });
+  const free = (cx, cy) => {
+    if (cx < w / 2 + 5 || cx > W - w / 2 - 5 || cy < h / 2 + 4 || cy > floor - h / 2 - 4) return false;
+    for (const [bx, by, br] of round) if (Math.hypot(Math.max(Math.abs(bx - cx) - w / 2, 0), Math.max(Math.abs(by - cy) - h / 2, 0)) < br) return false;
+    for (const [lx, ly, c, n, from, to, half] of laid) for (let i = 0; i <= 8; i++) for (let j = -1; j <= 1; j++) {
+      const dx = cx + (i / 8 - 0.5) * w - lx, dy = cy + j * h / 2 - ly, u = dx * c + dy * n;
+      if (u > from && u < to && Math.abs(dy * c - dx * n) < half) return false;
+    }
+    return true;
+  };
+  if (!(helped && helped[0] === said && Math.hypot(helped[1] - x0, helped[2] - y0) < 110 * z && free(helped[1], helped[2]))) {
+    const step = helpSteps.find(([dx, dy]) => free(x0 + dx * z, y0 + dy * z));
+    helped = step ? [said, x0 + step[0] * z, y0 + step[1] * z] : null;
+  }
+  return helped && [said, helped[1], helped[2] + fs * 0.35];
+}
+const drawn = [];                              // the lines to be seen at this moment
+const note = (o, deg, from, to, tall, seen) => { if (short && seen > 0.06) drawn.push({ o, deg, from, to, tall, seen }); };
 // On a table this low a line that has turned or stretched until it would run under the dial lets go, as the candle's
 // lines do. On a short one the top edge counts too. Past its hour a line may still run off the end of the table.
 function clear(o, deg, from, to, tall, bell) {
@@ -560,6 +597,7 @@ function render(t) {
   world.setAttribute('transform', `rotate(${view.deg} ${C.x} ${C.y})`);
   weave.setAttribute('opacity', lerp(1, 0.62, view.deg / OTHER));
   dress(t, cd);
+  drawn.length = 0;
   // how near each night line is to its written length (1 is true), and the nearest of them
   const nearness = (k) => 1 - clamp(Math.abs(Math.log(Math.max(k, 1e-3))) / Math.LN2);
   let best = 0, bestOf = null;
@@ -592,6 +630,7 @@ function render(t) {
       if (c < 0 && o.set !== 'breakfast') shown *= 1 - smooth(1, 1.08, day.len * o.dayLen / Math.max(roomAlong(o.x + c * (o.r + o.gap), o.y + n * (o.r + o.gap), c, n), 1));
       if (short || shape === 'low') shown *= clear(o, -day.deg, o.r + o.gap * hug, o.r + o.gap * hug + o.dayLen * rel, o.fs * 0.92, o.trueLen);
       o.dayText.setAttribute('opacity', a * shown);
+      note(o, -day.deg, o.r + o.gap * hug, o.r + o.gap * hug + o.dayLen * rel, o.fs * 1.05, a * shown);
       o.dayText.setAttribute('transform', `translate(${o.x} ${o.y}) rotate(${-day.deg}) translate(${o.r + o.gap * hug} 0) scale(${Math.max(rel, 0.001)} 1)`);
     }
     // by the candle
@@ -613,6 +652,7 @@ function render(t) {
           * (alone && best > 0 ? lerp(1, smooth(0.55, 0.9, near / best), smooth(0.35, 0.8, best)) : 1);   // where the blocks overlap (on phones and short screens), so the nearest to true is shown alone
       const held = !carried && (short || shape === 'low') ? clear(o, nd, o.npad, o.npad + reach, o.texts.length * +o.texts[0].getAttribute('font-size') * 1.04) : 1;
       setOp(o.nightG, na * whole * held);
+      note(o, nd, o.npad, o.npad + reach, o.texts.length * +o.texts[0].getAttribute('font-size') * 1.04, na * whole * held);
       o.nightG.setAttribute('transform', `translate(${o.x} ${o.y}) rotate(${nd}) translate(${o.npad} 0) scale(${Math.max(Math.min(k, 60), 0.001)} 1)`);
     }
     if (o.hull) {
@@ -633,9 +673,17 @@ function render(t) {
   // it is a crushed mark at first, longer as the flame sinks, and whole when the candle goes out.
   const n = afterNoon(t), grown = n >= LIT ? smooth(LIT + 0.3, OUT, n) : 0;
   const moonUp = n < LIT ? 0 : n < OUT ? lerp(0.15, 0.8, grown) * smooth(LIT + 0.3, LIT + 0.8, n) : Math.min(lerp(0.8, 1, smooth(OUT, OUT + 0.5, n)), 1 - smooth(29.9, 30.6, n));
-  const md = lerp(moon.lean, moon.lean - 14, clamp((n - OUT) / (30.6 - OUT)));
-  gMoon.setAttribute('opacity', moonUp * 0.42 * bowl.here(t));
+  const md = lerp(moon.lean, moon.lean - (short ? 7 : 14), clamp((n - OUT) / (30.6 - OUT)));
   moonText.setAttribute('transform', `translate(${moon.x} ${moon.y}) rotate(${md}) translate(${moon.pad} 0) scale(${lerp(0.2, 1, grown ** 1.3)} 1)`);
+  const moonLen = moon.len * lerp(0.2, 1, grown ** 1.3), moonTall = bowl.fs * 0.6;
+  let outshone = 0;                              // on a short screen a candle line that crosses the moon's word puts it out
+  for (const l of drawn) for (let i = 0; i <= 8; i++) {
+    const u = moon.pad + moonLen * i / 8, x = moon.x + u * Math.cos(md * RAD) - l.o.x, y = moon.y + u * Math.sin(md * RAD) - l.o.y, c = Math.cos(l.deg * RAD), n = Math.sin(l.deg * RAD);
+    if (x * c + y * n > l.from && x * c + y * n < l.to && Math.abs(y * c - x * n) < (l.tall + moonTall * 0.7) / 2) outshone = Math.max(outshone, l.seen);
+  }
+  const moonSeen = moonUp * 0.42 * bowl.here(t) * (1 - outshone);
+  gMoon.setAttribute('opacity', moonSeen);
+  note(bowl, md, moon.pad, moon.pad + moonLen, moonTall, moonSeen);
 
   // the light itself
   const R1 = (shape === 'wide' ? 570 : shape === 'tall' ? 320 : phone ? 330 : 700) * S * (0.52 + 0.48 * cd.h) * cd.on * (1 + wobble * 0.01);
@@ -661,24 +709,28 @@ function render(t) {
   orb.style.setProperty('--sun', t > 17.3 ? '#ff8a2e' : t < 7.8 ? '#ff9d6a' : '#ffd23e');
   // one word of help, until the light has been moved
   let said = '', hx = 0, hy = 0, anchor = 'middle';
-  if (!tried.sun && upNow > 0.6) {
+  if (short) {
+    const [kx, ky] = turn(candle.x, candle.y, view.deg), sun = !tried.sun && upNow > 0.6;
+    if (sun || (!tried.candle && cd.on > 0.9)) {
+      const spot = clearSpot(sun ? 'drag the sun' : 'carry the candle', sun ? sx : kx, sun ? sy : ky, t, upNow > 0.02 ? [sx, sy, R0 * 1.15] : [0, 0, -99]);
+      if (spot) [said, hx, hy] = spot;
+    }
+  }
+  else if (!tried.sun && upNow > 0.6) {
     // by the sun, in whichever place is furthest from the things on the table
     const side = Math.abs(sx - C.x) > W / 2 - R0, into = sx < C.x ? 'start' : 'end', edge = sx < C.x ? 8 : W - 8, wide = R0 * 3.4;
     const spots = side ? [[edge, sy - R0 * 2.1, into], [edge, sy + R0 * 2.7, into], [sx + (sx < C.x ? 1.7 : -1.7) * R0, sy + R0 * 0.3, into]]
       : [[sx + R0 * 1.5, sy + (sy < C.y ? 1 : -0.35) * R0, 'start'], [sx - R0 * 1.5, sy + (sy < C.y ? 1 : -0.35) * R0, 'end']];
-    if (short && side) spots.push([edge, sy + R0 * 1.75, into]);
     const laid = THINGS.filter((o) => o.here(t) > 0.5).map((o) => [...turn(o.x, o.y, view.deg), o.r]);
-    const out = ([x, , a]) => short && (a === 'end' ? x < wide : x > W - wide);
-    const clear = ([x, y, a]) => out([x, y, a]) ? -1e6 : Math.min(...laid.map(([tx, ty, r]) => Math.hypot(tx - x - (a === 'start' ? wide / 2 : -wide / 2), (ty - y) * 1.6) - r));
+    const clear = ([x, y, a]) => Math.min(...laid.map(([tx, ty, r]) => Math.hypot(tx - x - (a === 'start' ? wide / 2 : -wide / 2), (ty - y) * 1.6) - r));
     said = 'drag the sun'; [hx, hy, anchor] = spots.reduce((a, b) => (clear(b) > clear(a) ? b : a));
   }
   else if (!tried.candle && cd.on > 0.9) {
     const [kx, ky] = turn(candle.x, candle.y, view.deg);
     said = 'carry the candle'; hx = kx - candle.r * 0.9; hy = ky + candle.r * 1.9 + R0 * 0.5; anchor = hx < W / 2 ? 'start' : 'end';
-      if (short) { anchor = kx < W / 2 ? 'start' : 'end'; hx = kx + (kx < W / 2 ? 1 : -1) * candle.r * (phone ? -0.9 : 1.7); hy = ky + (phone ? -1.5 * candle.r : 6); }   // above or beside it, where nothing stands
   }
   if (hint.textContent !== said) hint.textContent = said;
-  hint.setAttribute('x', clamp(hx, 8, W - 8)); hint.setAttribute('y', clamp(hy, short ? 20 : 64, floor - 10)); hint.setAttribute('text-anchor', anchor);
+  hint.setAttribute('x', clamp(hx, 8, W - 8)); hint.setAttribute('y', clamp(hy, short ? 0 : 64, floor - (short ? 0 : 10))); hint.setAttribute('text-anchor', anchor);
 }
 
 // ---------- the hour ----------

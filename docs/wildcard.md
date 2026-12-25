@@ -42,15 +42,17 @@ The table above needs height: on a phone held sideways, a small phone or a low w
 
 | shape | when | what |
 | --- | --- | --- |
-| `wide` | wider than 0.82 of its height, and under 760px high (under 800 from 1.4 wide to 1 high) | the dial folds round the left corner: buttons, clock and play down the side, one row with the strip and the credit along the bottom |
-| `tall` | narrower than that, and under 800px high | the buttons are the first row of the dial, under the table |
-| `low` | at least 1.5 wide to 1 high, 800 to 1060px high (1440 by 900) | the large table, with the dial one row lower and the jug, bread, board, knife and toast nudged |
+| `wide` | the large table's last line would meet the dial (higher than 287px plus 0.44 of the width is safe), under 800px high | the dial folds round the left corner: buttons, clock and play down the side, one row with the strip and the credit along the bottom |
+| `tall` | upright, and the phone table's last line would meet the dial (under 777px high, or 308px plus 1.32 of the width) | the buttons are the first row of the dial, under the table |
+| `low` | as `wide`, but 800 to 1060px high (1440 by 900) | the large table, with the dial one row lower and the jug, bread, board, knife and toast nudged |
 | the two older ones | everything else | unchanged |
 
 - In `wide` and `tall` the table is only what the dial leaves, so no line, jug or candle can lie under the dial or a button.
 - Each thing has two places, one for each chair, and slides from one to the other while the table turns (the lines fade in the middle of the turn). The sun's angles are the same; only the laying is not one rigid table any more. By candle each thing's height is worked out again from where it stands, so every line is still true at its hour from either chair.
 - No line is set below 11px. Where a window is less long or less high than the design, the room left over goes between the things.
 - A line that turns or stretches until it would cross the top edge or the dial lets go, as the candle's lines already did (in `low`, only at the dial). Past its hour a line still runs off the side of the table.
+- "drag the sun" and "carry the candle" go to the nearest place that no thing or line takes, and are left out when there is none near.
+- Where a candle line crosses the moon's word, the word waits.
 - Positions were found by a search over every quarter hour of the day in both chairs, starting from a layout by hand, and then looked at.
 
 ## What it could grow into

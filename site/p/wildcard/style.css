@@ -129,7 +129,6 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px soli
 
 /* Short screens (the script names the shape; main.js, shapeOf). The dial and the buttons get an edge of their own
    and the table is what is left, so nothing on the cloth can lie under them. */
-.wide body, .tall body { background: var(--edge); }
 .wide #back, .wide #chair, .wide #plain > summary, .tall #back, .tall #chair, .tall #plain > summary {
   height: 40px; justify-content: center; color: var(--chalk); background: var(--edge); border-color: var(--chalk); transform: none;
 }
@@ -147,7 +146,7 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px soli
 .wide #hours span::before, .tall #hours span::before { display: none; }
 .wide #dial .credit, .tall #dial .credit { margin: 0; font-size: .84rem; line-height: 16px; }
 .wide #dial .credit a, .tall #dial .credit a { position: relative; padding: 0; }
-.wide #dial .credit a::before, .tall #dial .credit a::before { content: ''; position: absolute; inset: -14px -4px -12px; }
+.wide #dial .credit a::before, .tall #dial .credit a::before { content: ''; position: absolute; inset: -15px -4px -12px; }
 
 /* sideways: the edge folds round the left of the table */
 .wide { --rail: calc(clamp(100px, 13.2vw, 152px) + env(safe-area-inset-left)); --foot: calc(clamp(48px, 8vh, 56px) + env(safe-area-inset-bottom) * .5); --in: calc(env(safe-area-inset-left) + 8px); }
@@ -156,6 +155,7 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px soli
 .wide #back { top: 6px; }
 .wide #chair { top: 51px; }
 .wide #plain > summary { top: 96px; }
+.wide #dial::after { content: ''; position: fixed; right: 0; top: 0; bottom: 0; width: env(safe-area-inset-right); background: var(--edge); }
 .wide #dial::before { content: ''; position: fixed; left: 0; top: 0; bottom: 0; width: var(--rail); background: var(--edge); }
 .wide #says { display: block; top: 144px; min-height: 0; }
 .wide #says p { font-size: clamp(.94rem, 2.6vh, 1.2rem); line-height: 1.12; }
@@ -171,20 +171,20 @@ a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px soli
 .wide #plain .sheet { width: min(30rem, 100% - var(--rail)); padding-top: 1.6rem; }
 
 /* a small phone upright: the buttons are the first row of the dial */
-.tall { --foot: calc(164px + env(safe-area-inset-bottom)); }
+.tall { --foot: calc(168px + env(safe-area-inset-bottom)); }
 .tall #table { height: calc(100% - var(--foot)); }
 .tall #back, .tall #chair, .tall #plain > summary { top: auto; bottom: calc(var(--foot) - 44px); font-size: 1.02rem; padding: 0 .75rem; }
 .tall #back { left: .6rem; }
 .tall #plain > summary { right: .6rem; }
 .tall #chair { left: calc(50% - .9rem); transform: translateX(-50%); }
-.tall #says { position: absolute; left: .8rem; right: .8rem; top: 45px; height: 39px; min-height: 0; padding: 0; gap: .6rem; }
+.tall #says { position: absolute; left: .8rem; right: .8rem; top: 44px; height: 41px; min-height: 0; padding: 0; gap: .6rem; }
 .tall #says p { font-size: 1.05rem; line-height: 1.08; }
-.tall #now { height: 39px; font-size: .95rem; }
-.tall #now::before { inset: 0 -6px -1px; }
-.tall #strip { position: absolute; left: .8rem; right: .8rem; top: 84px; height: 48px; }
+.tall #now { height: 41px; font-size: .95rem; }
+.tall #now::before { inset: 0 -6px; }
+.tall #strip { position: absolute; left: .8rem; right: .8rem; top: 85px; height: 48px; }
 .tall #play { margin: 0; height: 40px; min-width: 4.2rem; font-size: 1.05rem; }
 .tall #hours { top: 37px; }
-.tall #dial .credit { position: absolute; left: 0; right: 0; top: 139px; }
+.tall #dial .credit { position: absolute; left: 0; right: 0; top: 141px; }
 .tall #plain .sheet { bottom: calc(var(--foot) - 0px); padding: 1.6rem 1.4rem 2rem; }
 
 /* the large table on a screen a little too low for it: the dial gives up its last row */
