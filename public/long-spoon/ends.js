@@ -1,7 +1,7 @@
 // The doorstep, the keepsake and the row of pegs.
-import { C, INK, cut, clamp, lerp, mix, ease, fill, oval, line, limb, TAU } from './ink.js?v=389495f5';
-import { drawGuest, face, drawHand, roll } from './guest.js?v=389495f5';
-import { drawYou, bowl, knop, WORDS, poly, HEAD } from './room.js?v=389495f5';
+import { C, INK, cut, clamp, lerp, mix, ease, fill, oval, line, limb, TAU } from './ink.js?v=ffc67e49';
+import { drawGuest, face, drawHand, roll } from './guest.js?v=ffc67e49';
+import { drawYou, bowl, knop, WORDS, poly, HEAD } from './room.js?v=ffc67e49';
 
 export function drawStep(c, w, h, g, still) {
   const t = g.et, free = g.free, u = Math.min(w / 390, free / 500), cx = w / 2, gy = free - 132 * u, wall = '#0f6f78', X = (x) => cx + x * u, Y = (y) => gy + y * u;

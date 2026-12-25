@@ -17,7 +17,7 @@ html:not(.js) .js-only { display: none; }
 #say { position: absolute; z-index: 2; left: 0; right: 0; top: 3.1rem; margin: 0; padding: 0 1rem; text-align: center; font-size: clamp(1.45rem, 2.4vw, 2.1rem); line-height: 1.42; pointer-events: none; }
 #say span { padding: .1em .5em .14em; background: var(--ink); color: var(--bib); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 #say.them span { background: var(--bib); color: var(--ink); font-weight: 900; }
-#say.low { top: 62%; }
+#say.low { top: 79%; }  /* under the pot and the bread, which scale with the height */
 #say.left { text-align: left; }
 #say:not(.on) { visibility: hidden; }
 
@@ -51,6 +51,7 @@ noscript blockquote { margin: 1.4rem 0; padding: .8rem 1rem; background: var(--w
 noscript blockquote p { margin: 0 0 .4rem; } noscript cite { font-weight: 400; font-size: 1.05rem; font-style: normal; }
 @media (max-width: 480px) { .row { gap: .6rem 1rem; } #pegs { gap: .35rem; } #pegs svg { width: 28px; height: 32px; } #again { font-size: 1.2rem; padding-inline: .8rem; } #pegs { white-space: nowrap; font-size: .95rem; } .row { gap: .6rem .8rem; } }
 @media (max-height: 560px) { #say { top: 2.7rem; font-size: 1.25rem; } }
+@media (max-width: 390px) { #say.low { padding: 0 3.6rem 0 0; } }  /* two lines reach the fist here; keep left of it */
 @media (max-height: 620px) { #end { padding-block: .7rem .6rem; } #end h2 { font-size: 1.5rem; } #fin2 { font-size: 1.1rem; line-height: 1.2; } figure { margin-block: .3rem .4rem; } figcaption { font-size: .9rem; line-height: 1.15; } .row { flex-wrap: nowrap; } #again { font-size: 1.1rem; padding-inline: .7rem; white-space: nowrap; } #pegs { gap: .25rem; } #pegs svg { width: 24px; height: 27px; } }
 @media (max-height: 480px) and (min-width: 600px) { #end:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.6rem; align-items: center; } #end > * { margin-inline: 0; } #end h2, #fin2, .row { grid-column: 1; } figure { grid-column: 2; grid-row: 1 / 4; min-width: 0; } }
 @media (prefers-reduced-motion: reduce) { #end { animation: none; } }

@@ -1,5 +1,5 @@
 // The guest. One face, a couple of dozen numbers, and a mood is a set of them.
-import { C, INK, clamp, lerp, fill, oval, line, limb, shape, TAU } from './ink.js?v=389495f5';
+import { C, INK, clamp, lerp, fill, oval, line, limb, shape, TAU } from './ink.js?v=ffc67e49';
 
 const base = { open: 0.82, openR: 0, lid: 0, px: 0, py: 0, pupil: 1, joy: 0, browY: 0, brow: 0, browSkew: 0, mw: 1, curve: 0.25, gape: 0, teeth: 0, pucker: 0, tongue: 0, blush: 0.15, hatY: 0, hatTilt: 0, hatDroop: 0, ears: 0, tilt: 0, dx: 0, dy: 0, sweat: 0, cheeks: 0 };
 export const MOODS = {

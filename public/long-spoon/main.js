@@ -1,11 +1,11 @@
 // The Long Spoon. Hold to bring the spoon to your mouth. While you are busy, your guest is busy too.
 // Let go to look up: they stop, and your spoon is a word longer.
-import { C, INK, cut, clamp, lerp, ease, fill, oval, line, limb, TAU } from './ink.js?v=389495f5';
-import { drawGuest, face, drawHand } from './guest.js?v=389495f5';
-import * as R from './room.js?v=389495f5';
-import { drawStep, drawKeepsake, peg } from './ends.js?v=389495f5';
-import { drawSide } from './side.js?v=389495f5';
-import { sound } from './sound.js?v=389495f5';
+import { C, INK, cut, clamp, lerp, ease, fill, oval, line, limb, TAU } from './ink.js?v=ffc67e49';
+import { drawGuest, face, drawHand } from './guest.js?v=ffc67e49';
+import * as R from './room.js?v=ffc67e49';
+import { drawStep, drawKeepsake, peg } from './ends.js?v=ffc67e49';
+import { drawSide } from './side.js?v=ffc67e49';
+import { sound } from './sound.js?v=ffc67e49';
 
 const $ = (id) => document.getElementById(id);
 const view = $('view'), c = view.getContext('2d'), sayEl = $('say'), live = $('live'), theft = $('theft'), endEl = $('end');
@@ -334,8 +334,9 @@ function draw(dt) {
   R.drawSpoon(c, v, b, hand, len, clamp(Math.min(g.Lv, g.end ? 7 : Math.max(g.L, 0)), 0, 7), g.knops, g.load, { t: still.matches ? 0 : g.t, fresh: g.fresh });
   R.drawFist(c, v, hand, g);
   R.drawYou(c, v, y);
-  // the word it makes
-  for (const p of g.pops) { const k = clamp(p.t / 1.1), u = v.U; c.save(); c.translate(v.cx - 6 * u, v.h * 0.845 - ease(Math.min(1, k * 2)) * 34 * u); c.rotate(-0.07); c.font = `900 ${66 * u}px "Londrina Solid", sans-serif`; c.textAlign = 'center'; const s = Math.min(1, v.w * 0.86 / c.measureText(p.s).width) * (k < 0.15 ? 0.6 + k * 2.7 : k > 0.82 ? Math.max(0.02, (1 - k) / 0.18) : 1); c.scale(s, s); c.lineWidth = 12 * u; c.lineJoin = 'round'; c.strokeStyle = INK; c.strokeText(p.s, 0, 0); c.fillStyle = C.soup; c.fillText(p.s, 0, 0); c.restore(); }
+  // the word it makes; where a low caption would hide it, it pops just above instead, and stays there
+  const under = sayEl.classList.contains('low') ? sayEl.offsetTop : 0;
+  for (const p of g.pops) { const k = clamp(p.t / 1.1), u = v.U; c.save(); c.font = `900 ${66 * u}px "Londrina Solid", sans-serif`; c.textAlign = 'center'; const m = c.measureText(p.s), fit = Math.min(1, v.w * 0.86 / m.width); if (under) p.up = Math.max(p.up || 0, v.h * 0.845 + Math.max(m.actualBoundingBoxDescent, m.width * 0.035) * fit + 6 * u + 6 - under); c.translate(v.cx - 6 * u, v.h * 0.845 - (p.up || 0) - ease(Math.min(1, k * 2)) * 34 * u); c.rotate(-0.07); const s = fit * (k < 0.15 ? 0.6 + k * 2.7 : k > 0.82 ? Math.max(0.02, (1 - k) / 0.18) : 1); c.scale(s, s); c.lineWidth = 12 * u; c.lineJoin = 'round'; c.strokeStyle = INK; c.strokeText(p.s, 0, 0); c.fillStyle = C.soup; c.fillText(p.s, 0, 0); c.restore(); }
   // a doubt withdrawn drops off the spoon
   for (const q of g.falls) { const k = q.t / 1.1, u = v.U; c.save(); c.translate(v.x(0.34, 0.3) + k * 190 * u, v.y(0.3) - Math.sin(Math.min(1, k * 1.3) * Math.PI) * 90 * u + k * k * 240 * u); c.rotate(k * 7); R.knop(c, 0, 0, u * 1.05, q.kind); c.restore(); }
   if (!g.touched && !g.end && g.t > 0.8) cue(v, 'hold', null);
