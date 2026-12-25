@@ -140,6 +140,11 @@ dialog :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   .opening p { font-size: 1.05rem; margin-top: .5rem; }
   .opening .touch { font-size: .88rem; margin-top: .3rem; }
 }
+/* Where the opening would not all show, it draws itself together. */
+.snug .opening h1 { padding-top: 0; }
+.snug .opening .touch { margin-top: .3rem; }
+.snug .opening details { margin-top: 0; }
+.snug .opening summary { padding: .1rem 0; }
 /* Where an unopened gift would not all show, it takes the room of the empty bar and draws itself closer. */
 .tight #bar { height: 0; }
 .tight #gift p { margin-top: .7rem; }
