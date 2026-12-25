@@ -239,11 +239,39 @@
     lineEl.style.transform = '';
   }
 
+  // The two buttons in the top corner hold still. On a short screen a long speech would run under
+  // them; only then does the note or the line wrap short of them, or the question start below them.
+  function clearCorner() {
+    note.style.maxWidth = '';
+    note.classList.remove('snug');
+    ask.style.marginTop = '';
+    const buttons = [...document.querySelectorAll('.corner > *')].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+    const left = Math.min(...buttons.map((r) => r.left));
+    const low = Math.max(...buttons.map((r) => r.bottom));
+    const under = (r) => r.width > 0 && r.right > left && r.top < low;
+    const narrow = (el) => {
+      const r = el.getBoundingClientRect();
+      if (!under(r)) return false;
+      el.style.maxWidth = `${Math.floor(left - r.left - 8)}px`;
+      return true;
+    };
+    const narrowed = narrow(note);
+    if (narrow(lineEl)) fitLine();
+    const range = document.createRange();
+    range.selectNodeContents(ask);
+    const tops = [...range.getClientRects()].filter(under).map((r) => r.top);
+    if (tops.length) ask.style.marginTop = `${Math.ceil(low - Math.min(...tops)) + 2}px`;
+    // A note that wraps longer gives up some of its own padding before anything else shrinks.
+    if (narrowed && host.querySelector('.bottom').getBoundingClientRect().bottom > host.clientHeight + 4) note.classList.add('snug');
+  }
+
   // On a small screen the longest speeches push the choices off the foot. Only then do the words give up size.
   function makeRoom() {
     const words = [ask, lineEl];
     words.forEach((el) => { el.style.fontSize = ''; });
-    fitLine();
+    lineEl.style.maxWidth = '';
+    const lay = () => { lineEl.style.maxWidth = ''; fitLine(); clearCorner(); };
+    lay();
     const bottom = host.querySelector('.bottom');
     const foot = () => bottom.getBoundingClientRect().bottom;
     if (foot() <= host.clientHeight + 4) return;
@@ -251,7 +279,7 @@
     const corner = host.clientHeight - parseFloat(getComputedStyle(host).paddingBottom);
     for (let f = .96; f > .55 && foot() > corner + 1; f -= .04) {
       words.forEach((el, i) => { el.style.fontSize = `${(full[i] * f).toFixed(1)}px`; });
-      fitLine();
+      lay();
     }
   }
 
