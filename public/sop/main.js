@@ -1,8 +1,8 @@
-import { TW, TH, loadFonts, makeSlice } from './type.js?v=02c528fe';
-import { Liquid, GW, GH } from './liquid.js?v=02c528fe';
-import { Renderer } from './render.js?v=02c528fe';
-import { makeShelf } from './shelf.js?v=02c528fe';
-import { Soup } from './soup.js?v=02c528fe';
+import { TW, TH, loadFonts, makeSlice } from './type.js?v=508b86ad';
+import { Liquid, GW, GH } from './liquid.js?v=508b86ad';
+import { Renderer } from './render.js?v=508b86ad';
+import { makeShelf } from './shelf.js?v=508b86ad';
+import { Soup } from './soup.js?v=508b86ad';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');

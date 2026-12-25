@@ -16,7 +16,8 @@ body { min-height: 100vh; min-height: 100dvh; }
 #fork ellipse { fill: rgba(60, 24, 8, .55); }
 #hold { position: absolute; cursor: grab; border-radius: 40% 40% 8% 8%; }
 #hold:focus { outline: none; }
-.tabbing #hold:focus-visible { outline: 1px dotted rgba(32, 20, 26, .5); outline-offset: 16px; }
+/* an ink line edged in bread-pale, so it reads on the enamel wall, the crumb and the wine alike */
+.tabbing #hold:focus-visible::after { content: ''; position: absolute; inset: -18px; border: 3px solid var(--ink); border-radius: inherit; box-shadow: 0 0 0 2px var(--pale), inset 0 0 0 2px var(--pale); pointer-events: none; }
 
 #cue { position: absolute; left: 0; right: 0; margin: 0; text-align: center; color: var(--pale); font-size: 1.25rem; pointer-events: none; transition: opacity .8s; }
 #cue span { display: inline-block; font-style: normal; animation: nudge 2.2s ease-in-out infinite; }
